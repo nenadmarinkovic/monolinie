@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { PageTransition } from "@/components/page-transition";
+import { PortalFooter } from "@/components/portal/portal-footer";
 import { PortalBreadcrumb } from "@/components/portal/portal-breadcrumb";
 import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
@@ -45,6 +46,7 @@ async function PortalShell({ children, breadcrumb }: { children: React.ReactNode
           {children}
         </PageTransition>
       </main>
+      <PortalFooter />
     </div>
   );
 }

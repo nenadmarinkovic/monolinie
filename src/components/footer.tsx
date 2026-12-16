@@ -3,7 +3,7 @@ import { cacheLife } from "next/cache";
 import { Logo } from "@/components/logo";
 import { NAV_LINKS, SOCIAL_LINKS } from "@/lib/nav";
 
-async function getCurrentYear() {
+export async function getCurrentYear() {
   "use cache";
   cacheLife("days");
   return new Date().getFullYear();

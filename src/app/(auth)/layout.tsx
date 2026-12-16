@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { PortalFooter } from "@/components/portal/portal-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
@@ -14,6 +15,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="flex flex-1 flex-col px-edge pt-[clamp(40px,7vw,104px)] pb-16">{children}</main>
+      <PortalFooter />
     </div>
   );
 }
