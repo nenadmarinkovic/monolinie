@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_LINKS } from "@/lib/nav";
 import { getCurrentUser } from "@/lib/session";
 import { HomeLink } from "@/components/site/home-link";
+import { SiteMenu } from "@/components/site/site-menu";
 import { StartLink } from "@/components/site/start-link";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
 
@@ -25,7 +26,7 @@ async function Account() {
   const firstName = user.name.split(" ")[0] || user.email;
 
   return (
-    <Link href="/portal" className={`${NAV_ITEM} max-sm:hidden`} title={`Signed in as ${user.email}`}>
+    <Link href="/portal" className={NAV_ITEM} title={`Signed in as ${user.email}`}>
       <span aria-hidden className="size-2 rounded-full bg-ink" />
       <span>
         {firstName}’s portal
@@ -38,6 +39,11 @@ async function SignOut() {
   const user = await getCurrentUser();
   if (!user) return null;
   return <SignOutButton className={NAV_ITEM} />;
+}
+
+async function Menu() {
+  const user = await getCurrentUser();
+  return <SiteMenu portalName={user ? user.name.split(" ")[0] || user.email : undefined} />;
 }
 
 export function Header() {
@@ -59,13 +65,18 @@ export function Header() {
       </nav>
       <div className="ml-auto flex items-center gap-1">
         <StartLink />
-        <Suspense fallback={<PortalLink />}>
-          <Account />
-        </Suspense>
-        <LanguageSwitcher />
-        <ThemeToggle />
-        <Suspense>
-          <SignOut />
+        <div className="flex items-center gap-1 max-lg:hidden">
+          <Suspense fallback={<PortalLink />}>
+            <Account />
+          </Suspense>
+          <LanguageSwitcher />
+          <ThemeToggle />
+          <Suspense>
+            <SignOut />
+          </Suspense>
+        </div>
+        <Suspense fallback={<SiteMenu />}>
+          <Menu />
         </Suspense>
       </div>
     </header>

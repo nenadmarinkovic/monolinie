@@ -13,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR, MenuPreferences } from "@/components/menu-items";
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
@@ -50,7 +51,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
 
   return (
     <>
-      <div className="flex min-w-0 lg:hidden">
+      <div className="ml-auto flex min-w-0 lg:hidden">
         <DropdownMenu>
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
@@ -62,11 +63,11 @@ export function PortalNav({ user }: { user: PortalUser }) {
               className="-mr-0.5 shrink-0 text-muted-foreground transition-transform duration-300 group-data-[state=open]/nav:rotate-180"
             />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" sideOffset={8} className="w-60 rounded-2xl p-1.5">
+          <DropdownMenuContent align="end" sideOffset={8} className={cn(MENU_CONTENT, "lg:hidden")}>
             {PORTAL_NAV.map((item) => {
               const active = item.href === current?.href;
               return (
-                <DropdownMenuItem key={item.href} asChild className={cn("h-10 gap-3 rounded-xl px-2.5 text-[15px]", active && "bg-accent font-medium")}>
+                <DropdownMenuItem key={item.href} asChild className={cn(MENU_ITEM, active && "bg-accent font-medium")}>
                   <Link href={item.href} aria-current={active ? "page" : undefined}>
                     <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} className={active ? "text-foreground" : "text-muted-foreground"} />
                     {item.label}
@@ -74,26 +75,30 @@ export function PortalNav({ user }: { user: PortalUser }) {
                 </DropdownMenuItem>
               );
             })}
-            <DropdownMenuSeparator className="mx-2 my-1.5 sm:hidden" />
-            <DropdownMenuLabel className="flex flex-col gap-0.5 px-2.5 pt-1.5 pb-1 font-normal sm:hidden">
-              <span className="flex items-center gap-2 text-[15px] font-medium text-foreground">
-                <span aria-hidden className="size-2 rounded-full bg-ink" />
-                {user.name}
+            <DropdownMenuSeparator className={MENU_SEPARATOR} />
+            <DropdownMenuLabel className="flex flex-col gap-1 px-3 py-2 font-normal">
+              <span className="flex items-center gap-3 text-[15px] font-medium text-foreground">
+                <span aria-hidden className="grid w-4 shrink-0 place-items-center">
+                  <span className="size-2 rounded-full bg-ink" />
+                </span>
+                <span className="truncate">{user.name}</span>
               </span>
-              <span className="truncate text-[14px] text-muted-foreground">{user.email}</span>
+              <span className="truncate pl-7 text-[14px] text-muted-foreground">{user.email}</span>
             </DropdownMenuLabel>
-            <DropdownMenuItem asChild className={cn("h-10 gap-3 rounded-xl px-2.5 text-[15px] sm:hidden", settings && "bg-accent font-medium")}>
+            <DropdownMenuItem asChild className={cn(MENU_ITEM, settings && "bg-accent font-medium")}>
               <Link href="/portal/settings" aria-current={settings ? "page" : undefined}>
                 <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.8} className={settings ? "text-foreground" : "text-muted-foreground"} />
                 Settings
               </Link>
             </DropdownMenuItem>
+            <MenuPreferences />
+            <DropdownMenuSeparator className={MENU_SEPARATOR} />
             <DropdownMenuItem
               onSelect={async () => {
                 await authClient.signOut();
                 window.location.replace("/login");
               }}
-              className="h-10 gap-3 rounded-xl px-2.5 text-[15px] sm:hidden"
+              className={MENU_ITEM}
             >
               <HugeiconsIcon icon={Logout01Icon} size={18} strokeWidth={1.8} className="text-muted-foreground" />
               Sign out
@@ -132,7 +137,7 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
 
   return (
     <>
-      <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground sm:inline-flex lg:max-xl:hidden">
+      <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground xl:inline-flex">
         <span aria-hidden className="size-2 rounded-full bg-ink" />
         <span className="max-w-40 truncate">
           {firstName(user)}’s portal
@@ -142,7 +147,7 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
         href="/portal/settings"
         transitionTypes={direction(pathname, "/portal/settings")}
         aria-current={settings ? "page" : undefined}
-        className={cn(NAV_ITEM, "relative isolate max-sm:hidden", settings && "font-medium hover:bg-transparent")}
+        className={cn(NAV_ITEM, "relative isolate", settings && "font-medium hover:bg-transparent")}
       >
         {settings && <NavPill />}
         Settings

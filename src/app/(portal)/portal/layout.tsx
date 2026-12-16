@@ -29,11 +29,11 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
           <Logo className="size-9" />
         </Link>
         <PortalNav user={account} />
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1 max-lg:hidden">
           <PortalAccountLinks user={account} />
           <LanguageSwitcher />
           <ThemeToggle />
-          <SignOutButton className={`${NAV_ITEM} max-sm:hidden`} />
+          <SignOutButton className={NAV_ITEM} />
         </div>
       </header>
 
