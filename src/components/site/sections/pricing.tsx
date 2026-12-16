@@ -62,7 +62,7 @@ export function PricingSection() {
   return (
     <section id="pricing" className="scroll-mt-(--head)">
       <SectionIntro eyebrow="Pricing" title="Clear prices, agreed before we start.">
-        Typical starting points. After your brief you get a fixed price for exactly what you need. All prices exclude VAT.
+        After your brief you get a fixed price for exactly what you need. All prices exclude VAT.
       </SectionIntro>
 
       <div className="px-edge pb-[clamp(72px,9vw,128px)]">
@@ -70,7 +70,7 @@ export function PricingSection() {
           {PLANS.map((plan) => (
             <li
               key={plan.name}
-              className={`flex flex-col gap-8 rounded-[28px] p-[clamp(28px,3vw,40px)] ${plan.featured ? "bg-ink text-ground" : "bg-tile"}`}
+              className={`flex flex-col gap-8 p-[clamp(28px,3vw,40px)] ${plan.featured ? "rounded-[20px] bg-ink text-ground" : "surface-card"}`}
             >
               <div>
                 <h3 className="text-[17px] font-medium">{plan.name}</h3>

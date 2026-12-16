@@ -36,15 +36,15 @@ const STAGES = [
 export function ProcessSection() {
   return (
     <section id="process" className="scroll-mt-(--head)">
-      <SectionIntro eyebrow="Process" title="From first brief to launch, and after.">
-        Six steps, the same for a small website and a large application. You follow every one of them in your client portal.
+      <SectionIntro eyebrow="Process" title="Six steps, from brief to launch.">
+        The same for a small website and a large platform, and you follow every one of them in your client portal.
       </SectionIntro>
 
       <div className="px-edge pb-[clamp(72px,9vw,128px)]">
         <ol className="flex flex-col gap-[clamp(40px,4.4vw,64px)]">
           {STAGES.map((stage, index) => (
             <li key={stage.title} className="grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] gap-y-3 max-md:grid-cols-1">
-              <span className="col-span-2 font-serif text-[clamp(40px,5vw,72px)] leading-none tracking-[-0.03em] text-ink/20 tabular-nums">
+              <span className="col-span-2 text-[clamp(40px,5vw,72px)] leading-none tracking-[-0.03em] text-ink/20 tabular-nums">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <div className="col-span-4 max-md:col-span-full">

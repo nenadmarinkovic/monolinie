@@ -78,7 +78,7 @@ async function ProjectGrid() {
                     </span>
                     <StatusBadge status={project.status} />
                   </div>
-                  <h2 className="font-serif text-[22px] leading-[1.2] tracking-[-0.015em]">{project.name}</h2>
+                  <h2 className="text-[22px] leading-[1.2] tracking-[-0.015em]">{project.name}</h2>
                 </CardHeader>
                 <CardContent className="flex-1 px-5">
                   <p className="line-clamp-2 text-[14px] leading-relaxed text-muted-foreground">{project.summary}</p>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { Logo } from "@/components/logo";
-import { CONTACT_EMAIL, NAV_LINKS, PHONE_HREF, SOCIAL_LINKS, STUDIO } from "@/lib/nav";
+import { NAV_LINKS, SOCIAL_LINKS } from "@/lib/nav";
 
 async function getCurrentYear() {
   "use cache";
@@ -40,25 +40,6 @@ export async function Footer() {
             Software shaped around the way you work.
           </p>
           <p className="mt-4 text-[18px] text-white/45 max-sm:text-[16px]">Based in Vienna, working worldwide.</p>
-
-          <div className="mt-[clamp(40px,4.4vw,64px)]">
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="inline-block font-serif text-[clamp(24px,2.2vw,32px)] leading-[1.15] tracking-[-0.015em] text-white transition-colors hover:text-white/60 max-sm:text-[22px]"
-            >
-              {CONTACT_EMAIL}
-            </a>
-            <div className="mt-4 flex flex-wrap gap-x-10 gap-y-3 text-[16px] leading-normal text-white/70 max-sm:text-[15px]">
-              <a href={PHONE_HREF} className="self-start transition-colors hover:text-white">
-                {STUDIO.phone}
-              </a>
-              <address className="not-italic">
-                {STUDIO.street}
-                <br />
-                {STUDIO.postcode} {STUDIO.city}, {STUDIO.country}
-              </address>
-            </div>
-          </div>
         </div>
 
         <nav

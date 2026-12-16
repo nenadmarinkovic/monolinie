@@ -1,24 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import {
-  AiMagicIcon,
-  BrowserIcon,
-  DashboardBrowsingIcon,
-  MoreHorizontalCircle01Icon,
-  ShoppingBag02Icon,
-  Tick02Icon,
-} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { labelClass, textareaClass } from "@/components/start/styles";
-
-export const TYPE_DETAILS: Record<string, { icon: IconSvgElement; description: string }> = {
-  WEBSITE: { icon: BrowserIcon, description: "People visit to learn about you and get in touch. Company sites and portfolios, with a contact form or booking calendar." },
-  SHOP: { icon: ShoppingBag02Icon, description: "A full website with a shop built in. People browse and buy products, services, downloads or vouchers." },
-  PLATFORM: { icon: DashboardBrowsingIcon, description: "Software your customers or your team log in to. Courses, client portals, dashboards, internal tools." },
-  AUTOMATION: { icon: AiMagicIcon, description: "Integrate AI into how your business works. Forms into PDFs, connected tools, less manual work." },
-  OTHER: { icon: MoreHorizontalCircle01Icon, description: "Something else, or you’re not sure yet. Tell us in a few words." },
-};
+import { TYPE_DETAILS } from "@/lib/project-types";
 
 export function TypeTiles({
   types,

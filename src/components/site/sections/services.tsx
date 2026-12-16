@@ -1,33 +1,14 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { BrowserIcon, DashboardBrowsingIcon, PenTool03Icon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
+import { TYPE } from "@/lib/project-meta";
+import { TYPE_DETAILS } from "@/lib/project-types";
 import { SectionIntro } from "@/components/site/section-intro";
 
 const SERVICES = [
-  {
-    icon: BrowserIcon,
-    title: "Websites",
-    text: "Fast, clear sites for businesses, studios and shops. Easy for your team to update, without calling a developer.",
-    items: ["Company and portfolio sites", "Online shops", "Content management", "Multilingual sites"],
-  },
-  {
-    icon: DashboardBrowsingIcon,
-    title: "Web applications",
-    text: "Custom tools that replace spreadsheets and manual work: booking systems, client portals, dashboards and internal software.",
-    items: ["Client and member portals", "Booking and ordering", "Dashboards and reporting", "Integrations and APIs"],
-  },
-  {
-    icon: SmartPhone01Icon,
-    title: "Mobile apps",
-    text: "Apps for iPhone and Android, built from one codebase, so they stay in step and stay affordable to maintain.",
-    items: ["iOS and Android", "Offline-first apps", "Push notifications", "App Store release"],
-  },
-  {
-    icon: PenTool03Icon,
-    title: "Design",
-    text: "Interfaces and identities that feel considered. From a first prototype to a design system your product can grow with.",
-    items: ["Interface design", "Prototypes", "Brand and logo", "Design systems"],
-  },
-];
+  { type: "WEBSITE", items: ["Company sites", "Portfolios", "Contact forms", "Booking calendars", "Self-hosted CMS"] },
+  { type: "SHOP", items: ["Products and services", "Downloads", "Vouchers", "Checkout"] },
+  { type: "PLATFORM", items: ["Courses", "Client portals", "Dashboards", "Internal tools"] },
+  { type: "AUTOMATION", items: ["AI integration", "Forms into PDFs", "Connected tools", "Less manual work"] },
+] as const;
 
 const PRINCIPLES = [
   {
@@ -47,22 +28,22 @@ const PRINCIPLES = [
 export function ServicesSection() {
   return (
     <section id="services" className="scroll-mt-(--head)">
-      <SectionIntro eyebrow="What we do" title="We design and build software for the web, and for your pocket.">
-        From a simple website for your business to a custom app. Every project starts with how you work, not with a template.
+      <SectionIntro eyebrow="What we do" title="Four kinds of work.">
+        Websites, online shops, platforms and AI tools, each built around how you work, not around a template.
       </SectionIntro>
 
       <div className="px-edge pb-[clamp(72px,9vw,128px)]">
         <ul className="grid grid-cols-2 gap-[clamp(12px,1.4vw,20px)] max-md:grid-cols-1">
           {SERVICES.map((service) => (
-            <li key={service.title} className="flex flex-col gap-8 rounded-[28px] bg-tile p-[clamp(28px,3.3vw,48px)]">
-              <HugeiconsIcon icon={service.icon} size={30} strokeWidth={1.4} aria-hidden className="text-muted-foreground" />
+            <li key={service.type} className="flex flex-col gap-8 surface-card p-[clamp(28px,3.3vw,48px)]">
+              <HugeiconsIcon icon={TYPE_DETAILS[service.type].icon} size={30} strokeWidth={1.4} aria-hidden className="text-muted-foreground" />
               <div>
-                <h3 className="font-serif text-[clamp(26px,2.4vw,34px)] leading-[1.15] tracking-[-0.015em]">{service.title}</h3>
-                <p className="mt-3 max-w-[30em] text-[17px] leading-normal text-muted-foreground">{service.text}</p>
+                <h3 className="font-serif text-[clamp(26px,2.4vw,34px)] leading-[1.15] tracking-[-0.015em]">{TYPE[service.type]}</h3>
+                <p className="mt-3 max-w-[30em] text-[17px] leading-normal text-muted-foreground">{TYPE_DETAILS[service.type].description}</p>
               </div>
               <ul className="mt-auto flex flex-wrap gap-2">
                 {service.items.map((item) => (
-                  <li key={item} className="rounded-full bg-ink/6 px-3.5 py-1.5 text-[14px]">
+                  <li key={item} className="rounded-full px-3 py-1 text-[13px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--hair)]">
                     {item}
                   </li>
                 ))}

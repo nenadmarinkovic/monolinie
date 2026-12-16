@@ -120,7 +120,7 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
     return (
       <div className="flex flex-col gap-6 rounded-2xl bg-tile px-6 py-7 text-center shadow-[inset_0_0_0_1px_var(--hair)]">
         <div>
-          <p className="font-serif text-[22px] leading-tight">Check your inbox</p>
+          <p className="text-[22px] leading-tight">Check your inbox</p>
           <p className="mt-3 text-[15px] leading-normal text-muted-foreground">
             If there’s a portal account for <span className="text-ink">{sentTo}</span>, we’ve sent it a sign-in link.
             It works once, for 15 minutes.

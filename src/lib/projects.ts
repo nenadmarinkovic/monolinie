@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { type CurrentUser, requireUser } from "@/lib/session";
@@ -45,3 +46,26 @@ export async function getProjectName(id: string) {
   const project = await prisma.project.findFirst({ where: { id, ...scope(user) }, select: { name: true } });
   return project?.name ?? null;
 }
+
+export const getOverview = cache(async () => {
+  const user = await requireUser();
+  const projects = await prisma.project.findMany({
+    where: scope(user),
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      typeOther: true,
+      status: true,
+      deadline: true,
+      updatedAt: true,
+      client: { select: { name: true, company: true } },
+      milestones: {
+        orderBy: { position: "asc" },
+        select: { id: true, title: true, status: true, dueDate: true },
+      },
+    },
+  });
+  return { user, projects };
+});

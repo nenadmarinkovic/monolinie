@@ -51,7 +51,8 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
 
   return (
     <PortalPage
-      title={project.name}
+      title="Project"
+      description={project.name}
       actions={
         canEditProject(user, project) && (
           <Button variant="outline" asChild>
