@@ -6,6 +6,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_LINKS } from "@/lib/nav";
 import { getCurrentUser } from "@/lib/session";
+import { HomeLink } from "@/components/site/home-link";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
 
 function PortalLink() {
@@ -26,8 +27,7 @@ async function Account() {
     <Link href="/portal" className={`${NAV_ITEM} max-sm:hidden`} title={`Signed in as ${user.email}`}>
       <span aria-hidden className="size-2 rounded-full bg-ink" />
       <span>
-        <span className="sr-only">Signed in as </span>
-        {firstName}
+        {firstName}’s portal
       </span>
     </Link>
   );
@@ -42,9 +42,9 @@ async function SignOut() {
 export function Header() {
   return (
     <header className={HEADER_BAR}>
-      <Link href="/" aria-label="Monolinie" className={HEADER_LOGO}>
+      <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
         <Logo className="size-9" />
-      </Link>
+      </HomeLink>
       <nav aria-label="Main" className="hidden md:block">
         <ul className="flex items-center gap-1">
           {NAV_LINKS.map((link) => (

@@ -135,8 +135,7 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
       <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground sm:inline-flex md:max-lg:hidden">
         <span aria-hidden className="size-2 rounded-full bg-ink" />
         <span className="max-w-40 truncate">
-          <span className="sr-only">Signed in as </span>
-          {firstName(user)}
+          {firstName(user)}’s portal
         </span>
       </span>
       <Link
