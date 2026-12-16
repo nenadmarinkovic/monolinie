@@ -3,22 +3,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
-import { BriefForm } from "@/components/start/brief-form";
-import { BUDGETS } from "@/lib/briefs";
-import { CONTACT_EMAIL } from "@/lib/nav";
-import { TYPE } from "@/lib/project-meta";
 
 const BUTTON =
   "inline-flex h-14 items-center gap-2.5 rounded-[28px] px-7.5 text-[16px] leading-none font-medium whitespace-nowrap transition-[translate,scale,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none active:translate-y-0 active:scale-97 active:duration-100 max-sm:h-13 max-sm:px-5.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
-const STEPS = [
-  { title: "Send your brief", detail: "A few lines are enough to get started." },
-  { title: "Confirm your email", detail: "We send you a link to open your project." },
-  { title: "Your project space opens", detail: "Follow progress and talk to the studio in the portal." },
-  { title: "We get back to you", detail: "With questions or a first proposal." },
-];
-
-const TYPES = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
 
 export default function Home() {
   return (
@@ -35,7 +23,7 @@ export default function Home() {
           </h1>
           <div className="mt-[clamp(36px,4.2vw,60px)] flex flex-wrap items-center gap-3 max-sm:gap-2.5">
             <Link
-              href="#start"
+              href="/start"
               className={`group/cta ${BUTTON} bg-ink text-ground`}
             >
               Start your project
@@ -53,58 +41,6 @@ export default function Home() {
             >
               Go to portal
             </Link>
-          </div>
-        </section>
-        <section
-          id="start"
-          className="scroll-mt-head px-edge pt-[clamp(56px,8.3vw,120px)] pb-[clamp(64px,8.3vw,120px)]"
-        >
-          <div className="grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] gap-y-14 max-md:grid-cols-1">
-            <div className="col-span-5 flex flex-col gap-[clamp(40px,4.4vw,64px)] self-start md:sticky md:top-[calc(var(--head)+40px)] max-md:col-span-full">
-              <div>
-                <h2 className="font-serif text-[clamp(28px,2.8vw,40px)] leading-[1.2] font-normal tracking-[-0.02em] text-balance max-sm:text-[26px]">
-                  Start your project.
-                </h2>
-                <p className="mt-4 max-w-[26em] text-[clamp(17px,1.4vw,20px)] leading-normal text-muted-foreground">
-                  Tell us what you have in mind. Rough ideas are welcome.
-                </p>
-              </div>
-              <div>
-                <p className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                  What happens next
-                </p>
-                <ol className="mt-6 flex flex-col gap-5">
-                  {STEPS.map((step, index) => (
-                    <li
-                      key={step.title}
-                      className="grid grid-cols-[2.5rem_1fr] text-[16px] leading-normal"
-                    >
-                      <span className="text-muted-foreground tabular-nums">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span>
-                        {step.title}
-                        <span className="block text-[15px] text-muted-foreground">
-                          {step.detail}
-                        </span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-6 text-[15px] text-muted-foreground">
-                  Prefer email?{" "}
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="text-ink transition-colors hover:text-muted-foreground"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </p>
-              </div>
-            </div>
-            <div className="col-span-6 col-start-7 max-md:col-span-full">
-              <BriefForm types={TYPES} budgets={BUDGETS} />
-            </div>
           </div>
         </section>
       </main>

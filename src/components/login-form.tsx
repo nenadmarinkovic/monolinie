@@ -196,7 +196,7 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
         <p className="mx-auto mt-1.5 max-w-[24em] text-[14px] leading-normal text-muted-foreground">
           Portal accounts are created when you start a project. Tell us what you have in mind and we’ll set yours up with it.
         </p>
-        <Link href="/#start" className="group/start mt-4 inline-flex items-center gap-1 text-[15px] text-ink">
+        <Link href="/start" className="group/start mt-4 inline-flex items-center gap-1 text-[15px] text-ink">
           Start a project
           <HugeiconsIcon
             icon={ArrowRight02Icon}

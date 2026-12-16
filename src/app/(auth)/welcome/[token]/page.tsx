@@ -44,7 +44,7 @@ async function Welcome({
         <p className={lead}>
           Confirmation links work for 7 days and only once. Send your brief again and we’ll email you a fresh link.
         </p>
-        <Link href="/#start" className={`${buttonClass} mt-10 bg-ink text-ground hover:bg-ink/88`}>
+        <Link href="/start" className={`${buttonClass} mt-10 bg-ink text-ground hover:bg-ink/88`}>
           Start your project
         </Link>
       </>

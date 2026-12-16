@@ -37,7 +37,7 @@ export function validateProject(
   if (!projectName) errors.projectName = "Give the project a working title.";
   else if (projectName.length > 120) errors.projectName = "Keep the title under 120 characters.";
   if (!Object.hasOwn(TYPE, type)) errors.type = "Pick what you need.";
-  if (summary.length < 20) errors.summary = "Tell us a little more, at least a sentence or two.";
+  if (!summary) errors.summary = "Tell us what it’s about.";
   else if (summary.length > 5000) errors.summary = "Keep it under 5,000 characters.";
   if (goals.length > 5000) errors.goals = "Keep it under 5,000 characters.";
   if (budget && !(BUDGETS as readonly string[]).includes(budget)) errors.budget = "Pick a budget range.";
