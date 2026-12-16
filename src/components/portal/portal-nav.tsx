@@ -1,5 +1,6 @@
 "use client";
 
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -13,13 +14,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
-import { SignOutButton } from "@/components/sign-out-button";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
 import { cn } from "cn";
 
+const ORDER = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
+
 function isCurrent(href: string, pathname: string) {
   return href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function direction(from: string, to: string) {
+  const index = (path: string) => ORDER.findLastIndex((href) => isCurrent(href, path));
+  return [index(to) < index(from) ? "nav-back" : "nav-forward"];
+}
+
+function NavPill() {
+  return (
+    <ViewTransition name="portal-nav-pill" share="nav-pill" default="none">
+      <span aria-hidden className="absolute inset-0 -z-10 rounded-full bg-ink/7" />
+    </ViewTransition>
+  );
 }
 
 type PortalUser = { name: string; email: string };
@@ -95,9 +110,11 @@ export function PortalNav({ user }: { user: PortalUser }) {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  transitionTypes={direction(pathname, item.href)}
                   aria-current={active ? "page" : undefined}
-                  className={cn(NAV_ITEM, active && NAV_ITEM_ACTIVE)}
+                  className={cn(NAV_ITEM, "relative isolate", active && "font-medium hover:bg-transparent")}
                 >
+                  {active && <NavPill />}
                   {item.label}
                 </Link>
               </li>
@@ -124,12 +141,13 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
       </span>
       <Link
         href="/portal/settings"
+        transitionTypes={direction(pathname, "/portal/settings")}
         aria-current={settings ? "page" : undefined}
-        className={cn(NAV_ITEM, settings && NAV_ITEM_ACTIVE, "max-sm:hidden")}
+        className={cn(NAV_ITEM, "relative isolate max-sm:hidden", settings && "font-medium hover:bg-transparent")}
       >
+        {settings && <NavPill />}
         Settings
       </Link>
-      <SignOutButton className={cn(NAV_ITEM, "max-sm:hidden")} />
     </>
   );
 }

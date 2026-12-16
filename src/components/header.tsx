@@ -23,17 +23,20 @@ async function Account() {
   const firstName = user.name.split(" ")[0] || user.email;
 
   return (
-    <>
-      <Link href="/portal" className={`${NAV_ITEM} max-sm:hidden`} title={`Signed in as ${user.email}`}>
-        <span aria-hidden className="size-2 rounded-full bg-ink" />
-        <span>
-          <span className="sr-only">Signed in as </span>
-          {firstName}
-        </span>
-      </Link>
-      <SignOutButton className={NAV_ITEM} />
-    </>
+    <Link href="/portal" className={`${NAV_ITEM} max-sm:hidden`} title={`Signed in as ${user.email}`}>
+      <span aria-hidden className="size-2 rounded-full bg-ink" />
+      <span>
+        <span className="sr-only">Signed in as </span>
+        {firstName}
+      </span>
+    </Link>
   );
+}
+
+async function SignOut() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return <SignOutButton className={NAV_ITEM} />;
 }
 
 export function Header() {
@@ -59,6 +62,9 @@ export function Header() {
         </Suspense>
         <LanguageSwitcher />
         <ThemeToggle />
+        <Suspense>
+          <SignOut />
+        </Suspense>
       </div>
     </header>
   );

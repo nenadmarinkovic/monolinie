@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
+import { PageTransition } from "@/components/page-transition";
 import { PortalBreadcrumb } from "@/components/portal/portal-breadcrumb";
 import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
-import { HEADER_BAR, HEADER_LOGO } from "@/components/site/header-styles";
+import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
+import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { requireUser } from "@/lib/session";
 
@@ -31,14 +33,17 @@ async function PortalShell({ children, breadcrumb }: { children: React.ReactNode
           <PortalAccountLinks user={account} />
           <LanguageSwitcher />
           <ThemeToggle />
+          <SignOutButton className={`${NAV_ITEM} max-sm:hidden`} />
         </div>
       </header>
 
       <main className="flex w-full flex-1 flex-col px-edge pt-[clamp(24px,3vw,40px)] pb-20">
-        <div className="mb-6 empty:hidden">
-          <Suspense fallback={<PortalBreadcrumb />}>{breadcrumb}</Suspense>
-        </div>
-        {children}
+        <PageTransition className="flex flex-1 flex-col" stable={["/portal/settings"]}>
+          <div className="mb-6 empty:hidden">
+            <Suspense fallback={<PortalBreadcrumb />}>{breadcrumb}</Suspense>
+          </div>
+          {children}
+        </PageTransition>
       </main>
     </div>
   );
