@@ -55,7 +55,7 @@ export function ThemePicker() {
           </span>
           <span
             className={cn(
-              "block aspect-[4/3] overflow-hidden rounded-lg ring-1 ring-border transition-shadow group-hover:ring-foreground/25 group-has-focus-visible:ring-3 group-has-focus-visible:ring-ring",
+              "block aspect-4/3 overflow-hidden rounded-lg ring-1 ring-border transition-shadow group-hover:ring-foreground/25 group-has-focus-visible:ring-3 group-has-focus-visible:ring-ring",
               mounted && theme === item.value && "ring-2 ring-foreground group-hover:ring-foreground",
             )}
           >

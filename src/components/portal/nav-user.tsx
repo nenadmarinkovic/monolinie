@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUpRight01Icon, Logout01Icon, Moon02Icon, Settings01Icon, Sun03Icon, UnfoldMoreIcon, UserIcon } from "@hugeicons/core-free-icons";
+import { Home01Icon, Logout01Icon, Moon02Icon, Settings01Icon, Sun03Icon, UnfoldMoreIcon, UserIcon } from "@hugeicons/core-free-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -40,15 +39,13 @@ function UserIdentity({ user }: NavUserProps) {
 }
 
 export function NavUser({ user }: NavUserProps) {
-  const router = useRouter();
   const { isMobile } = useSidebar();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
 
   async function signOut() {
     await authClient.signOut();
-    router.push("/login");
-    router.refresh();
+    window.location.replace("/login");
   }
 
   return (
@@ -87,7 +84,7 @@ export function NavUser({ user }: NavUserProps) {
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link href="/">
-                  <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={1.8} />
+                  <HugeiconsIcon icon={Home01Icon} strokeWidth={1.8} />
                   Monolinie website
                 </Link>
               </DropdownMenuItem>

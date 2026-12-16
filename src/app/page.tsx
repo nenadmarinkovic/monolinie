@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
 
 const BUTTON =
-  "inline-flex h-14 items-center gap-2.5 rounded-[28px] px-7.5 text-[16px] leading-none font-medium whitespace-nowrap transition-[translate,scale,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none active:translate-y-0 active:scale-[0.97] active:duration-100 max-sm:h-13 max-sm:px-5.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
+  "inline-flex h-14 items-center gap-2.5 rounded-[28px] px-7.5 text-[16px] leading-none font-medium whitespace-nowrap transition-[translate,scale,border-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none active:translate-y-0 active:scale-97 active:duration-100 max-sm:h-13 max-sm:px-5.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100";
 
 export default function Home() {
   return (
