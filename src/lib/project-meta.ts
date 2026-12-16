@@ -11,11 +11,15 @@ export const STATUS: Record<ProjectStatus, { label: string; className: string }>
 
 export const TYPE: Record<ProjectType, string> = {
   WEBSITE: "Website",
-  WEB_APP: "Web app",
-  MOBILE_APP: "Mobile app",
-  DESIGN: "Design",
+  SHOP: "Online shop",
+  PLATFORM: "Platform",
+  AUTOMATION: "Automation & AI",
   OTHER: "Other",
 };
+
+export function typeLabel({ type, typeOther }: { type: ProjectType; typeOther: string | null }) {
+  return type === "OTHER" && typeOther ? typeOther : TYPE[type];
+}
 
 export const MILESTONE: Record<MilestoneStatus, string> = {
   UPCOMING: "Upcoming",

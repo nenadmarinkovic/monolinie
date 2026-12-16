@@ -1,7 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
-import { TYPE } from "@/lib/project-meta";
+import { TYPE, typeLabel } from "@/lib/project-meta";
 
 export const BRIEF_TTL_DAYS = 7;
 
@@ -55,6 +55,7 @@ export function projectData(brief: NonNullable<Awaited<ReturnType<typeof claimBr
     summary: brief.summary,
     goals: brief.goals,
     type: brief.type,
+    typeOther: brief.typeOther,
     budget: brief.budget,
     deadline: brief.deadline,
     clientId,
@@ -80,12 +81,15 @@ export async function attachBriefToNewUser(token: string, userId: string, email:
   });
 }
 
-export function briefEmail({ name, projectName, type }: { name: string; projectName: string; type: keyof typeof TYPE }, url: string) {
+export function briefEmail(
+  { name, projectName, type, typeOther }: { name: string; projectName: string; type: keyof typeof TYPE; typeOther: string | null },
+  url: string,
+) {
   const subject = `Confirm your project: ${projectName}`;
   const text = [
     `Hi ${name},`,
     "",
-    `Thanks for telling us about ${projectName} (${TYPE[type].toLowerCase()}).`,
+    `Thanks for telling us about ${projectName} (${typeLabel({ type, typeOther }).toLowerCase()}).`,
     "Confirm your email to open the project in the Monolinie client portal, where you can follow progress and talk to the studio:",
     "",
     url,

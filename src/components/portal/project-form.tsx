@@ -1,161 +1,66 @@
 "use client";
 
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import {
-  ArrowRight02Icon,
-  BrowserIcon,
-  Calendar03Icon,
-  Cancel01Icon,
-  DashboardBrowsingIcon,
-  Layers01Icon,
-  MoreHorizontalCircle01Icon,
-  PenTool03Icon,
-  SmartPhone01Icon,
-  Tick02Icon,
-  Wallet01Icon,
-} from "@hugeicons/core-free-icons";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
+import { DateField } from "@/components/start/date-field";
+import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
 import type { ProjectField } from "@/lib/brief-validation";
 import { createProject, type ProjectFormState, updateProject } from "@/lib/project-actions";
-import { cn } from "cn";
 
 const initialState: ProjectFormState = { status: "idle" };
+
+const STEPS = [
+  { key: "type", label: "Project", title: "What are we making?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
+  { key: "about", label: "Details", title: "Tell us about it.", intro: "Rough ideas are welcome. We’ll ask about anything that’s unclear." },
+  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps us suggest the right scope." },
+] as const;
+
+const FIELD_STEP: Record<ProjectField, number> = {
+  type: 0,
+  typeOther: 0,
+  projectName: 1,
+  summary: 1,
+  goals: 1,
+  budget: 2,
+  deadline: 2,
+};
+
+type Errors = Partial<Record<ProjectField, string>>;
 
 export type ProjectValues = {
   id: string;
   name: string;
   type: string;
+  typeOther: string | null;
   summary: string;
   goals: string | null;
   budget: string | null;
   deadline: string | null;
 };
 
-const TYPE_DETAILS: Record<string, { icon: IconSvgElement; hint: string }> = {
-  WEBSITE: { icon: BrowserIcon, hint: "Business, portfolio, shop" },
-  WEB_APP: { icon: DashboardBrowsingIcon, hint: "Runs in the browser" },
-  MOBILE_APP: { icon: SmartPhone01Icon, hint: "iPhone and Android" },
-  DESIGN: { icon: PenTool03Icon, hint: "Interface, brand, prototype" },
-  OTHER: { icon: MoreHorizontalCircle01Icon, hint: "Or not sure yet" },
-};
-
-const display = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
-
-function toDay(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+function value(form: HTMLFormElement | null, name: string) {
+  const entry = form ? new FormData(form).get(name) : null;
+  return typeof entry === "string" ? entry.trim() : "";
 }
 
-function fromDay(day: string) {
-  const [y, m, d] = day.split("-").map(Number);
-  return new Date(y, m - 1, d);
+function checkStep(step: number, form: HTMLFormElement | null): Errors {
+  const errors: Errors = {};
+  if (step === 0) {
+    if (!value(form, "type")) errors.type = "Pick what you need to continue.";
+    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Tell us what you have in mind.";
+  }
+  if (step === 1) {
+    if (!value(form, "projectName")) errors.projectName = "Give the project a working title.";
+    if (!value(form, "summary")) errors.summary = "Tell us what it’s about.";
+  }
+  return errors;
 }
 
-function monthsFromNow(months: number) {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth() + months, now.getDate());
-}
-
-function Chip({
-  icon,
-  label,
-  active,
-  invalid,
-  clearable,
-  className,
-  ...props
-}: {
-  icon: IconSvgElement;
-  label: React.ReactNode;
-  active: boolean;
-  invalid?: boolean;
-  clearable?: boolean;
-} & React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={cn(
-        "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm whitespace-nowrap outline-none transition-[background-color,color,box-shadow] focus-visible:ring-3 focus-visible:ring-foreground/15",
-        active
-          ? "bg-foreground/9 font-medium text-foreground"
-          : "bg-foreground/5 text-muted-foreground hover:bg-foreground/9 hover:text-foreground",
-        invalid && "text-destructive ring-1 ring-destructive/50",
-        active && clearable && "pr-8",
-        className,
-      )}
-    >
-      <HugeiconsIcon icon={icon} size={16} strokeWidth={1.75} className="shrink-0" />
-      <span className="min-w-0 truncate">{label}</span>
-    </button>
-  );
-}
-
-function Clearable({ onClear, children }: { onClear?: () => void; children: React.ReactNode }) {
-  return (
-    <span className="relative inline-flex">
-      {children}
-      {onClear && (
-        <button
-          type="button"
-          onClick={onClear}
-          aria-label="Clear"
-          className="absolute top-1/2 right-2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/20"
-        >
-          <HugeiconsIcon icon={Cancel01Icon} size={11} strokeWidth={2.25} />
-        </button>
-      )}
-    </span>
-  );
-}
-
-function Option({
-  selected,
-  icon,
-  hint,
-  children,
-  ...props
-}: { selected?: boolean; icon?: IconSvgElement; hint?: React.ReactNode } & React.ComponentProps<"button">) {
-  return (
-    <button
-      type="button"
-      role="menuitemradio"
-      aria-checked={selected}
-      {...props}
-      className={cn(
-        "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-left text-sm outline-none hover:bg-foreground/5 focus-visible:bg-foreground/5",
-        selected && "font-medium",
-      )}
-    >
-      {icon && <HugeiconsIcon icon={icon} size={16} strokeWidth={1.75} className="shrink-0 text-muted-foreground" />}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      {hint && <span className="text-xs font-normal text-muted-foreground">{hint}</span>}
-      <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={2} className={cn("shrink-0", !selected && "invisible")} />
-    </button>
-  );
-}
-
-function Picker({
-  trigger,
-  children,
-  className,
-}: {
-  trigger: React.ReactNode;
-  children: (close: () => void) => React.ReactNode;
-  className?: string;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      {trigger}
-      <PopoverContent align="start" className={cn("w-64 gap-0 p-1.5", className)}>
-        {children(() => setOpen(false))}
-      </PopoverContent>
-    </Popover>
-  );
+function checkAll(form: HTMLFormElement | null) {
+  return STEPS.reduce<Errors>((all, _, index) => ({ ...all, ...checkStep(index, form) }), {});
 }
 
 export function ProjectForm({
@@ -168,247 +73,191 @@ export function ProjectForm({
   project?: ProjectValues;
 }) {
   const [state, action, pending] = useActionState(project ? updateProject.bind(null, project.id) : createProject, initialState);
-  const [edited, setEdited] = useState<{ state: ProjectFormState; fields: string[] }>({ state, fields: [] });
-  if (edited.state !== state) setEdited({ state, fields: [] });
-  const errors: Partial<Record<ProjectField, string>> =
-    state.status === "error"
-      ? Object.fromEntries(Object.entries(state.errors).filter(([field]) => !edited.fields.includes(field)))
-      : {};
+  const last = STEPS.length - 1;
+  const [step, setStep] = useState(0);
+  const [reached, setReached] = useState(project ? last : 0);
+  const [localErrors, setLocalErrors] = useState<Errors>({});
+  const [seen, setSeen] = useState(state);
+  const formRef = useRef<HTMLFormElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
-  const [type, setType] = useState<string | null>(project?.type ?? null);
-  const [budget, setBudget] = useState<string | null>(project?.budget && budgets.includes(project.budget) ? project.budget : null);
-  const [deadline, setDeadline] = useState<string | null>(project?.deadline ?? null);
-  const [today] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  });
-
-  function markEdited(field: string) {
-    if (state.status === "error" && field in state.errors && !edited.fields.includes(field)) {
-      setEdited({ state, fields: [...edited.fields, field] });
+  const serverErrors: Errors = state.status === "error" ? state.errors : {};
+  if (seen !== state) {
+    setSeen(state);
+    if (state.status === "error" && Object.keys(state.errors).length) {
+      setStep(Math.min(...Object.keys(state.errors).map((f) => FIELD_STEP[f as ProjectField])));
+      setLocalErrors({});
     }
+  }
+  const errors: Errors = { ...serverErrors, ...localErrors };
+
+  useEffect(() => {
+    if (moved.current) headingRef.current?.focus({ preventScroll: false });
+  }, [step]);
+
+  function go(next: number) {
+    moved.current = true;
+    setStep(next);
+    setReached((r) => Math.max(r, next));
+  }
+
+  function next() {
+    const found = checkStep(step, formRef.current);
+    setLocalErrors(found);
+    if (Object.keys(found).length) return;
+    go(step + 1);
+  }
+
+  function clearError(field: string) {
+    if (field in localErrors) {
+      const rest = { ...localErrors };
+      delete rest[field as ProjectField];
+      setLocalErrors(rest);
+    }
+  }
+
+  function save(form: HTMLFormElement) {
+    const found = checkAll(form);
+    setLocalErrors(found);
+    const fields = Object.keys(found) as ProjectField[];
+    if (fields.length) {
+      const first = Math.min(...fields.map((f) => FIELD_STEP[f]));
+      if (first !== step) go(first);
+      return;
+    }
+    const data = new FormData(form);
+    startTransition(() => action(data));
   }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    startTransition(() => action(new FormData(e.currentTarget)));
+    if (!project && step < last) {
+      next();
+      return;
+    }
+    save(e.currentTarget);
   }
 
-  const typeLabel = types.find((t) => t.value === type)?.label;
-  const typeIcon = (type && TYPE_DETAILS[type]?.icon) || Layers01Icon;
-  const fieldErrors = [errors.type, errors.budget, errors.deadline].filter(Boolean);
+  const current = STEPS[step];
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       onChange={(e) => {
         const target = e.nativeEvent.target;
-        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) markEdited(target.name);
+        if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) clearError(target.name);
       }}
       noValidate
-      className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
+      className="flex flex-col"
     >
-      <input type="hidden" name="type" value={type ?? ""} />
-      <input type="hidden" name="budget" value={budget ?? ""} />
-      <input type="hidden" name="deadline" value={deadline ?? ""} />
+      <StepNav steps={STEPS} step={step} reached={reached} onGo={go} />
+      <StepHeading ref={headingRef} title={current.title} intro={current.intro} />
 
-      <div className="flex flex-col gap-5 px-6 pt-7 pb-6 sm:px-8">
-        <div>
-          <input
-            name="projectName"
-            defaultValue={project?.name}
-            required
-            maxLength={120}
-            autoFocus={!project}
-            placeholder="Name your project"
-            aria-label="Project name"
-            aria-invalid={Boolean(errors.projectName)}
-            className="w-full bg-transparent font-serif text-[clamp(24px,2.2vw,30px)] leading-tight tracking-[-0.015em] outline-none placeholder:text-muted-foreground/50"
-          />
-          {errors.projectName && <p className="mt-1.5 text-sm text-destructive">{errors.projectName}</p>}
+      <Step active={step === 0}>
+        <TypeTiles
+          types={types}
+          defaultValue={project?.type}
+          defaultOther={project?.typeOther}
+          errors={errors}
+          onClearError={clearError}
+          onSelect={(value) => {
+            if (!project && value !== "OTHER") setTimeout(() => go(1), 220);
+          }}
+        />
+      </Step>
+
+      <Step active={step === 1}>
+        <div className="flex flex-col gap-6">
+          <Field label="Working title" name="projectName" error={errors.projectName}>
+            <input
+              id="projectName"
+              name="projectName"
+              defaultValue={project?.name}
+              required
+              maxLength={120}
+              placeholder="e.g. New website for the bakery"
+              aria-invalid={Boolean(errors.projectName)}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="What is it, and who is it for?" name="summary" error={errors.summary} hint="What should it do, and what exists today?">
+            <textarea
+              id="summary"
+              name="summary"
+              defaultValue={project?.summary}
+              required
+              maxLength={5000}
+              aria-invalid={Boolean(errors.summary)}
+              className={`${textareaClass} min-h-44`}
+            />
+          </Field>
+          <Field label="Goals" name="goals" optional error={errors.goals} hint="One per line: what should be true when it’s done?">
+            <textarea
+              id="goals"
+              name="goals"
+              defaultValue={project?.goals ?? undefined}
+              maxLength={5000}
+              aria-invalid={Boolean(errors.goals)}
+              className={`${textareaClass} min-h-28`}
+            />
+          </Field>
         </div>
+      </Step>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Picker
-            trigger={
-              <PopoverTrigger asChild>
-                <Chip icon={typeIcon} label={typeLabel ?? "Type of project"} active={Boolean(type)} invalid={Boolean(errors.type)} />
-              </PopoverTrigger>
-            }
-          >
-            {(close) =>
-              types.map((option) => (
-                <Option
-                  key={option.value}
-                  icon={TYPE_DETAILS[option.value]?.icon}
-                  hint={TYPE_DETAILS[option.value]?.hint}
-                  selected={type === option.value}
-                  onClick={() => {
-                    setType(option.value);
-                    markEdited("type");
-                    close();
-                  }}
-                >
-                  {option.label}
-                </Option>
-              ))
-            }
-          </Picker>
-
-          <Picker
-            className="w-56"
-            trigger={
-              <Clearable onClear={budget ? () => setBudget(null) : undefined}>
-                <PopoverTrigger asChild>
-                  <Chip icon={Wallet01Icon} label={budget ?? "Budget"} active={Boolean(budget)} invalid={Boolean(errors.budget)} clearable />
-                </PopoverTrigger>
-              </Clearable>
-            }
-          >
-            {(close) => (
-              <>
-                {budgets.map((option) => (
-                  <Option
-                    key={option}
-                    selected={budget === option}
-                    onClick={() => {
-                      setBudget(option);
-                      markEdited("budget");
-                      close();
-                    }}
-                  >
-                    {option}
-                  </Option>
-                ))}
-                <Option
-                  selected={budget === null}
-                  onClick={() => {
-                    setBudget(null);
-                    close();
-                  }}
-                >
-                  Not sure yet
-                </Option>
-              </>
-            )}
-          </Picker>
-
-          <Picker
-            className="w-auto"
-            trigger={
-              <Clearable onClear={deadline ? () => setDeadline(null) : undefined}>
-                <PopoverTrigger asChild>
-                  <Chip
-                    icon={Calendar03Icon}
-                    label={deadline ? `Launch ${display.format(fromDay(deadline))}` : "Launch date"}
-                    active={Boolean(deadline)}
-                    invalid={Boolean(errors.deadline)}
-                    clearable
-                  />
-                </PopoverTrigger>
-              </Clearable>
-            }
-          >
-            {(close) => {
-              const pick = (day: string | null) => {
-                setDeadline(day);
-                markEdited("deadline");
-                close();
-              };
-              return (
-                <>
-                  {[
-                    { label: "In a month", months: 1 },
-                    { label: "In 3 months", months: 3 },
-                    { label: "In 6 months", months: 6 },
-                  ].map((quick) => {
-                    const day = toDay(monthsFromNow(quick.months));
-                    return (
-                      <Option
-                        key={quick.label}
-                        selected={deadline === day}
-                        hint={fromDay(day).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
-                        onClick={() => pick(day)}
-                      >
-                        {quick.label}
-                      </Option>
-                    );
-                  })}
-                  <Option selected={deadline === null} onClick={() => pick(null)}>
-                    No date yet
-                  </Option>
-                  <div className="mx-1 my-1 h-px bg-border" />
-                  <Calendar
-                    mode="single"
-                    weekStartsOn={1}
-                    selected={deadline ? fromDay(deadline) : undefined}
-                    defaultMonth={deadline ? fromDay(deadline) : today}
-                    startMonth={today}
-                    disabled={{ before: today }}
-                    onSelect={(date) => date && pick(toDay(date))}
-                    className="p-1"
-                  />
-                </>
-              );
-            }}
-          </Picker>
+      <Step active={step === 2}>
+        <div className="flex flex-col gap-10">
+          <BudgetPills budgets={budgets} defaultValue={project?.budget} error={errors.budget} />
+          <div className="max-w-80">
+            <Field label="Ideal launch date" name="deadline" optional error={errors.deadline}>
+              <DateField
+                id="deadline"
+                name="deadline"
+                defaultValue={project?.deadline}
+                invalid={Boolean(errors.deadline)}
+                onChange={() => clearError("deadline")}
+              />
+            </Field>
+          </div>
         </div>
-        {fieldErrors.length > 0 && <p className="-mt-2 text-sm text-destructive">{fieldErrors.join(" ")}</p>}
+      </Step>
 
-        <div>
-          <textarea
-            name="summary"
-            defaultValue={project?.summary}
-            required
-            maxLength={5000}
-            aria-label="Tell us about it"
-            aria-invalid={Boolean(errors.summary)}
-            placeholder="Tell us about it. Who is it for, what should it do, and what exists today?"
-            className="field-sizing-content min-h-40 w-full resize-none bg-transparent text-[16px] leading-relaxed outline-none placeholder:text-muted-foreground/60"
-          />
-          {errors.summary && <p className="mt-1.5 text-sm text-destructive">{errors.summary}</p>}
-        </div>
-
-        <div className="border-t border-border pt-5">
-          <label htmlFor="goals" className="text-[13px] font-medium text-muted-foreground">
-            Goals and must-haves <span className="font-normal text-muted-foreground/70">· optional</span>
-          </label>
-          <textarea
-            id="goals"
-            name="goals"
-            defaultValue={project?.goals ?? undefined}
-            maxLength={5000}
-            aria-invalid={Boolean(errors.goals)}
-            placeholder={"One per line, e.g.\nLaunch before the spring exhibition\nCustomers can order without calling us"}
-            className="mt-2 field-sizing-content min-h-24 w-full resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-muted-foreground/60"
-          />
-          {errors.goals && <p className="mt-1.5 text-sm text-destructive">{errors.goals}</p>}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3 border-t border-border bg-muted/40 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p className={cn("text-sm", state.status === "error" ? "text-destructive" : "text-muted-foreground")} aria-live="polite">
-          {state.status === "error"
-            ? (state.message ?? "Some details need another look.")
-            : project
-              ? "The studio sees your changes straight away."
-              : "You can edit the brief until the scope is agreed."}
+      {state.status === "error" && state.message && (
+        <p role="alert" className="mt-8 text-[15px] text-danger">
+          {state.message}
         </p>
-        <div className="flex items-center justify-end gap-2">
-          <Button variant="ghost" asChild>
-            <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"}>Cancel</Link>
-          </Button>
-          <Button type="submit" disabled={pending} className="group/send">
-            {project ? (pending ? "Saving…" : "Save changes") : pending ? "Sending…" : "Send brief"}
+      )}
+
+      <div className="mt-[clamp(40px,4.6vw,64px)] flex items-center justify-between gap-4">
+        {step > 0 ? (
+          <button type="button" onClick={() => go(step - 1)} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+            <HugeiconsIcon icon={ArrowLeft02Icon} size={18} strokeWidth={1.8} aria-hidden />
+            Back
+          </button>
+        ) : (
+          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+            Cancel
+          </Link>
+        )}
+        <div className="flex items-center gap-2">
+          {project && step < last && (
+            <button type="button" onClick={next} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+              Next
+            </button>
+          )}
+          <button type="submit" disabled={pending} className={`group/next ${buttonClass} h-14 px-7.5 text-[16px] bg-ink text-ground hover:bg-ink/88`}>
+            {project ? (pending ? "Saving…" : "Save changes") : step === last ? (pending ? "Sending…" : "Send brief") : "Next"}
             {!project && !pending && (
               <HugeiconsIcon
                 icon={ArrowRight02Icon}
+                size={20}
                 strokeWidth={1.8}
-                data-icon="inline-end"
-                className="transition-transform duration-300 group-hover/send:translate-x-0.5 motion-reduce:transition-none"
+                aria-hidden
+                className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/next:translate-x-1 motion-reduce:transition-none"
               />
             )}
-          </Button>
+          </button>
         </div>
       </div>
     </form>

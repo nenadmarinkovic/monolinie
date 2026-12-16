@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EmptyState, PageHeader } from "@/components/portal/page-header";
+import { EmptyState, PortalPage } from "@/components/portal/page-header";
 
 export const metadata: Metadata = {
   title: "Messages · Monolinie",
@@ -7,9 +7,8 @@ export const metadata: Metadata = {
 
 export default function MessagesPage() {
   return (
-    <>
-      <PageHeader title="Messages" description="Conversations with the studio." />
+    <PortalPage title="Messages" description="Conversations with the studio.">
       <EmptyState>No messages yet.</EmptyState>
-    </>
+    </PortalPage>
   );
 }

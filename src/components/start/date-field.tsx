@@ -20,15 +20,21 @@ export function DateField({
   name,
   invalid,
   placeholder = "Pick a date",
+  defaultValue,
   onChange,
 }: {
   id: string;
   name: string;
   invalid?: boolean;
   placeholder?: string;
+  defaultValue?: string | null;
   onChange?: () => void;
 }) {
-  const [date, setDate] = useState<Date | undefined>();
+  const [date, setDate] = useState<Date | undefined>(() => {
+    if (!defaultValue) return undefined;
+    const [y, m, d] = defaultValue.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  });
   const [open, setOpen] = useState(false);
   const [today, setToday] = useState<Date>();
 

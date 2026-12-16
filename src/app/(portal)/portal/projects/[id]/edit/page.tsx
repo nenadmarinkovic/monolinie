@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/portal/page-header";
+import { PortalPage } from "@/components/portal/page-header";
 import { ProjectForm } from "@/components/portal/project-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BUDGETS } from "@/lib/briefs";
@@ -19,15 +19,15 @@ export default function EditProjectPage({
 }: PageProps<"/portal/projects/[id]/edit">) {
   return (
     <>
-      <PageHeader
+      <PortalPage
         title="Edit project"
-        description="Update the brief while the scope is still being worked out."
-      />
-      <div className="mt-8 max-w-3xl">
-        <Suspense fallback={<Skeleton className="h-160 rounded-xl" />}>
+        description="Update the brief while the scope is still being worked out. The studio sees your changes straight away."
+        narrow
+      >
+        <Suspense fallback={<Skeleton className="h-160 rounded-[20px]" />}>
           <EditForm params={params} />
         </Suspense>
-      </div>
+      </PortalPage>
     </>
   );
 }
@@ -49,6 +49,7 @@ async function EditForm({
         id: project.id,
         name: project.name,
         type: project.type,
+        typeOther: project.typeOther,
         summary: project.summary,
         goals: project.goals,
         budget: project.budget,

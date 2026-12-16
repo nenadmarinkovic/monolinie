@@ -92,9 +92,9 @@ enum ProjectStatus {
 
 enum ProjectType {
   WEBSITE
-  WEB_APP
-  MOBILE_APP
-  DESIGN
+  SHOP
+  PLATFORM
+  AUTOMATION
   OTHER
 }
 
@@ -104,6 +104,7 @@ model Project {
   summary   String
   goals     String?
   type      ProjectType   @default(WEBSITE)
+  typeOther String?       @map("type_other")
   status    ProjectStatus @default(REQUESTED)
   budget    String?
   startDate DateTime?     @map("start_date")
@@ -150,6 +151,7 @@ model Brief {
   company     String?
   projectName String      @map("project_name")
   type        ProjectType
+  typeOther   String?     @map("type_other")
   summary     String
   goals       String?
   budget      String?
@@ -165,7 +167,6 @@ model Brief {
   @@index([ipAddress, createdAt])
   @@map("brief")
 }
-
 
 model TwoFactor {
   id                      String    @id @default(uuid())

@@ -4,12 +4,12 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { NewProjectButton } from "@/components/portal/new-project-button";
-import { EmptyState, PageHeader } from "@/components/portal/page-header";
+import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate, progress, TYPE } from "@/lib/project-meta";
+import { formatDate, progress, typeLabel } from "@/lib/project-meta";
 import { getProjects } from "@/lib/projects";
 import { getCurrentUser } from "@/lib/session";
 
@@ -19,20 +19,19 @@ export const metadata: Metadata = {
 
 export default function ProjectsPage() {
   return (
-    <>
-      <PageHeader
-        title="Projects"
-        description="Follow the progress of each project."
-        action={
-          <Suspense>
-            <ClientAction />
-          </Suspense>
-        }
-      />
+    <PortalPage
+      title="Projects"
+      description="Follow the progress of each project."
+      actions={
+        <Suspense>
+          <ClientAction />
+        </Suspense>
+      }
+    >
       <Suspense fallback={<ProjectGridSkeleton />}>
         <ProjectGrid />
       </Suspense>
-    </>
+    </PortalPage>
   );
 }
 
@@ -60,7 +59,7 @@ async function ProjectGrid() {
   }
 
   return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
         const deadline = formatDate(project.deadline);
@@ -68,13 +67,13 @@ async function ProjectGrid() {
           <li key={project.id}>
             <Link
               href={`/portal/projects/${project.id}`}
-              className="group block h-full rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              className="group block h-full rounded-[20px] outline-none focus-visible:ring-3 focus-visible:ring-ring"
             >
-              <Card className="h-full gap-5 pt-5 transition-[box-shadow,background-color] group-hover:bg-muted/40 group-hover:ring-foreground/20">
+              <Card className="h-full gap-5 py-5 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_0_0_1px_var(--hair-strong)] motion-reduce:group-hover:translate-y-0">
                 <CardHeader className="gap-3 px-5">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-[13px] text-muted-foreground">
-                      {TYPE[project.type]}
+                      {typeLabel(project)}
                       {user.role === "ADMIN" && ` · ${project.client.company ?? project.client.name}`}
                     </span>
                     <StatusBadge status={project.status} />
@@ -84,7 +83,7 @@ async function ProjectGrid() {
                 <CardContent className="flex-1 px-5">
                   <p className="line-clamp-2 text-[14px] leading-relaxed text-muted-foreground">{project.summary}</p>
                 </CardContent>
-                <CardFooter className="flex-col items-stretch gap-3 border-t-0 bg-transparent px-5 pb-5">
+                <CardFooter className="flex-col items-stretch gap-3 px-5">
                   {total > 0 ? (
                     <div className="flex flex-col gap-2">
                       <div className="flex justify-between text-[13px]">
@@ -116,9 +115,9 @@ async function ProjectGrid() {
 
 function ProjectGridSkeleton() {
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-60 rounded-xl" />
+        <Skeleton key={i} className="h-60 rounded-[20px]" />
       ))}
     </div>
   );

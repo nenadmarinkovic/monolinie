@@ -55,7 +55,8 @@ async function main() {
     data: {
       name: "Brand refresh",
       summary: "Refresh the Atelier Hofer logo and stationery to match the new website, keeping the existing wordmark recognisable.",
-      type: "DESIGN",
+      type: "OTHER",
+      typeOther: "Brand refresh",
       status: "REQUESTED",
       budget: "Under €5k",
       clientId: lena.id,
@@ -66,7 +67,7 @@ async function main() {
     data: {
       name: "Nordlicht ordering app",
       summary: "A pre-order web app for three coffee shops: browse the menu, order ahead, pick up without queuing. Staff dashboard for incoming orders.",
-      type: "WEB_APP",
+      type: "PLATFORM",
       status: "PROPOSAL",
       budget: "€15k – €40k",
       deadline: days(120),

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { PageHeader } from "@/components/portal/page-header";
+import { PortalPage } from "@/components/portal/page-header";
 import { ProjectForm } from "@/components/portal/project-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BUDGETS } from "@/lib/briefs";
@@ -24,28 +24,29 @@ const STEPS = [
 export default function NewProjectPage() {
   return (
     <>
-      <PageHeader title="Start a new project" description="Tell us what you have in mind. Rough ideas are fine." />
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <PortalPage
+        title="Start a new project"
+        description="Tell us what you have in mind. Rough ideas are fine, and you can edit the brief until the scope is agreed."
+        narrow
+        aside={
+          <div className="flex flex-col gap-5 max-lg:hidden">
+            <h2 className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">What happens next</h2>
+            <ol className="flex flex-col gap-5">
+              {STEPS.map((step, index) => (
+                <li key={step.title} className="flex flex-col gap-1 text-[14px] leading-snug">
+                  <span className="text-muted-foreground tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                  <p className="font-medium">{step.title}</p>
+                  <p className="text-muted-foreground">{step.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        }
+      >
         <Suspense fallback={<FormSkeleton />}>
           <ClientOnly />
         </Suspense>
-        <aside className="flex flex-col gap-5 lg:sticky lg:top-6 lg:pt-2">
-          <h2 className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">What happens next</h2>
-          <ol className="flex flex-col gap-5">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="flex gap-3.5">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-border text-xs tabular-nums">
-                  {index + 1}
-                </span>
-                <div className="text-sm leading-snug">
-                  <p className="font-medium">{step.title}</p>
-                  <p className="mt-0.5 text-muted-foreground">{step.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      </div>
+      </PortalPage>
     </>
   );
 }
@@ -59,7 +60,7 @@ async function ClientOnly() {
 function FormSkeleton() {
   return (
     <div className="flex flex-col gap-6">
-      <Skeleton className="h-[480px] rounded-xl" />
+      <Skeleton className="h-[480px] rounded-[20px]" />
     </div>
   );
 }

@@ -3,6 +3,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@utility surface-card {
+  background-color: var(--tile);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+}
+
+@utility surface-soft {
+  background-color: var(--wash);
+  border-radius: 20px;
+}
+
 @theme inline {
   --font-sans: var(--font-untitled-sans), system-ui, sans-serif;
   --font-serif: var(--font-tiempos), Georgia, serif;
@@ -64,6 +75,7 @@
   --danger: #c2410c;
   --night: #0b1020;
   --radius: 0.625rem;
+  --card-shadow: inset 0 0 0 1px var(--hair);
 
   --gut: clamp(20px, 4.44vw, 64px);
   --max: 1760px;

@@ -30,6 +30,7 @@ export async function createProject(_: ProjectFormState, form: FormData): Promis
     data: {
       name: input.projectName,
       type: input.type,
+      typeOther: input.typeOther,
       summary: input.summary,
       goals: input.goals,
       budget: input.budget,
@@ -65,6 +66,7 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
     data: {
       name: input.projectName,
       type: input.type,
+      typeOther: input.typeOther,
       summary: input.summary,
       goals: input.goals,
       budget: input.budget,

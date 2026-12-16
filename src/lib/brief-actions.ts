@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 import { validateProject } from "@/lib/brief-validation";
 
-export type BriefField = "name" | "email" | "company" | "projectName" | "type" | "summary" | "goals" | "budget" | "deadline";
+export type BriefField = "name" | "email" | "company" | "projectName" | "type" | "typeOther" | "summary" | "goals" | "budget" | "deadline";
 
 export type BriefState =
   | { status: "idle" }
@@ -31,7 +31,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
   const name = text(form, "name");
   const company = text(form, "company");
   const { input, errors: projectErrors } = validateProject(form);
-  const { projectName, type, summary, goals, budget, deadline } = input;
+  const { projectName, type, typeOther, summary, goals, budget, deadline } = input;
 
   const errors: Partial<Record<BriefField, string>> = { ...projectErrors };
   if (!name) errors.name = "Tell us your name.";
@@ -62,6 +62,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
       company: company || null,
       projectName,
       type,
+      typeOther,
       summary,
       goals,
       budget,
@@ -73,7 +74,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
   });
 
   const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
-  const mail = briefEmail({ name, projectName, type }, `${baseURL}/welcome/${token}`);
+  const mail = briefEmail({ name, projectName, type, typeOther }, `${baseURL}/welcome/${token}`);
   try {
     await sendMail({ to: { email, name }, ...mail });
   } catch (error) {

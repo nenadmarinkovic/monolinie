@@ -3,11 +3,12 @@ import { BUDGETS } from "@/lib/briefs";
 import { TYPE } from "@/lib/project-meta";
 import type { ProjectType } from "@/generated/prisma/enums";
 
-export type ProjectField = "projectName" | "type" | "summary" | "goals" | "budget" | "deadline";
+export type ProjectField = "projectName" | "type" | "typeOther" | "summary" | "goals" | "budget" | "deadline";
 
 export type ProjectInput = {
   projectName: string;
   type: ProjectType;
+  typeOther: string | null;
   summary: string;
   goals: string | null;
   budget: string | null;
@@ -27,6 +28,7 @@ export function validateProject(
 ): { input: ProjectInput; errors: Partial<Record<ProjectField, string>> } {
   const projectName = formText(form, "projectName");
   const type = formText(form, "type");
+  const typeOther = type === "OTHER" ? formText(form, "typeOther") : "";
   const summary = formText(form, "summary");
   const goals = formText(form, "goals");
   const budget = formText(form, "budget");
@@ -37,6 +39,8 @@ export function validateProject(
   if (!projectName) errors.projectName = "Give the project a working title.";
   else if (projectName.length > 120) errors.projectName = "Keep the title under 120 characters.";
   if (!Object.hasOwn(TYPE, type)) errors.type = "Pick what you need.";
+  else if (type === "OTHER" && !typeOther) errors.typeOther = "Tell us what you have in mind.";
+  else if (typeOther.length > 120) errors.typeOther = "Keep it under 120 characters.";
   if (!summary) errors.summary = "Tell us what it’s about.";
   else if (summary.length > 5000) errors.summary = "Keep it under 5,000 characters.";
   if (goals.length > 5000) errors.goals = "Keep it under 5,000 characters.";
@@ -47,7 +51,7 @@ export function validateProject(
   }
 
   return {
-    input: { projectName, type: type as ProjectType, summary, goals: goals || null, budget: budget || null, deadline },
+    input: { projectName, type: type as ProjectType, typeOther: typeOther || null, summary, goals: goals || null, budget: budget || null, deadline },
     errors,
   };
 }

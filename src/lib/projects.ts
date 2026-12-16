@@ -17,6 +17,7 @@ export async function getProjects() {
       name: true,
       summary: true,
       type: true,
+      typeOther: true,
       status: true,
       deadline: true,
       client: { select: { name: true, company: true } },

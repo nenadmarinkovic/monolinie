@@ -9,8 +9,8 @@ import { cn } from "cn";
 export function SettingsNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Settings" className="-mx-6 overflow-x-auto px-6 md:-mx-8 md:px-8 lg:mx-0 lg:overflow-visible lg:px-0">
-      <ul className="flex gap-1 lg:sticky lg:top-6 lg:flex-col">
+    <nav aria-label="Settings" className="-mx-edge overflow-x-auto px-edge lg:mx-0 lg:overflow-visible lg:px-0">
+      <ul className="flex gap-1 lg:-mx-3 lg:flex-col">
         {SETTINGS_NAV.map((item) => {
           const active = pathname === item.href;
           return (

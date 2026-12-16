@@ -1,35 +1,45 @@
 import { Suspense } from "react";
-import { cookies } from "next/headers";
-import { AppSidebar } from "@/components/portal/app-sidebar";
+import Link from "next/link";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { Logo } from "@/components/logo";
 import { PortalBreadcrumb } from "@/components/portal/portal-breadcrumb";
-import { Separator } from "@/components/ui/separator";
-import { SidebarToggle } from "@/components/portal/sidebar-toggle";
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
+import { HEADER_BAR, HEADER_LOGO } from "@/components/site/header-styles";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { requireUser } from "@/lib/session";
 
 export default function PortalLayout({ children, breadcrumb }: LayoutProps<"/portal">) {
   return (
-    <Suspense fallback={<div className="min-h-svh bg-sidebar" />}>
+    <Suspense fallback={<div className="min-h-svh bg-ground" />}>
       <PortalShell breadcrumb={breadcrumb}>{children}</PortalShell>
     </Suspense>
   );
 }
 
 async function PortalShell({ children, breadcrumb }: { children: React.ReactNode; breadcrumb: React.ReactNode }) {
-  const [user, cookieStore] = await Promise.all([requireUser(), cookies()]);
-  const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+  const user = await requireUser();
+  const account = { name: user.name, email: user.email };
 
   return (
-    <SidebarProvider defaultOpen={defaultOpen}>
-      <AppSidebar user={{ name: user.name, email: user.email, image: user.image, role: user.role }} />
-      <SidebarInset className="bg-card md:peer-data-[variant=inset]:shadow-none md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:ring-border">
-        <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
-          <SidebarToggle />
-          <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+    <div className="flex min-h-svh flex-col bg-ground">
+      <header className={HEADER_BAR}>
+        <Link href="/portal" aria-label="Client portal" className={HEADER_LOGO}>
+          <Logo className="size-9" />
+        </Link>
+        <PortalNav user={account} />
+        <div className="ml-auto flex items-center gap-1">
+          <PortalAccountLinks user={account} />
+          <LanguageSwitcher />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main className="flex w-full flex-1 flex-col px-edge pt-[clamp(24px,3vw,40px)] pb-20">
+        <div className="mb-6 empty:hidden">
           <Suspense fallback={<PortalBreadcrumb />}>{breadcrumb}</Suspense>
-        </header>
-        <div className="flex-1 p-6 md:p-8">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+        </div>
+        {children}
+      </main>
+    </div>
   );
 }
