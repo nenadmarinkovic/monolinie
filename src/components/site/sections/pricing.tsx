@@ -1,8 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { Add01Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Faq } from "@/components/site/faq";
 import { SectionIntro } from "@/components/site/section-intro";
-import { ASIDE, BLOCK, BODY, GRID, INDEX, ITEM, MAIN, TITLE, index } from "@/components/site/styles";
+import { ASIDE, BLOCK, GRID, MAIN, TITLE } from "@/components/site/styles";
 import { TYPE } from "@/lib/project-meta";
 
 const PLANS = [
@@ -49,7 +50,7 @@ export function PricingSection() {
   return (
     <section id="pricing" className="scroll-mt-(--head)">
       <SectionIntro eyebrow="Pricing" title="Clear prices, agreed before work starts.">
-        After your brief you get a fixed price for exactly what you need. All prices exclude VAT.
+        After your brief you get a fixed price. No hidden costs, no surprise bills. All prices exclude VAT.
       </SectionIntro>
 
       <div className={BLOCK}>
@@ -95,26 +96,8 @@ export function PricingSection() {
       <div className={BLOCK}>
         <div className={`${GRID} gap-y-8`}>
           <h3 className={`${ASIDE} ${TITLE}`}>Questions</h3>
-          <div className={`${MAIN} -mt-3 flex flex-col`}>
-            {QUESTIONS.map((item, n) => (
-              <details
-                key={item.q}
-                name="faq"
-                open={n === 0}
-                className="group/faq [interpolate-size:allow-keywords] details-content:h-0 details-content:overflow-hidden details-content:transition-[height,content-visibility] details-content:duration-400 details-content:ease-[cubic-bezier(.2,.8,.2,1)] details-content:[transition-behavior:allow-discrete] open:details-content:h-auto motion-reduce:details-content:transition-none"
-              >
-                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ink/25 [&::-webkit-details-marker]:hidden max-sm:grid-cols-[minmax(0,1fr)_auto]">
-                  <span className={`${INDEX} max-sm:hidden`}>{index(n)}</span>
-                  <span className={`${ITEM} text-muted-foreground transition-colors duration-300 group-hover/faq:text-ink group-open/faq:text-ink`}>
-                    {item.q}
-                  </span>
-                  <span className="grid size-9 place-items-center rounded-full bg-ink/6 transition-[background-color,rotate] duration-400 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/faq:bg-ink/10 group-open/faq:rotate-45 motion-reduce:transition-none">
-                    <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} aria-hidden />
-                  </span>
-                </summary>
-                <p className={`max-w-[34em] pt-1 pb-6 pl-14 max-sm:pl-0 ${BODY}`}>{item.a}</p>
-              </details>
-            ))}
+          <div className={`${MAIN} -mt-3`}>
+            <Faq items={QUESTIONS} />
           </div>
         </div>
       </div>

@@ -6,8 +6,9 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
-import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
+import { buttonClass, inputClass, quietButtonClass, textareaClass } from "@/components/start/styles";
 import type { ProjectField } from "@/lib/brief-validation";
+import { PREVIEW_DOMAIN } from "@/lib/project-meta";
 import { createProject, type ProjectFormState, updateProject } from "@/lib/project-actions";
 
 const initialState: ProjectFormState = { status: "idle" };
@@ -26,6 +27,7 @@ const FIELD_STEP: Record<ProjectField, number> = {
   goals: 1,
   budget: 2,
   deadline: 2,
+  preview: 2,
 };
 
 type Errors = Partial<Record<ProjectField, string>>;
@@ -39,6 +41,7 @@ export type ProjectValues = {
   goals: string | null;
   budget: string | null;
   deadline: string | null;
+  preview: string | null;
 };
 
 function value(form: HTMLFormElement | null, name: string) {
@@ -67,10 +70,12 @@ export function ProjectForm({
   types,
   budgets,
   project,
+  admin,
 }: {
   types: { value: string; label: string }[];
   budgets: readonly string[];
   project?: ProjectValues;
+  admin?: boolean;
 }) {
   const [state, action, pending] = useActionState(project ? updateProject.bind(null, project.id) : createProject, initialState);
   const last = STEPS.length - 1;
@@ -220,6 +225,29 @@ export function ProjectForm({
               />
             </Field>
           </div>
+          {project && admin && (
+            <div className="max-w-105">
+              <Field label="Preview address" name="preview" optional error={errors.preview} hint="The client sees it as a button on the project page.">
+                <div className="relative">
+                  <input
+                    id="preview"
+                    name="preview"
+                    defaultValue={project.preview ?? undefined}
+                    maxLength={63}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="my-project"
+                    aria-invalid={Boolean(errors.preview)}
+                    className={`${inputClass} pr-36`}
+                  />
+                  <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[15px] text-muted-foreground">
+                    .{PREVIEW_DOMAIN}
+                  </span>
+                </div>
+              </Field>
+            </div>
+          )}
         </div>
       </Step>
 
@@ -231,18 +259,24 @@ export function ProjectForm({
 
       <div className="mt-10 flex items-center justify-between gap-4">
         {step > 0 ? (
-          <button type="button" onClick={() => go(step - 1)} className={`${buttonClass} -ml-7 text-ink hover:bg-ink/7`}>
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={18} strokeWidth={1.8} aria-hidden />
+          <button type="button" onClick={() => go(step - 1)} className={quietButtonClass}>
+            <HugeiconsIcon
+              icon={ArrowLeft02Icon}
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden
+              className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/quiet:-translate-x-0.5 motion-reduce:transition-none"
+            />
             Back
           </button>
         ) : (
-          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={`${buttonClass} -ml-7 text-ink hover:bg-ink/7`}>
+          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={quietButtonClass}>
             Cancel
           </Link>
         )}
         <div className="flex items-center gap-2">
           {project && step < last && (
-            <button type="button" onClick={next} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+            <button type="button" onClick={next} className={quietButtonClass}>
               Next
             </button>
           )}

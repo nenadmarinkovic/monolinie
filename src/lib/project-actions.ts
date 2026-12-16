@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { type ProjectField, validateProject } from "@/lib/brief-validation";
+import { formText, type ProjectField, validateProject } from "@/lib/brief-validation";
 import { prisma } from "@/lib/prisma";
 import { canEditProject } from "@/lib/project-meta";
 import { requireUser } from "@/lib/session";
@@ -11,6 +11,8 @@ export type ProjectFormState =
   | { status: "error"; message?: string; errors: Partial<Record<ProjectField, string>> };
 
 const HOUR = 60 * 60 * 1000;
+const PREVIEW = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+const RESERVED = ["www", "portal", "mail", "api", "admin"];
 
 export async function createProject(_: ProjectFormState, form: FormData): Promise<ProjectFormState> {
   const user = await requireUser();
@@ -59,6 +61,15 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
   }
 
   const { input, errors } = validateProject(form, { keepDeadline: project.deadline });
+  const admin = user.role === "ADMIN";
+  const preview = admin ? formText(form, "preview").toLowerCase() : "";
+  if (preview) {
+    if (!PREVIEW.test(preview)) errors.preview = "Use only letters, numbers and hyphens.";
+    else if (RESERVED.includes(preview)) errors.preview = "This address is reserved.";
+    else if (await prisma.project.findFirst({ where: { preview, id: { not: id } }, select: { id: true } })) {
+      errors.preview = "Another project already uses this address.";
+    }
+  }
   if (Object.keys(errors).length) return { status: "error", errors };
 
   await prisma.project.update({
@@ -71,6 +82,7 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
       goals: input.goals,
       budget: input.budget,
       deadline: input.deadline,
+      ...(admin && { preview: preview || null }),
     },
   });
 

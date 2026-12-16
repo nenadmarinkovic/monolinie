@@ -3,7 +3,7 @@ import { BUDGETS } from "@/lib/briefs";
 import { TYPE } from "@/lib/project-meta";
 import type { ProjectType } from "@/generated/prisma/enums";
 
-export type ProjectField = "projectName" | "type" | "typeOther" | "summary" | "goals" | "budget" | "deadline";
+export type ProjectField = "projectName" | "type" | "typeOther" | "summary" | "goals" | "budget" | "deadline" | "preview";
 
 export type ProjectInput = {
   projectName: string;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { CheckmarkCircle02Icon, CircleIcon, Loading03Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, CheckmarkCircle02Icon, CircleIcon, Loading03Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MilestoneStatus } from "@/generated/prisma/enums";
-import { canEditProject, formatDate, MILESTONE, progress, typeLabel } from "@/lib/project-meta";
+import { canEditProject, formatDate, MILESTONE, previewHost, progress, typeLabel } from "@/lib/project-meta";
 import { getProject } from "@/lib/projects";
 import { cn } from "cn";
 
@@ -55,13 +55,30 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
       parent={{ href: "/portal/projects", label: "Projects" }}
       description={project.name}
       actions={
-        canEditProject(user, project) && (
-          <Button variant="outline" asChild>
-            <Link href={`/portal/projects/${project.id}/edit`}>
-              <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
-              Edit project
-            </Link>
-          </Button>
+        (project.preview || canEditProject(user, project)) && (
+          <>
+            {project.preview && (
+              <Button className="max-w-full shrink" asChild>
+                <a
+                  href={`https://${previewHost(project.preview)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open preview at ${previewHost(project.preview)} in a new tab`}
+                >
+                  <span className="truncate">{previewHost(project.preview)}</span>
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={1.8} data-icon="inline-end" />
+                </a>
+              </Button>
+            )}
+            {canEditProject(user, project) && (
+              <Button variant="outline" asChild>
+                <Link href={`/portal/projects/${project.id}/edit`}>
+                  <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
+                  Edit project
+                </Link>
+              </Button>
+            )}
+          </>
         )
       }
       aside={

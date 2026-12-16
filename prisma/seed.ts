@@ -35,9 +35,10 @@ async function main() {
       goals: "Launch before the spring exhibition.\nReplace the old WordPress site.\nA CMS the team can actually use.",
       type: "WEBSITE",
       status: "ACTIVE",
-      budget: "€15k – €40k",
+      budget: "€15k–40k",
       startDate: days(-38),
       deadline: days(45),
+      preview: "atelier-hofer",
       clientId: lena.id,
       milestones: {
         create: [
@@ -69,7 +70,7 @@ async function main() {
       summary: "A pre-order web app for three coffee shops: browse the menu, order ahead, pick up without queuing. Staff dashboard for incoming orders.",
       type: "PLATFORM",
       status: "PROPOSAL",
-      budget: "€15k – €40k",
+      budget: "€15k–40k",
       deadline: days(120),
       clientId: tom.id,
       milestones: {

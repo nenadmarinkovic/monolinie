@@ -39,6 +39,12 @@ export function progress(milestones: { status: MilestoneStatus }[]) {
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
 }
 
+export const PREVIEW_DOMAIN = "monolinie.com";
+
+export function previewHost(preview: string) {
+  return `${preview}.${PREVIEW_DOMAIN}`;
+}
+
 export const CLIENT_EDITABLE: ProjectStatus[] = ["REQUESTED", "PROPOSAL"];
 
 export function canEditProject(user: { id: string; role: "CLIENT" | "ADMIN" }, project: { clientId: string; status: ProjectStatus }) {

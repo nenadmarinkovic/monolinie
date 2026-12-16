@@ -46,6 +46,7 @@ async function EditForm({
     <ProjectForm
       types={TYPES}
       budgets={BUDGETS}
+      admin={user.role === "ADMIN"}
       project={{
         id: project.id,
         name: project.name,
@@ -57,6 +58,7 @@ async function EditForm({
         deadline: project.deadline
           ? project.deadline.toISOString().slice(0, 10)
           : null,
+        preview: user.role === "ADMIN" ? project.preview : null,
       }}
     />
   );

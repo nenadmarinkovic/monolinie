@@ -6,7 +6,7 @@ import { ArrowLeft02Icon, ArrowRight02Icon, CheckmarkCircle02Icon, CircleIcon, M
 import { type BriefField, type BriefState, submitBrief } from "@/lib/brief-actions";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
-import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
+import { buttonClass, inputClass, quietButtonClass, textareaClass } from "@/components/start/styles";
 import { BODY } from "@/components/site/styles";
 import { CONTACT_EMAIL } from "@/lib/nav";
 
@@ -340,9 +340,15 @@ export function BriefForm({ types, budgets }: Props) {
           <button
             type="button"
             onClick={() => go(step - 1)}
-            className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}
+            className={`${quietButtonClass} h-14 px-7.5 text-[16px]`}
           >
-            <HugeiconsIcon icon={ArrowLeft02Icon} size={18} strokeWidth={1.8} aria-hidden />
+            <HugeiconsIcon
+              icon={ArrowLeft02Icon}
+              size={18}
+              strokeWidth={1.8}
+              aria-hidden
+              className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/quiet:-translate-x-0.5 motion-reduce:transition-none"
+            />
             Back
           </button>
         ) : (

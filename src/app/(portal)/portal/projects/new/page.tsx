@@ -19,7 +19,8 @@ const STEPS = [
   { title: "Your brief arrives", detail: "It shows up under Projects, and you can still edit it." },
   { title: "You get a reply", detail: "With questions or a first proposal." },
   { title: "Scope is agreed", detail: "Budget, timeline and milestones, together." },
-  { title: "Work starts", detail: "Follow progress and give feedback right here." },
+  { title: "Work starts", detail: "Follow every milestone right here." },
+  { title: "Shape it together", detail: "Try the live preview and say what should change." },
 ];
 
 export default function NewProjectPage() {

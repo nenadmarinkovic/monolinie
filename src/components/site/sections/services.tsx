@@ -13,6 +13,10 @@ const SERVICES = [
 
 const PRINCIPLES = [
   {
+    title: "Always a live preview",
+    text: "Your project gets its own address, like your-\u2060project.monolinie.com. Open it any time, see the latest version and comment on it.",
+  },
+  {
     title: "Small and direct",
     text: "You work directly with the person who designs and builds your project. No account managers in between.",
   },

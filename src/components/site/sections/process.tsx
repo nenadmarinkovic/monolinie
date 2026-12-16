@@ -20,7 +20,7 @@ const STAGES = [
   {
     title: "Build",
     time: "4–12 weeks",
-    text: "The work is split into milestones. Each one goes live on a preview link, so you see real progress every week, not just at the end.",
+    text: "The work is split into milestones. Each one goes live on your-\u2060project.monolinie.com, so you see real progress every week, not just at the end.",
   },
   {
     title: "Launch",
