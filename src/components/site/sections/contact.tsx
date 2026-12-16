@@ -1,8 +1,7 @@
 import { CONTACT_EMAIL, PHONE_HREF, STUDIO } from "@/lib/nav";
 import { SectionIntro } from "@/components/site/section-intro";
+import { ASIDE, BLOCK, GRID, ITEM, LABEL } from "@/components/site/styles";
 
-const big = "text-[clamp(22px,2vw,30px)] leading-[1.25] tracking-[-0.015em]";
-const label = "text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase";
 
 export function ContactSection() {
   return (
@@ -11,24 +10,24 @@ export function ContactSection() {
         Questions, an idea, or curious what something would cost? We usually reply within one working day.
       </SectionIntro>
 
-      <div className="px-edge pb-[clamp(72px,9vw,128px)]">
-        <div className="grid grid-cols-3 gap-x-[clamp(24px,3vw,48px)] gap-y-12 max-lg:grid-cols-2 max-md:grid-cols-1">
-          <div>
-            <p className={label}>Email</p>
-            <a href={`mailto:${CONTACT_EMAIL}`} className={`${big} mt-3 block transition-colors hover:text-muted-foreground`}>
+      <div className={BLOCK}>
+        <div className={`${GRID} gap-y-10`}>
+          <div className={ASIDE}>
+            <p className={LABEL}>Email</p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className={`${ITEM} mt-3 block transition-colors hover:text-muted-foreground`}>
               {CONTACT_EMAIL}
             </a>
           </div>
-          <div>
-            <p className={label}>Phone</p>
-            <a href={PHONE_HREF} className={`${big} mt-3 block transition-colors hover:text-muted-foreground`}>
+          <div className="col-span-3 col-start-6 max-lg:col-span-6 max-md:col-span-full max-md:col-start-1">
+            <p className={LABEL}>Phone</p>
+            <a href={PHONE_HREF} className={`${ITEM} mt-3 block transition-colors hover:text-muted-foreground`}>
               {STUDIO.phone}
             </a>
             <p className="mt-2 text-[15px] text-muted-foreground">Monday to Friday, 9:00–17:00</p>
           </div>
-          <div>
-            <p className={label}>Studio</p>
-            <address className={`${big} mt-3 not-italic`}>
+          <div className="col-span-3 col-start-10 max-lg:col-span-6 max-lg:col-start-1 max-md:col-span-full">
+            <p className={LABEL}>Studio</p>
+            <address className={`${ITEM} mt-3 not-italic`}>
               {STUDIO.street}
               <br />
               {STUDIO.postcode} {STUDIO.city}

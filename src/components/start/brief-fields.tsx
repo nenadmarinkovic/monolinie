@@ -24,15 +24,15 @@ export function TypeTiles({
   const [selected, setSelected] = useState<string | null>(defaultValue ?? null);
 
   return (
-    <>
-      <div role="radiogroup" aria-label="Type of project" className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+    <div className="@container">
+      <div role="radiogroup" aria-label="Type of project" className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
         {types.map((type) => {
           const details = TYPE_DETAILS[type.value];
           const other = type.value === "OTHER";
           return (
             <label
               key={type.value}
-              className={`group/tile relative flex cursor-pointer flex-col gap-5 rounded-[20px] bg-tile p-5 shadow-[inset_0_0_0_1px_var(--hair)] transition-[box-shadow,background-color,color,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] select-none hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--ink)] has-checked:bg-ink/4 has-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-checked:hover:translate-y-0 has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:hover:translate-y-0 ${other ? "sm:col-span-2 sm:flex-row sm:items-center sm:gap-4" : ""}`}
+              className={`group/tile relative flex cursor-pointer flex-col gap-5 rounded-[20px] bg-tile p-5 shadow-[inset_0_0_0_1px_var(--hair)] transition-[box-shadow,background-color,color,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] select-none hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--ink)] has-checked:bg-ink/4 has-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-checked:hover:translate-y-0 has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:hover:translate-y-0 ${other ? "@xl:col-span-2 @xl:flex-row @xl:items-center @xl:gap-4" : ""}`}
             >
               <input
                 type="radio"
@@ -54,7 +54,7 @@ export function TypeTiles({
               />
               <span
                 aria-hidden
-                className={`pointer-events-none absolute top-4 right-4 flex size-6 items-center justify-center rounded-full text-ground shadow-[inset_0_0_0_1.5px_var(--hair)] transition-[background-color,box-shadow] duration-200 group-hover/tile:shadow-[inset_0_0_0_1.5px_var(--ink)] group-has-checked/tile:bg-ink group-has-checked/tile:shadow-none ${other ? "sm:top-1/2 sm:-translate-y-1/2" : ""}`}
+                className={`pointer-events-none absolute top-4 right-4 flex size-6 items-center justify-center rounded-full text-ground shadow-[inset_0_0_0_1.5px_var(--hair)] transition-[background-color,box-shadow] duration-200 group-hover/tile:shadow-[inset_0_0_0_1.5px_var(--ink)] group-has-checked/tile:bg-ink group-has-checked/tile:shadow-none ${other ? "@xl:top-1/2 @xl:-translate-y-1/2" : ""}`}
               >
                 <HugeiconsIcon
                   icon={Tick02Icon}
@@ -74,7 +74,7 @@ export function TypeTiles({
               )}
               <span>
                 <span className="block text-[18px] font-medium">{type.label}</span>
-                {details && <span className="mt-1 block pr-6 text-[15px] leading-snug text-muted-foreground">{details.description}</span>}
+                {details && <span className="mt-1 block pr-6 text-[15px] leading-snug text-muted-foreground">{details.summary}</span>}
               </span>
             </label>
           );
@@ -101,7 +101,7 @@ export function TypeTiles({
           </Field>
         </div>
       )}
-    </>
+    </div>
   );
 }
 

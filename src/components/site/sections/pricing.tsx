@@ -1,41 +1,28 @@
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Tick02Icon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
+import { Add01Icon, ArrowRight02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { SectionIntro } from "@/components/site/section-intro";
+import { ASIDE, BLOCK, BODY, GRID, INDEX, ITEM, MAIN, TITLE, index } from "@/components/site/styles";
+import { TYPE } from "@/lib/project-meta";
 
 const PLANS = [
   {
-    name: "Website",
-    price: "from €4,800",
-    note: "one-off",
-    text: "A custom site for your business, studio or shop.",
-    features: ["Design and development", "Up to 8 page types", "Content management", "Two languages", "Hosting setup and launch"],
+    name: TYPE.WEBSITE,
+    price: "€4,800",
+    text: "A custom site for your business or studio, with a CMS you can update yourself.",
+    features: ["Design and development", "Up to 8 page types", "Self-hosted CMS", "Contact form or booking calendar", "Hosting setup and launch"],
   },
   {
-    name: "Web application",
-    price: "from €15,000",
-    note: "one-off",
-    text: "A tool or platform built around how your team works.",
-    features: [
-      "Discovery and prototype",
-      "Design and development",
-      "Accounts and permissions",
-      "Integrations with your tools",
-      "Launch and training",
-    ],
-    featured: true,
+    name: TYPE.PLATFORM,
+    price: "€15,000",
+    text: "Software your customers or your team log in to, built around how you work.",
+    features: ["Discovery and prototype", "Accounts and sign-in", "Payments and subscriptions", "Admin dashboard", "Launch and training"],
   },
   {
-    name: "Care",
-    price: "€240",
-    note: "per month",
-    text: "Keep what we built fast, safe and up to date.",
-    features: [
-      "Updates and security patches",
-      "Daily backups",
-      "Uptime monitoring",
-      "2 hours of changes a month",
-      "Reply within one working day",
-    ],
+    name: TYPE.AUTOMATION,
+    price: "€3,500",
+    text: "AI built into how your business works, so your team spends less time on manual work.",
+    features: ["Review of your workflow", "AI assistant or integration", "Connected tools", "Forms into documents", "Setup and training"],
   },
 ];
 
@@ -53,8 +40,8 @@ const QUESTIONS = [
     a: "That’s normal. We estimate the change first, and only start once you approve the new price.",
   },
   {
-    q: "Do I need a care plan?",
-    a: "No. You own everything we build and can host it anywhere. A care plan is for when you’d rather not think about updates.",
+    q: "Who owns what you build?",
+    a: "You do. The code, the content and the accounts are yours, and you can host it anywhere you like.",
   },
 ];
 
@@ -65,53 +52,74 @@ export function PricingSection() {
         After your brief you get a fixed price for exactly what you need. All prices exclude VAT.
       </SectionIntro>
 
-      <div className="px-edge pb-[clamp(72px,9vw,128px)]">
+      <div className={BLOCK}>
         <ul className="grid grid-cols-3 gap-[clamp(12px,1.4vw,20px)] max-lg:grid-cols-1">
-          {PLANS.map((plan) => (
-            <li
-              key={plan.name}
-              className={`flex flex-col gap-8 p-[clamp(28px,3vw,40px)] ${plan.featured ? "rounded-[20px] bg-ink text-ground" : "surface-card"}`}
-            >
-              <div>
-                <h3 className="text-[17px] font-medium">{plan.name}</h3>
-                <p className={`mt-1.5 text-[15px] ${plan.featured ? "text-ground/60" : "text-muted-foreground"}`}>{plan.text}</p>
-              </div>
-              <p className="flex items-baseline gap-2">
-                <span className="font-serif text-[clamp(34px,3.4vw,46px)] leading-none tracking-[-0.02em]">{plan.price}</span>
-                <span className={`text-[15px] ${plan.featured ? "text-ground/60" : "text-muted-foreground"}`}>{plan.note}</span>
-              </p>
-              <ul className="flex flex-col gap-3 text-[15px]">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5">
-                    <HugeiconsIcon
-                      icon={Tick02Icon}
-                      size={16}
-                      strokeWidth={2}
-                      aria-hidden
-                      className={`mt-0.5 shrink-0 ${plan.featured ? "text-ground/60" : "text-muted-foreground"}`}
-                    />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+          {PLANS.map((plan) => {
+            return (
+              <li
+                key={plan.name}
+                className="row-span-4 grid grid-rows-subgrid gap-y-0 p-[clamp(28px,3vw,40px)] surface-card"
+              >
+                <div>
+                  <h3 className={TITLE}>{plan.name}</h3>
+                  <p className="mt-2 text-[15px] leading-normal text-pretty text-muted-foreground">{plan.text}</p>
+                </div>
+                <p className="mt-8 flex flex-wrap items-baseline gap-x-2">
+                  <span className="text-[15px] text-muted-foreground">from</span>
+                  <span className="font-serif text-[clamp(40px,3.8vw,52px)] leading-none tracking-[-0.025em] tabular-nums">{plan.price}</span>
+                  <span className="text-[15px] text-muted-foreground">one-off</span>
+                </p>
+                <ul className="mt-8 flex flex-col gap-3 text-[15px]">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5">
+                      <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={2} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/start"
+                  className="group/plan mt-10 inline-flex h-12 items-center justify-center gap-2 self-end rounded-full px-6 text-[15px] font-medium transition-[translate,scale,background-color,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none active:scale-97 motion-reduce:transition-none motion-reduce:hover:translate-y-0 bg-ink/6 hover:bg-ink/10"
+                >
+                  Get a fixed price
+                  <HugeiconsIcon
+                    icon={ArrowRight02Icon}
+                    size={18}
+                    strokeWidth={1.8}
+                    aria-hidden
+                    className="transition-transform duration-300 group-hover/plan:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
-      <div className="px-edge pb-[clamp(72px,9vw,128px)]">
-        <div className="grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] gap-y-10 max-md:grid-cols-1">
-          <h3 className="col-span-4 font-serif text-[clamp(28px,2.8vw,40px)] leading-[1.15] tracking-[-0.02em] max-md:col-span-full">
-            Questions
-          </h3>
-          <dl className="col-span-7 col-start-6 flex flex-col gap-8 max-md:col-span-full">
-            {QUESTIONS.map((item) => (
-              <div key={item.q}>
-                <dt className="text-[18px] font-medium">{item.q}</dt>
-                <dd className="mt-2 text-[16px] leading-normal text-muted-foreground">{item.a}</dd>
-              </div>
+      <div className={BLOCK}>
+        <div className={`${GRID} gap-y-8`}>
+          <h3 className={`${ASIDE} ${TITLE}`}>Questions</h3>
+          <div className={`${MAIN} -mt-3 flex flex-col`}>
+            {QUESTIONS.map((item, n) => (
+              <details
+                key={item.q}
+                name="faq"
+                open={n === 0}
+                className="group/faq [interpolate-size:allow-keywords] details-content:h-0 details-content:overflow-hidden details-content:transition-[height,content-visibility] details-content:duration-400 details-content:ease-[cubic-bezier(.2,.8,.2,1)] details-content:[transition-behavior:allow-discrete] open:details-content:h-auto motion-reduce:details-content:transition-none"
+              >
+                <summary className="grid cursor-pointer list-none grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-4 rounded-lg py-3 outline-none focus-visible:ring-3 focus-visible:ring-ink/25 [&::-webkit-details-marker]:hidden max-sm:grid-cols-[minmax(0,1fr)_auto]">
+                  <span className={`${INDEX} max-sm:hidden`}>{index(n)}</span>
+                  <span className={`${ITEM} text-muted-foreground transition-colors duration-300 group-hover/faq:text-ink group-open/faq:text-ink`}>
+                    {item.q}
+                  </span>
+                  <span className="grid size-9 place-items-center rounded-full bg-ink/6 transition-[background-color,rotate] duration-400 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/faq:bg-ink/10 group-open/faq:rotate-45 motion-reduce:transition-none">
+                    <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} aria-hidden />
+                  </span>
+                </summary>
+                <p className={`max-w-[34em] pt-1 pb-6 pl-14 max-sm:pl-0 ${BODY}`}>{item.a}</p>
+              </details>
             ))}
-          </dl>
+          </div>
         </div>
       </div>
     </section>

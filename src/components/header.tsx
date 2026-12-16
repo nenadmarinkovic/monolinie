@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_LINKS } from "@/lib/nav";
 import { getCurrentUser } from "@/lib/session";
 import { HomeLink } from "@/components/site/home-link";
+import { StartLink } from "@/components/site/start-link";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
 
 function PortalLink() {
@@ -57,6 +58,7 @@ export function Header() {
         </ul>
       </nav>
       <div className="ml-auto flex items-center gap-1">
+        <StartLink />
         <Suspense fallback={<PortalLink />}>
           <Account />
         </Suspense>
