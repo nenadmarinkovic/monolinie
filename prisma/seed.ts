@@ -49,6 +49,13 @@ async function main() {
           { title: "Content entry & launch", status: "UPCOMING", dueDate: days(45), position: 4 },
         ],
       },
+      requests: {
+        create: [
+          { title: "Show the year next to each project", createdAt: days(-1) },
+          { title: "Larger images on the archive page", status: "IN_PROGRESS", createdAt: days(-4), description: "The thumbnails feel small on a wide screen." },
+          { title: "Replace the portrait on the studio page", status: "DONE", createdAt: days(-12) },
+        ],
+      },
     },
   });
 

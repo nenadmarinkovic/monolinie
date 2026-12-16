@@ -116,6 +116,7 @@ model Project {
   updatedAt DateTime      @updatedAt @map("updated_at")
 
   milestones Milestone[]
+  requests   Request[]
   brief      Brief?
 
   @@index([clientId])
@@ -142,6 +143,26 @@ model Milestone {
 
   @@index([projectId, position])
   @@map("milestone")
+}
+
+enum RequestStatus {
+  OPEN
+  IN_PROGRESS
+  DONE
+}
+
+model Request {
+  id          String        @id @default(uuid())
+  projectId   String        @map("project_id")
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      RequestStatus @default(OPEN)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([projectId])
+  @@map("request")
 }
 
 model Brief {

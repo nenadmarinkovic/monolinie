@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { formText } from "@/lib/brief-validation";
 import { prisma } from "@/lib/prisma";
-import { MILESTONE, parseDay, STATUS } from "@/lib/project-meta";
+import { MILESTONE, parseDay, REQUEST, STATUS } from "@/lib/project-meta";
 import { getCurrentUser } from "@/lib/session";
-import type { MilestoneStatus, ProjectStatus } from "@/generated/prisma/enums";
+import type { MilestoneStatus, ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
 
 export type ManageResult = { ok: true } | { ok: false; message: string; field?: "title" | "description" | "dueDate" };
 
@@ -69,6 +69,17 @@ export async function setMilestoneStatus(projectId: string, milestoneId: string,
   const [{ count }] = await prisma.$transaction([
     prisma.milestone.updateMany({ where: { id: String(milestoneId), projectId: String(projectId) }, data: { status } }),
     prisma.project.updateMany({ where: { id: String(projectId) }, data: { updatedAt: new Date() } }),
+  ]);
+  return count ? done() : MISSING;
+}
+
+export async function setRequestStatus(requestId: string, status: RequestStatus): Promise<ManageResult> {
+  if (!(await isStudio())) return FORBIDDEN;
+  if (!Object.hasOwn(REQUEST, status)) return { ok: false, message: "Pick a status from the list." };
+  const id = String(requestId);
+  const [{ count }] = await prisma.$transaction([
+    prisma.request.updateMany({ where: { id }, data: { status } }),
+    prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
   ]);
   return count ? done() : MISSING;
 }
