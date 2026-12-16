@@ -1,4 +1,3 @@
-/** The Monolinie mark: a single continuous line. Inherits currentColor. */
 export function Logo({ className }: { className?: string }) {
   return (
     <svg viewBox="20 28.6 399.6 399.6" fill="none" aria-hidden="true" className={className}>

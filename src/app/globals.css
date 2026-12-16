@@ -11,6 +11,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-hair: var(--hair);
+  --color-danger: var(--danger);
 
   --spacing-edge: var(--edge);
   --spacing-head: var(--head);
@@ -22,6 +23,7 @@
   --ink: #0b1020;
   --muted: #5b5e69;
   --hair: rgba(14, 17, 19, 0.11);
+  --danger: #c2410c;
 
   --gut: clamp(20px, 4.44vw, 64px);
   --max: 1760px;
@@ -35,4 +37,5 @@
   --ink: #eef0f5;
   --muted: #9aa2b4;
   --hair: rgba(255, 255, 255, 0.08);
+  --danger: #f0957a;
 }
