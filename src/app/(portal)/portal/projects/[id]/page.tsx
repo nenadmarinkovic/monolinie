@@ -78,7 +78,7 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
                     const last = index === project.milestones.length - 1;
                     return (
                       <li key={milestone.id} className="relative flex gap-4 pb-6 last:pb-0">
-                        {!last && <span aria-hidden className="absolute top-7 bottom-1 left-[11px] w-px bg-border" />}
+                        {!last && <span aria-hidden className="absolute top-7 bottom-1 left-2.75 w-px bg-border" />}
                         <HugeiconsIcon icon={icon} strokeWidth={1.8} className={cn("mt-0.5 size-6 shrink-0", className)} />
                         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                           <div className="min-w-0">

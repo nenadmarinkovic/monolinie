@@ -27,7 +27,7 @@ export function AppSidebar({ user }: { user: NavUserProps["user"] }) {
 
   return (
     <Sidebar collapsible="icon" variant="inset">
-      <SidebarHeader>
+      <SidebarHeader className="px-3 pt-3 pb-0 group-data-[collapsible=icon]:p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
@@ -42,14 +42,14 @@ export function AppSidebar({ user }: { user: NavUserProps["user"] }) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup className="px-3 pt-5 group-data-[collapsible=icon]:p-2">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-1">
+            <SidebarMenu className="gap-1.5">
               {PORTAL_NAV.map((item) => {
                 const active = item.href === "/portal" ? pathname === item.href : pathname.startsWith(item.href);
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={active} tooltip={item.label} className="h-9 gap-2.5 rounded-lg px-2.5 transition-[width,height,padding,background-color]">
+                    <SidebarMenuButton asChild isActive={active} tooltip={item.label} className="h-10 gap-3 rounded-lg px-3 transition-[width,height,padding,background-color]">
                       <Link href={item.href} onClick={close}>
                         <HugeiconsIcon icon={item.icon} strokeWidth={1.8} />
                         <span>{item.label}</span>
@@ -62,7 +62,7 @@ export function AppSidebar({ user }: { user: NavUserProps["user"] }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="p-3 group-data-[collapsible=icon]:p-2">
         <NavUser user={user} />
       </SidebarFooter>
       <SidebarRail className="after:hidden" />

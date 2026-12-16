@@ -56,7 +56,10 @@ export function NavUser({ user }: NavUserProps) {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton size="lg" className="data-open:bg-sidebar-accent">
+            <SidebarMenuButton
+              size="lg"
+              className={`rounded-lg pr-3 pl-1 transition-[width,height,padding,background-color] data-open:bg-sidebar-accent ${user.image ? "gap-2.5" : "gap-1"}`}
+            >
               <UserIdentity user={user} />
               <HugeiconsIcon icon={UnfoldMoreIcon} strokeWidth={1.8} className="ml-auto" />
             </SidebarMenuButton>
@@ -64,10 +67,10 @@ export function NavUser({ user }: NavUserProps) {
           <DropdownMenuContent
             side={isMobile ? "bottom" : "right"}
             align="end"
-            sideOffset={4}
+            sideOffset={8}
             className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
           >
-            <DropdownMenuLabel className="flex items-center gap-2 font-normal">
+            <DropdownMenuLabel className={`flex items-center px-0.5 py-1 font-normal ${user.image ? "gap-2.5" : "gap-0.5"}`}>
               <UserIdentity user={user} />
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
