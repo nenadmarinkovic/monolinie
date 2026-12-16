@@ -27,7 +27,7 @@ export default function ImpressumPage() {
         <dl className="mt-14 grid max-w-200 grid-cols-[minmax(140px,1fr)_3fr] gap-x-8 text-[16px] leading-normal max-sm:mt-10 max-sm:grid-cols-1">
           {DETAILS.map(({ label, lines, href }) => (
             <div key={label} className="col-span-full grid grid-cols-subgrid border-t border-hair py-5 max-sm:gap-1">
-              <dt className="text-muted">{label}</dt>
+              <dt className="text-muted-foreground">{label}</dt>
               <dd>
                 {href ? (
                   <a href={href} className="underline decoration-hair underline-offset-4 transition-colors hover:decoration-ink">

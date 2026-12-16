@@ -13,7 +13,7 @@ export default function LoginPage() {
       <h1 className="font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
         Client portal
       </h1>
-      <p className="mt-3 text-[16px] leading-normal text-muted">Sign in to follow your projects with the studio.</p>
+      <p className="mt-3 text-[16px] leading-normal text-muted-foreground">Sign in to follow your projects with the studio.</p>
       <div className="mt-10">
         <Suspense>
           <LoginForm google={hasGoogle} />

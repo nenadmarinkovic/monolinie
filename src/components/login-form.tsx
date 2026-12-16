@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 const input =
-  "h-12 w-full rounded-xl bg-tile px-4 text-[16px] text-ink shadow-[inset_0_0_0_1px_var(--hair)] outline-none transition-shadow placeholder:text-muted/70 focus:shadow-[inset_0_0_0_1px_var(--ink)] aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]";
+  "h-12 w-full rounded-xl bg-tile px-4 text-[16px] text-ink shadow-[inset_0_0_0_1px_var(--hair)] outline-none transition-shadow placeholder:text-muted-foreground/70 focus:shadow-[inset_0_0_0_1px_var(--ink)] aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]";
 
 const button =
   "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-medium outline-none transition-[background-color,opacity,scale] duration-200 ease-out select-none focus-visible:ring-3 focus-visible:ring-ink/25 active:scale-[0.99] disabled:cursor-default disabled:opacity-60 motion-reduce:active:scale-100";
@@ -49,7 +49,7 @@ export function LoginForm({ google }: { google: boolean }) {
           >
             Continue with Google
           </button>
-          <div className="flex items-center gap-3 text-[13px] text-muted">
+          <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
             <span className="h-px flex-1 bg-hair" />
             or
             <span className="h-px flex-1 bg-hair" />
@@ -58,11 +58,11 @@ export function LoginForm({ google }: { google: boolean }) {
       )}
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
-          <span className="text-[14px] text-muted">Email</span>
+          <span className="text-[14px] text-muted-foreground">Email</span>
           <input name="email" type="email" required autoComplete="email" aria-invalid={Boolean(error)} className={input} />
         </label>
         <label className="flex flex-col gap-2">
-          <span className="text-[14px] text-muted">Password</span>
+          <span className="text-[14px] text-muted-foreground">Password</span>
           <input
             name="password"
             type="password"
@@ -81,7 +81,7 @@ export function LoginForm({ google }: { google: boolean }) {
           {pending ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p className="text-[14px] text-muted">
+      <p className="text-[14px] text-muted-foreground">
         No account yet? The studio sets one up when your project starts.{" "}
         <a href="mailto:hello@monolinie.com" className="text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
           Get in touch

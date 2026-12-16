@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -9,10 +10,43 @@
   --color-ground: var(--ground);
   --color-tile: var(--tile);
   --color-ink: var(--ink);
-  --color-muted: var(--muted);
   --color-hair: var(--hair);
   --color-danger: var(--danger);
   --color-night: var(--night);
+
+  --color-background: var(--ground);
+  --color-foreground: var(--ink);
+  --color-card: var(--tile);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--tile);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--ground);
+  --color-secondary: var(--wash);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--wash);
+  --color-muted-foreground: var(--soft);
+  --color-accent: var(--wash);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--danger);
+  --color-border: var(--hair);
+  --color-input: var(--hair-strong);
+  --color-ring: var(--focus);
+
+  --color-sidebar: var(--ground);
+  --color-sidebar-foreground: var(--ink);
+  --color-sidebar-primary: var(--ink);
+  --color-sidebar-primary-foreground: var(--ground);
+  --color-sidebar-accent: var(--wash);
+  --color-sidebar-accent-foreground: var(--ink);
+  --color-sidebar-border: var(--hair);
+  --color-sidebar-ring: var(--focus);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
 
   --spacing-edge: var(--edge);
   --spacing-head: var(--head);
@@ -22,10 +56,14 @@
   --ground: #f0f5f7;
   --tile: #ffffff;
   --ink: #0b1020;
-  --muted: #5b5e69;
+  --soft: #5b5e69;
+  --wash: rgba(11, 16, 32, 0.06);
   --hair: rgba(14, 17, 19, 0.11);
+  --hair-strong: rgba(14, 17, 19, 0.18);
+  --focus: rgba(11, 16, 32, 0.25);
   --danger: #c2410c;
   --night: #0b1020;
+  --radius: 0.625rem;
 
   --gut: clamp(20px, 4.44vw, 64px);
   --max: 1760px;
@@ -37,8 +75,11 @@
   --ground: #0b1020;
   --tile: #141826;
   --ink: #eef0f5;
-  --muted: #9aa2b4;
+  --soft: #9aa2b4;
+  --wash: rgba(238, 240, 245, 0.07);
   --hair: rgba(255, 255, 255, 0.08);
+  --hair-strong: rgba(255, 255, 255, 0.14);
+  --focus: rgba(238, 240, 245, 0.3);
   --danger: #f0957a;
   --night: #0b1020;
 }

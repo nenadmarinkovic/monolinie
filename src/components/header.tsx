@@ -4,7 +4,6 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_LINKS } from "@/lib/nav";
 
-
 export function Header() {
   return (
     <header className="sticky top-0 z-20 flex h-head items-center gap-6 bg-ground/82 px-edge backdrop-blur-[10px]">
