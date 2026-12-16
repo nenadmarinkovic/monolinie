@@ -12,6 +12,7 @@ export type CurrentUser = {
   email: string;
   image: string | null;
   role: "CLIENT" | "ADMIN";
+  company: string | null;
 };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -21,7 +22,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!session) return null;
   return prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, email: true, image: true, role: true },
+    select: { id: true, name: true, email: true, image: true, role: true, company: true },
   });
 });
 

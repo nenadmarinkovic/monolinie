@@ -29,6 +29,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       role: { type: "string", defaultValue: "CLIENT", input: false },
+      company: { type: "string", required: false },
     },
   },
   trustedOrigins: process.env.NODE_ENV === "production" ? [baseURL] : [baseURL, "http://localhost:*"],

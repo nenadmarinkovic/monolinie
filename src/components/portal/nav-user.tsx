@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUpRight01Icon, Logout01Icon, Moon02Icon, Sun03Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, Logout01Icon, Moon02Icon, Settings01Icon, Sun03Icon, UnfoldMoreIcon, UserIcon } from "@hugeicons/core-free-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -22,22 +22,13 @@ export type NavUserProps = {
   user: { name: string; email: string; image: string | null; role: "CLIENT" | "ADMIN" };
 };
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 function UserIdentity({ user }: NavUserProps) {
   return (
     <>
-      <Avatar className="size-8 rounded-lg">
+      <Avatar className={user.image ? "size-8 rounded-lg" : "size-8 rounded-lg after:hidden"}>
         {user.image && <AvatarImage src={user.image} alt="" />}
-        <AvatarFallback className="rounded-lg bg-primary text-xs font-medium text-primary-foreground">
-          {initials(user.name)}
+        <AvatarFallback className="rounded-lg bg-transparent text-sidebar-foreground">
+          <HugeiconsIcon icon={UserIcon} size={16} strokeWidth={1.8} />
         </AvatarFallback>
       </Avatar>
       <span className="grid flex-1 text-left text-sm leading-tight">
@@ -81,6 +72,12 @@ export function NavUser({ user }: NavUserProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              <DropdownMenuItem asChild>
+                <Link href="/portal/settings">
+                  <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.8} />
+                  Settings
+                </Link>
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setTheme(dark ? "light" : "dark")}>
                 <HugeiconsIcon icon={dark ? Sun03Icon : Moon02Icon} strokeWidth={1.8} />
                 {dark ? "Light theme" : "Dark theme"}

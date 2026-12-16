@@ -11,10 +11,14 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { PORTAL_NAV } from "@/lib/portal-nav";
+import { SETTINGS_NAV } from "@/lib/settings-nav";
 
-export function PortalBreadcrumb({ page }: { page?: string }) {
+const SECTIONS = [...PORTAL_NAV, { href: "/portal/settings", label: "Settings" }];
+
+export function PortalBreadcrumb({ page: pageProp }: { page?: string }) {
   const pathname = usePathname();
-  const section = PORTAL_NAV.find((item) => item.href !== "/portal" && pathname.startsWith(item.href));
+  const page = pageProp ?? (pathname.startsWith("/portal/settings/") ? SETTINGS_NAV.find((item) => item.href === pathname)?.label : undefined);
+  const section = SECTIONS.find((item) => item.href !== "/portal" && pathname.startsWith(item.href));
 
   if (!section) {
     return (
