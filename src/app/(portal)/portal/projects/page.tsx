@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { NewProjectButton } from "@/components/portal/new-project-button";
 import { EmptyState, PageHeader } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -10,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, progress, TYPE } from "@/lib/project-meta";
 import { getProjects } from "@/lib/projects";
+import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Projects · Monolinie",
@@ -18,7 +20,15 @@ export const metadata: Metadata = {
 export default function ProjectsPage() {
   return (
     <>
-      <PageHeader title="Projects" description="Follow the progress of each project." />
+      <PageHeader
+        title="Projects"
+        description="Follow the progress of each project."
+        action={
+          <Suspense>
+            <ClientAction />
+          </Suspense>
+        }
+      />
       <Suspense fallback={<ProjectGridSkeleton />}>
         <ProjectGrid />
       </Suspense>
@@ -26,10 +36,28 @@ export default function ProjectsPage() {
   );
 }
 
+async function ClientAction() {
+  const user = await getCurrentUser();
+  return user?.role === "CLIENT" ? <NewProjectButton /> : null;
+}
+
 async function ProjectGrid() {
   const { user, projects } = await getProjects();
 
-  if (projects.length === 0) return <EmptyState>No projects yet.</EmptyState>;
+  if (projects.length === 0) {
+    return (
+      <EmptyState>
+        {user.role === "CLIENT" ? (
+          <div className="flex flex-col items-center gap-4">
+            <p>No projects yet. Tell us what you have in mind and it will show up here.</p>
+            <NewProjectButton variant="outline" />
+          </div>
+        ) : (
+          "No projects yet."
+        )}
+      </EmptyState>
+    );
+  }
 
   return (
     <ul className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

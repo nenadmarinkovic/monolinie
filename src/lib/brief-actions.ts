@@ -3,12 +3,11 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { BRIEF_COOKIE, BRIEF_TTL_DAYS, BUDGETS, briefEmail, claimBrief, createToken, findBrief, projectData } from "@/lib/briefs";
+import { BRIEF_COOKIE, BRIEF_TTL_DAYS, briefEmail, claimBrief, createToken, findBrief, projectData } from "@/lib/briefs";
 import { sendMail } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
-import { TYPE } from "@/lib/project-meta";
 import { getCurrentUser } from "@/lib/session";
-import type { ProjectType } from "@/generated/prisma/enums";
+import { validateProject } from "@/lib/brief-validation";
 
 export type BriefField = "name" | "email" | "company" | "projectName" | "type" | "summary" | "goals" | "budget" | "deadline";
 
@@ -31,29 +30,14 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
 
   const name = text(form, "name");
   const company = text(form, "company");
-  const projectName = text(form, "projectName");
-  const type = text(form, "type");
-  const summary = text(form, "summary");
-  const goals = text(form, "goals");
-  const budget = text(form, "budget");
-  const deadlineRaw = text(form, "deadline");
-  const deadline = deadlineRaw ? new Date(`${deadlineRaw}T00:00:00Z`) : null;
+  const { input, errors: projectErrors } = validateProject(form);
+  const { projectName, type, summary, goals, budget, deadline } = input;
 
-  const errors: Partial<Record<BriefField, string>> = {};
+  const errors: Partial<Record<BriefField, string>> = { ...projectErrors };
   if (!name) errors.name = "Tell us your name.";
   else if (name.length > 120) errors.name = "That name is too long.";
   if (!EMAIL.test(email) || email.length > 254) errors.email = "Enter a valid email address.";
   if (company.length > 120) errors.company = "That company name is too long.";
-  if (!projectName) errors.projectName = "Give the project a working title.";
-  else if (projectName.length > 120) errors.projectName = "Keep the title under 120 characters.";
-  if (!Object.hasOwn(TYPE, type)) errors.type = "Pick what you need.";
-  if (summary.length < 20) errors.summary = "Tell us a little more, at least a sentence or two.";
-  else if (summary.length > 5000) errors.summary = "Keep it under 5,000 characters.";
-  if (goals.length > 5000) errors.goals = "Keep it under 5,000 characters.";
-  if (budget && !(BUDGETS as readonly string[]).includes(budget)) errors.budget = "Pick a budget range.";
-  if (deadline && (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() - 24 * HOUR)) {
-    errors.deadline = "Pick a date in the future.";
-  }
   if (Object.keys(errors).length) return { status: "error", errors };
 
   const requestHeaders = await headers();
@@ -77,10 +61,10 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
       name,
       company: company || null,
       projectName,
-      type: type as ProjectType,
+      type,
       summary,
-      goals: goals || null,
-      budget: budget || null,
+      goals,
+      budget,
       deadline,
       ipAddress,
       expiresAt: new Date(Date.now() + BRIEF_TTL_DAYS * 24 * HOUR),
@@ -89,7 +73,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
   });
 
   const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
-  const mail = briefEmail({ name, projectName, type: type as ProjectType }, `${baseURL}/welcome/${token}`);
+  const mail = briefEmail({ name, projectName, type }, `${baseURL}/welcome/${token}`);
   try {
     await sendMail({ to: { email, name }, ...mail });
   } catch (error) {

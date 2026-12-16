@@ -54,6 +54,15 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
         <p className="max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">{project.summary}</p>
       </div>
 
+      {project.status === "REQUESTED" && user.role === "CLIENT" && (
+        <div role="status" className="rounded-xl bg-muted/60 px-5 py-4 text-[14px] leading-relaxed">
+          <p className="font-medium">We’ve got your brief.</p>
+          <p className="mt-1 text-muted-foreground">
+            The studio reads every brief and gets back to you with questions or a first proposal.
+          </p>
+        </div>
+      )}
+
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-6">
           <Card className="gap-6 py-6">

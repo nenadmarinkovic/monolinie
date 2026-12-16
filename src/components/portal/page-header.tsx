@@ -1,8 +1,11 @@
-export function PageHeader({ title, description }: { title: string; description?: string }) {
+export function PageHeader({ title, description, action }: { title: string; description?: string; action?: React.ReactNode }) {
   return (
-    <div>
-      <h1 className="font-serif text-[clamp(28px,2.6vw,38px)] leading-[1.15] tracking-[-0.02em]">{title}</h1>
-      {description && <p className="mt-2 text-[15px] text-muted-foreground">{description}</p>}
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0">
+        <h1 className="font-serif text-[clamp(28px,2.6vw,38px)] leading-[1.15] tracking-[-0.02em]">{title}</h1>
+        {description && <p className="mt-2 max-w-[60ch] text-[15px] text-muted-foreground">{description}</p>}
+      </div>
+      {action}
     </div>
   );
 }
