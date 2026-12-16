@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -14,7 +15,9 @@ export type CurrentUser = {
 };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  await io();
+  const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) return null;
   return prisma.user.findUnique({
     where: { id: session.user.id },

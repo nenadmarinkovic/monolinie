@@ -44,12 +44,12 @@ export function AppSidebar({ user }: { user: NavUserProps["user"] }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1">
               {PORTAL_NAV.map((item) => {
                 const active = item.href === "/portal" ? pathname === item.href : pathname.startsWith(item.href);
                 return (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton asChild isActive={active} tooltip={item.label}>
+                    <SidebarMenuButton asChild isActive={active} tooltip={item.label} className="h-9 gap-2.5 rounded-lg px-2.5 transition-[width,height,padding,background-color]">
                       <Link href={item.href} onClick={close}>
                         <HugeiconsIcon icon={item.icon} strokeWidth={1.8} />
                         <span>{item.label}</span>

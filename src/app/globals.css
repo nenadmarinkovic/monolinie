@@ -83,3 +83,13 @@
   --danger: #f0957a;
   --night: #0b1020;
 }
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-border);
+  }
+}

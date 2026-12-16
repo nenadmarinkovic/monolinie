@@ -7,15 +7,15 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { requireUser } from "@/lib/session";
 
-export default function PortalLayout({ children }: LayoutProps<"/portal">) {
+export default function PortalLayout({ children, breadcrumb }: LayoutProps<"/portal">) {
   return (
     <Suspense fallback={<div className="min-h-svh bg-sidebar" />}>
-      <PortalShell>{children}</PortalShell>
+      <PortalShell breadcrumb={breadcrumb}>{children}</PortalShell>
     </Suspense>
   );
 }
 
-async function PortalShell({ children }: { children: React.ReactNode }) {
+async function PortalShell({ children, breadcrumb }: { children: React.ReactNode; breadcrumb: React.ReactNode }) {
   const [user, cookieStore] = await Promise.all([requireUser(), cookies()]);
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
 
@@ -27,7 +27,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
           <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-            <PortalBreadcrumb />
+            <Suspense fallback={<PortalBreadcrumb />}>{breadcrumb}</Suspense>
           </header>
           <div className="flex-1 p-6 md:p-8">{children}</div>
         </SidebarInset>
