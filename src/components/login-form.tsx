@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -80,10 +81,10 @@ export function LoginForm({ google }: { google: boolean }) {
         </button>
       </form>
       <p className="text-[14px] text-muted-foreground">
-        No account yet? The studio sets one up when your project starts.{" "}
-        <a href="mailto:hello@monolinie.com" className="text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
-          Get in touch
-        </a>
+        No account yet? Your profile is created when you start a project.{" "}
+        <Link href="/#start" className="text-ink underline decoration-hair underline-offset-4 hover:decoration-ink">
+          Start your project
+        </Link>
       </p>
     </div>
   );
