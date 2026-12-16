@@ -59,7 +59,7 @@ async function ProjectGrid() {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
         const deadline = formatDate(project.deadline);
@@ -71,22 +71,22 @@ async function ProjectGrid() {
             >
               <Card className="h-full gap-5 py-5 transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:-translate-y-0.5 group-hover:shadow-[inset_0_0_0_1px_var(--hair-strong)] motion-reduce:group-hover:translate-y-0">
                 <CardHeader className="gap-3 px-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[13px] text-muted-foreground">
+                  <div className="flex min-w-0 items-center justify-between gap-3">
+                    <span className="min-w-0 truncate text-[15px] text-muted-foreground">
                       {typeLabel(project)}
                       {user.role === "ADMIN" && ` · ${project.client.company ?? project.client.name}`}
                     </span>
                     <StatusBadge status={project.status} />
                   </div>
-                  <h2 className="text-[22px] leading-[1.2] tracking-[-0.015em]">{project.name}</h2>
+                  <h2 className="text-[24px] leading-[1.2] tracking-[-0.015em]">{project.name}</h2>
                 </CardHeader>
                 <CardContent className="flex-1 px-5">
-                  <p className="line-clamp-2 text-[14px] leading-relaxed text-muted-foreground">{project.summary}</p>
+                  <p className="line-clamp-2 text-[16px] leading-relaxed text-muted-foreground">{project.summary}</p>
                 </CardContent>
                 <CardFooter className="flex-col items-stretch gap-3 px-5">
                   {total > 0 ? (
                     <div className="flex flex-col gap-2">
-                      <div className="flex justify-between text-[13px]">
+                      <div className="flex justify-between text-[15px]">
                         <span className="text-muted-foreground">Milestones</span>
                         <span className="tabular-nums">
                           {done} of {total}
@@ -95,10 +95,10 @@ async function ProjectGrid() {
                       <Progress value={percent} aria-label={`${done} of ${total} milestones done`} />
                     </div>
                   ) : (
-                    <p className="text-[13px] text-muted-foreground">Milestones are planned once the scope is agreed.</p>
+                    <p className="text-[15px] text-muted-foreground">Milestones are planned once the scope is agreed.</p>
                   )}
                   {deadline && (
-                    <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                    <p className="flex items-center gap-1.5 text-[15px] text-muted-foreground">
                       <HugeiconsIcon icon={Calendar03Icon} strokeWidth={1.8} className="size-4" />
                       Due {deadline}
                     </p>
@@ -115,9 +115,9 @@ async function ProjectGrid() {
 
 function ProjectGridSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} className="h-60 rounded-[20px]" />
+        <Skeleton key={i} className="h-66 rounded-[20px]" />
       ))}
     </div>
   );

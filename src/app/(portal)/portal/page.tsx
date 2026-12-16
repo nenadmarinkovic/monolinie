@@ -167,10 +167,10 @@ async function OverviewBody() {
       <dl className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.label} size="sm" className="gap-2 px-5 py-5">
-            <dt className="text-[13px] text-muted-foreground">{stat.label}</dt>
+            <dt className="text-[14px] text-muted-foreground @md:text-[15px]">{stat.label}</dt>
             <dd className="flex flex-col gap-1">
-              <span className="text-[1.25rem] leading-[1.2] tracking-[-0.02em] whitespace-nowrap tabular-nums @md:text-[1.625rem] @3xl:text-[1.375rem]">{stat.value}</span>
-              <span className="truncate text-[13px] text-muted-foreground">{stat.note}</span>
+              <span className="text-[1.25rem] leading-[1.2] tracking-[-0.02em] whitespace-nowrap tabular-nums @md:text-[1.6875rem] @lg:text-[1.875rem] @3xl:text-[1.4375rem] @4xl:text-[1.75rem]">{stat.value}</span>
+              <span className="truncate text-[14px] text-muted-foreground @md:text-[15px]">{stat.note}</span>
             </dd>
           </Card>
         ))}
@@ -182,7 +182,7 @@ async function OverviewBody() {
         </CardHeader>
         <CardContent className="px-6">
           {upcoming.length === 0 ? (
-            <p className="text-[14px] text-muted-foreground">No open milestones. New ones appear here as soon as they’re planned.</p>
+            <p className="text-[15px] text-muted-foreground">No open milestones. New ones appear here as soon as they’re planned.</p>
           ) : (
             <ul className="-my-3 flex flex-col divide-y divide-border">
               {upcoming.map((milestone) => (
@@ -192,15 +192,15 @@ async function OverviewBody() {
                     className="group flex items-baseline justify-between gap-6 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-medium transition-opacity group-hover:opacity-70">{milestone.title}</span>
-                      <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                      <span className="block truncate text-[16px] font-medium @md:text-[17px] transition-opacity group-hover:opacity-70">{milestone.title}</span>
+                      <span className="mt-0.5 block truncate text-[14px] text-muted-foreground @md:text-[15px]">
                         {milestone.project.name}
                         {user.role === "ADMIN" && ` · ${client(milestone.project)}`}
                       </span>
                     </span>
                     <span
                       className={cn(
-                        "shrink-0 text-[13px] tabular-nums",
+                        "shrink-0 text-[14px] tabular-nums @md:text-[15px]",
                         milestone.status === "IN_PROGRESS" ? "text-foreground" : "text-muted-foreground",
                       )}
                     >
@@ -220,7 +220,7 @@ async function OverviewBody() {
             Recent projects
             <Link
               href="/portal/projects"
-              className="group inline-flex items-center gap-1.5 text-[13px] font-normal text-muted-foreground transition-colors hover:text-foreground"
+              className="group inline-flex items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
             >
               All projects
               <HugeiconsIcon
@@ -242,8 +242,8 @@ async function OverviewBody() {
                     className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_6.5rem]"
                   >
                     <span className="min-w-0">
-                      <span className="block truncate text-[15px] font-medium transition-opacity group-hover:opacity-70">{project.name}</span>
-                      <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                      <span className="block truncate text-[16px] font-medium @md:text-[17px] transition-opacity group-hover:opacity-70">{project.name}</span>
+                      <span className="mt-0.5 block truncate text-[14px] text-muted-foreground @md:text-[15px]">
                         {typeLabel(project)}
                         {user.role === "ADMIN" && ` · ${client(project)}`} · Updated {formatDate(project.updatedAt)}
                       </span>
@@ -251,13 +251,13 @@ async function OverviewBody() {
                     <span className="hidden flex-col gap-1.5 @lg:flex">
                       {stage.total > 0 ? (
                         <>
-                          <span className="text-right text-[12px] text-muted-foreground tabular-nums">
+                          <span className="text-right text-[14px] text-muted-foreground tabular-nums">
                             {stage.done} of {stage.total}
                           </span>
                           <Progress value={stage.percent} aria-label={`${stage.percent}% complete`} />
                         </>
                       ) : (
-                        <span className="text-right text-[12px] text-muted-foreground">Not planned yet</span>
+                        <span className="text-right text-[14px] text-muted-foreground">Not planned yet</span>
                       )}
                     </span>
                     <span className="flex justify-end">
@@ -279,7 +279,7 @@ function OverviewSkeleton() {
     <div className="@container flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-28 rounded-[20px]" />
+          <Skeleton key={i} className="h-32 rounded-[20px]" />
         ))}
       </div>
       <Skeleton className="h-66 rounded-[20px]" />

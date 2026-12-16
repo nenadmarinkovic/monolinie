@@ -18,10 +18,10 @@ export default function Home() {
       <Header />
       <main>
         <section className="flex min-h-[calc(100dvh-var(--head))] flex-col px-edge pt-[clamp(56px,8.3vw,120px)] pb-16">
-          <h1 className="max-w-[calc(100%-180px)] font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] text-balance max-md:max-w-none max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
-            Software shaped around the way you work.{" "}
+          <h1 className="font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] text-balance max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
+            Software shaped around your work.{" "}
             <span className="mt-[.28em] block text-muted-foreground">
-              From a simple website for your business to a custom app, built around you.
+              Not the other way around.
             </span>
           </h1>
           <div className="mt-[clamp(36px,4.2vw,60px)] flex flex-wrap items-center gap-3 max-sm:gap-2.5">

@@ -14,12 +14,12 @@ const STAGES = [
   },
   {
     title: "Design",
-    time: "2–4 weeks",
+    time: "1–4 weeks",
     text: "Structure and look take shape with your input, with clickable prototypes you can try on your own phone and laptop.",
   },
   {
     title: "Build",
-    time: "4–12 weeks",
+    time: "2–12 weeks",
     text: "The work is split into milestones. Each one goes live on your-\u2060project.monolinie.com, so you see real progress every week, not just at the end.",
   },
   {

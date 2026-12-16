@@ -53,7 +53,7 @@ export function PortalPage({
 
 export function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <div className="surface-soft flex min-h-48 items-center justify-center px-6 text-center text-sm text-muted-foreground">
+    <div className="surface-soft flex min-h-48 items-center justify-center px-6 text-center text-[16px] text-muted-foreground">
       {children}
     </div>
   );

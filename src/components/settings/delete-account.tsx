@@ -16,7 +16,7 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
 
   if (blocked) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[15px] text-muted-foreground">
         Your account has projects and invoices the studio has to keep, so it can’t be deleted here. Write to{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground transition-colors hover:text-muted-foreground">
           {CONTACT_EMAIL}
@@ -65,7 +65,7 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
             <FieldDescription>Your account and sign-in details are removed permanently.</FieldDescription>
           </Field>
         ) : (
-          <p className="text-sm text-muted-foreground">Your account and sign-in details are removed permanently.</p>
+          <p className="text-[15px] text-muted-foreground">Your account and sign-in details are removed permanently.</p>
         )}
         {error && <FieldError>{error}</FieldError>}
         <div className="flex flex-wrap gap-2">

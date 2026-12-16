@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
+import { ChoiceCard } from "@/components/choice-card";
 import { labelClass, textareaClass } from "@/components/start/styles";
 import { TYPE_DETAILS } from "@/lib/project-types";
 
@@ -30,53 +31,28 @@ export function TypeTiles({
           const details = TYPE_DETAILS[type.value];
           const other = type.value === "OTHER";
           return (
-            <label
+            <ChoiceCard
               key={type.value}
-              className={`group/tile relative flex cursor-pointer flex-col gap-5 rounded-[20px] bg-tile p-5 shadow-[inset_0_0_0_1px_var(--hair)] transition-[box-shadow,background-color,color,translate] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] select-none hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--ink)] has-checked:bg-ink/4 has-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-checked:hover:translate-y-0 has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:hover:translate-y-0 ${other ? "@xl:col-span-2 @xl:flex-row @xl:items-center @xl:gap-4" : ""}`}
-            >
-              <input
-                type="radio"
-                name="type"
-                value={type.value}
-                defaultChecked={defaultValue === type.value}
-                onChange={() => {
-                  onClearError?.("type");
-                  setSelected(type.value);
-                  onSelect?.(type.value);
-                }}
-                onClick={(e) => {
-                  if (!other || selected !== "OTHER") return;
-                  e.currentTarget.checked = false;
-                  setSelected(null);
-                  onClearError?.("typeOther");
-                }}
-                className="absolute inset-0 cursor-pointer appearance-none rounded-[20px] outline-none"
-              />
-              <span
-                aria-hidden
-                className={`pointer-events-none absolute top-4 right-4 flex size-6 items-center justify-center rounded-full text-ground shadow-[inset_0_0_0_1.5px_var(--hair)] transition-[background-color,box-shadow] duration-200 group-hover/tile:shadow-[inset_0_0_0_1.5px_var(--ink)] group-has-checked/tile:bg-ink group-has-checked/tile:shadow-none ${other ? "@xl:top-1/2 @xl:-translate-y-1/2" : ""}`}
-              >
-                <HugeiconsIcon
-                  icon={Tick02Icon}
-                  size={14}
-                  strokeWidth={2.4}
-                  className="scale-50 opacity-0 transition-[opacity,scale] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] group-has-checked/tile:scale-100 group-has-checked/tile:opacity-100"
-                />
-              </span>
-              {details && (
-                <HugeiconsIcon
-                  icon={details.icon}
-                  size={26}
-                  strokeWidth={1.5}
-                  aria-hidden
-                  className="text-muted-foreground transition-colors group-has-checked/tile:text-ink"
-                />
-              )}
-              <span>
-                <span className="block text-[18px] font-medium">{type.label}</span>
-                {details && <span className="mt-1 block pr-6 text-[15px] leading-snug text-muted-foreground">{details.summary}</span>}
-              </span>
-            </label>
+              name="type"
+              value={type.value}
+              defaultChecked={defaultValue === type.value}
+              onChange={() => {
+                onClearError?.("type");
+                setSelected(type.value);
+                onSelect?.(type.value);
+              }}
+              onClick={(e) => {
+                if (!other || selected !== "OTHER") return;
+                e.currentTarget.checked = false;
+                setSelected(null);
+                onClearError?.("typeOther");
+              }}
+              icon={details?.icon}
+              label={type.label}
+              summary={details?.summary}
+              className={other ? "@xl:col-span-2 @xl:flex-row @xl:items-center @xl:gap-4" : undefined}
+              tickClassName={other ? "@xl:top-1/2 @xl:-translate-y-1/2" : undefined}
+            />
           );
         })}
       </div>
@@ -248,11 +224,11 @@ export function StepHeading({
       <h2
         ref={ref}
         tabIndex={-1}
-        className={`outline-none ${compact ? "text-[22px] leading-[1.2] tracking-[-0.015em]" : "font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em]"}`}
+        className={`outline-none ${compact ? "text-[24px] leading-[1.2] tracking-[-0.015em]" : "font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em]"}`}
       >
         {title}
       </h2>
-      <p className={`leading-normal text-muted-foreground ${compact ? "mt-2 text-[15px]" : "mt-3 text-[clamp(16px,1.3vw,18px)]"}`}>{intro}</p>
+      <p className={`leading-normal text-muted-foreground ${compact ? "mt-2 text-[16px]" : "mt-3 text-[clamp(16px,1.3vw,18px)]"}`}>{intro}</p>
     </div>
   );
 }

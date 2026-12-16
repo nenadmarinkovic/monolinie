@@ -1,0 +1,276 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Add01Icon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { toast } from "sonner";
+import { MilestoneIcon } from "@/components/portal/milestone-icon";
+import { Grip, SortableList, useSortableItem } from "@/components/portal/sortable";
+import { Field } from "@/components/start/brief-fields";
+import { DateField } from "@/components/start/date-field";
+import { inputClass, textareaClass } from "@/components/start/styles";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Progress } from "@/components/ui/progress";
+import type { MilestoneStatus } from "@/generated/prisma/enums";
+import { deleteMilestone, type ManageResult, reorderMilestones, saveMilestone, setMilestoneStatus } from "@/lib/manage-actions";
+import { formatDate, MILESTONE, progress } from "@/lib/project-meta";
+import { cn } from "cn";
+
+export type EditableMilestone = {
+  id: string;
+  title: string;
+  description: string | null;
+  status: MilestoneStatus;
+  dueDate: string | null;
+};
+
+const ICON_BUTTON =
+  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-ink/6 hover:text-ink focus-visible:ring-3 focus-visible:ring-ink/25 disabled:pointer-events-none disabled:opacity-40";
+
+const OFFLINE = "That didn’t save. Check your connection and try again.";
+
+export function MilestoneEditor({ projectId, milestones }: { projectId: string; milestones: EditableMilestone[] }) {
+  const [items, setItems] = useState(milestones);
+  const [seen, setSeen] = useState(milestones);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  if (seen !== milestones) {
+    setSeen(milestones);
+    setItems(milestones);
+  }
+
+  const { done, total, percent } = progress(items);
+
+  function change(next: EditableMilestone[], action: () => Promise<ManageResult>) {
+    setItems(next);
+    startTransition(async () => {
+      const result = await action().catch((): ManageResult => ({ ok: false, message: OFFLINE }));
+      if (result.ok) return;
+      setItems(milestones);
+      toast.error(result.message);
+    });
+  }
+
+  return (
+    <Card className="gap-5 py-6">
+      <CardHeader className="px-6">
+        <CardTitle className="flex items-baseline justify-between gap-4">
+          Milestones
+          {total > 0 && (
+            <span className="text-[15px] font-normal text-muted-foreground tabular-nums">
+              {done} of {total} done
+            </span>
+          )}
+        </CardTitle>
+        {total > 0 && <Progress value={percent} className="mt-3" aria-label={`${percent}% complete`} />}
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3 px-6">
+        {total === 0 && editing !== "new" && (
+          <p className="text-[15px] text-muted-foreground">No milestones yet. Add the first one to show the client what comes next.</p>
+        )}
+        <SortableList
+          ids={items.map((item) => item.id)}
+          label={(id) => items.find((item) => item.id === id)?.title ?? "Milestone"}
+          disabled={editing !== null}
+          onReorder={(ids) =>
+            change(
+              ids.map((id) => items.find((item) => item.id === id)!),
+              () => reorderMilestones(projectId, ids),
+            )
+          }
+        >
+          <ol className="-mx-3 flex flex-col">
+            {items.map((item) =>
+              editing === item.id ? (
+                <li key={item.id} className="px-3 py-2">
+                  <MilestoneForm
+                    projectId={projectId}
+                    milestone={item}
+                    onClose={() => setEditing(null)}
+                    onDelete={() => {
+                      setEditing(null);
+                      change(
+                        items.filter((other) => other.id !== item.id),
+                        () => deleteMilestone(projectId, item.id),
+                      );
+                    }}
+                  />
+                </li>
+              ) : (
+                <MilestoneRow
+                  key={item.id}
+                  milestone={item}
+                  locked={editing !== null}
+                  onEdit={() => setEditing(item.id)}
+                  onStatus={(status) =>
+                    change(
+                      items.map((other) => (other.id === item.id ? { ...other, status } : other)),
+                      () => setMilestoneStatus(projectId, item.id, status),
+                    )
+                  }
+                />
+              ),
+            )}
+          </ol>
+        </SortableList>
+        {editing === "new" ? (
+          <MilestoneForm projectId={projectId} onClose={() => setEditing(null)} />
+        ) : (
+          <Button variant="secondary" size="sm" className="self-start" disabled={editing !== null} onClick={() => setEditing("new")}>
+            <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
+            Add milestone
+          </Button>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function MilestoneRow({
+  milestone,
+  locked,
+  onEdit,
+  onStatus,
+}: {
+  milestone: EditableMilestone;
+  locked: boolean;
+  onEdit: () => void;
+  onStatus: (status: MilestoneStatus) => void;
+}) {
+  const { setNodeRef, setActivatorNodeRef, style, handle, dragging } = useSortableItem(milestone.id);
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={cn("flex items-start gap-2 rounded-xl py-2 pr-2 pl-1", dragging && "bg-card shadow-[0_8px_30px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--hair)]")}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...handle}
+        disabled={locked}
+        aria-label={`Move ${milestone.title}`}
+        className={cn(ICON_BUTTON, "w-6 cursor-grab touch-none active:cursor-grabbing")}
+      >
+        <Grip className="size-4.5" />
+      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={`${MILESTONE[milestone.status]}. Change status of ${milestone.title}`} className={ICON_BUTTON}>
+          <MilestoneIcon status={milestone.status} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="w-44 rounded-xl p-1.5">
+          {(Object.keys(MILESTONE) as MilestoneStatus[]).map((status) => (
+            <DropdownMenuItem key={status} onSelect={() => status !== milestone.status && onStatus(status)} className="h-9 gap-2.5 rounded-lg px-2">
+              <MilestoneIcon status={status} className="size-4.5" />
+              {MILESTONE[status]}
+              {status === milestone.status && <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} aria-hidden className="ml-auto size-4" />}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <div className="flex min-w-0 flex-1 flex-col gap-x-6 gap-y-0.5 pt-1 pl-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <div className="min-w-0">
+          <p className={cn("text-[16px] font-medium wrap-anywhere sm:text-[17px]", milestone.status === "UPCOMING" && "text-muted-foreground")}>{milestone.title}</p>
+          {milestone.description && <p className="mt-0.5 text-[15px] wrap-anywhere text-muted-foreground">{milestone.description}</p>}
+        </div>
+        <p className="shrink-0 text-[15px] text-muted-foreground tabular-nums">
+          {milestone.dueDate ? formatDate(new Date(milestone.dueDate)) : "No date"}
+        </p>
+      </div>
+      <button type="button" disabled={locked} onClick={onEdit} aria-label={`Edit ${milestone.title}`} className={ICON_BUTTON}>
+        <HugeiconsIcon icon={PencilEdit02Icon} size={17} strokeWidth={1.8} aria-hidden />
+      </button>
+    </li>
+  );
+}
+
+function MilestoneForm({
+  projectId,
+  milestone,
+  onClose,
+  onDelete,
+}: {
+  projectId: string;
+  milestone?: EditableMilestone;
+  onClose: () => void;
+  onDelete?: () => void;
+}) {
+  const [error, setError] = useState<Extract<ManageResult, { ok: false }> | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [pending, startTransition] = useTransition();
+  const message = (field: "title" | "description" | "dueDate") => (error?.field === field ? error.message : undefined);
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        startTransition(async () => {
+          const result = await saveMilestone(projectId, milestone?.id ?? null, data).catch((): ManageResult => ({ ok: false, message: OFFLINE }));
+          if (result.ok) onClose();
+          else setError(result);
+        });
+      }}
+      className="flex flex-col gap-4 rounded-2xl bg-ink/4 p-4"
+    >
+      <Field label="Title" name="title" error={message("title")}>
+        <input
+          id="title"
+          name="title"
+          autoFocus
+          defaultValue={milestone?.title}
+          maxLength={120}
+          placeholder="e.g. Design system and key pages"
+          aria-invalid={Boolean(message("title"))}
+          className={inputClass}
+        />
+      </Field>
+      <Field label="Description" name="description" optional error={message("description")}>
+        <textarea
+          id="description"
+          name="description"
+          defaultValue={milestone?.description ?? undefined}
+          maxLength={500}
+          aria-invalid={Boolean(message("description"))}
+          className={cn(textareaClass, "min-h-20")}
+        />
+      </Field>
+      <div className="sm:max-w-72">
+        <Field label="Due date" name="dueDate" optional error={message("dueDate")}>
+          <DateField id="dueDate" name="dueDate" past defaultValue={milestone?.dueDate} invalid={Boolean(message("dueDate"))} />
+        </Field>
+      </div>
+      {error && !error.field && (
+        <p role="alert" className="text-[15px] text-danger">
+          {error.message}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="submit" size="sm" disabled={pending}>
+          {pending ? "Saving…" : milestone ? "Save" : "Add"}
+        </Button>
+        <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={onClose}>
+          Cancel
+        </Button>
+        {onDelete && (
+          <Button
+            type="button"
+            size="sm"
+            variant="destructive"
+            className="ml-auto"
+            disabled={pending}
+            onClick={() => (confirming ? onDelete() : setConfirming(true))}
+            onBlur={() => setConfirming(false)}
+          >
+            {confirming ? "Click again to delete" : "Delete"}
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}

@@ -46,7 +46,7 @@ export function Header() {
       <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
         <Logo className="size-9" />
       </HomeLink>
-      <nav aria-label="Main" className="hidden md:block">
+      <nav aria-label="Main" className="hidden lg:block">
         <ul className="flex items-center gap-1">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>

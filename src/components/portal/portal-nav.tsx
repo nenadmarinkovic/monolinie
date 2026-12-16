@@ -50,7 +50,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
 
   return (
     <>
-      <div className="flex min-w-0 md:hidden">
+      <div className="flex min-w-0 lg:hidden">
         <DropdownMenu>
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
@@ -80,7 +80,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
                 <span aria-hidden className="size-2 rounded-full bg-ink" />
                 {user.name}
               </span>
-              <span className="truncate text-[13px] text-muted-foreground">{user.email}</span>
+              <span className="truncate text-[14px] text-muted-foreground">{user.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuItem asChild className={cn("h-10 gap-3 rounded-xl px-2.5 text-[15px] sm:hidden", settings && "bg-accent font-medium")}>
               <Link href="/portal/settings" aria-current={settings ? "page" : undefined}>
@@ -102,7 +102,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
         </DropdownMenu>
       </div>
 
-      <nav aria-label="Portal" className="min-w-0 max-md:hidden">
+      <nav aria-label="Portal" className="min-w-0 max-lg:hidden">
         <ul className="flex items-center gap-1">
           {PORTAL_NAV.map((item) => {
             const active = item.href === current?.href;
@@ -132,7 +132,7 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
 
   return (
     <>
-      <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground sm:inline-flex md:max-lg:hidden">
+      <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground sm:inline-flex lg:max-xl:hidden">
         <span aria-hidden className="size-2 rounded-full bg-ink" />
         <span className="max-w-40 truncate">
           {firstName(user)}’s portal

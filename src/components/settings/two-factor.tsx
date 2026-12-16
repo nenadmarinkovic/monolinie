@@ -116,10 +116,10 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
         <FieldGroup>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <QrCode value={stage.uri} className="size-40 shrink-0 rounded-lg ring-1 ring-border" />
-            <div className="flex flex-col gap-2 text-sm">
+            <div className="flex flex-col gap-2 text-[15px]">
               <p>Scan this code with an authenticator app, such as 1Password, Google Authenticator or your phone’s password manager.</p>
               <p className="text-muted-foreground">Can’t scan it? Enter this key instead:</p>
-              <code className="w-fit rounded-md bg-muted px-2 py-1 font-mono text-[13px] break-all select-all">{secretFrom(stage.uri)}</code>
+              <code className="w-fit rounded-md bg-muted px-2 py-1 font-mono text-[14px] break-all select-all">{secretFrom(stage.uri)}</code>
             </div>
           </div>
           <Field>
@@ -152,10 +152,10 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
   if (stage.name === "codes") {
     return (
       <div className="flex flex-col gap-5">
-        <p className="text-sm">
+        <p className="text-[15px]">
           Save these backup codes somewhere safe. Each one works once, if you lose access to your authenticator app.
         </p>
-        <ul className="grid w-fit grid-cols-2 gap-x-8 gap-y-1.5 rounded-lg bg-muted px-5 py-4 font-mono text-[13px] tabular-nums select-all">
+        <ul className="grid w-fit grid-cols-2 gap-x-8 gap-y-1.5 rounded-lg bg-muted px-5 py-4 font-mono text-[14px] tabular-nums select-all">
           {stage.backupCodes.map((code) => (
             <li key={code}>{code}</li>
           ))}
@@ -198,8 +198,8 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="flex items-center gap-2 text-sm">
-        <span aria-hidden className="size-2 rounded-full bg-[#76b05c]" />
+      <p className="flex items-start gap-2 text-[15px] leading-normal text-pretty">
+        <span aria-hidden className="mt-[0.45em] size-2 shrink-0 rounded-full bg-[#76b05c]" />
         On. Signing in with your password also asks for a code from your authenticator app.
       </p>
       {error && <FieldError>{error}</FieldError>}

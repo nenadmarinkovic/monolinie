@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AppearanceSettingsPage() {
   return (
-    <SettingsSection title="Theme" description="Choose how the portal looks. System follows your device.">
+    <SettingsSection title="Theme" description="Choose how the portal looks.">
       <ThemePicker />
     </SettingsSection>
   );

@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUpRight01Icon, CheckmarkCircle02Icon, CircleIcon, Loading03Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
+import { type Detail, DetailList } from "@/components/portal/detail-list";
+import { MilestoneEditor } from "@/components/portal/milestone-editor";
+import { MilestoneIcon } from "@/components/portal/milestone-icon";
 import { PortalPage } from "@/components/portal/page-header";
+import { StartDate, StatusSelect } from "@/components/portal/project-controls";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { MilestoneStatus } from "@/generated/prisma/enums";
-import { canEditProject, formatDate, MILESTONE, previewHost, progress, typeLabel } from "@/lib/project-meta";
+import { canEditProject, formatDate, MILESTONE, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
 import { getProject } from "@/lib/projects";
 import { cn } from "cn";
 
@@ -26,27 +29,29 @@ export default function ProjectPage({ params }: PageProps<"/portal/projects/[id]
   );
 }
 
-const MILESTONE_ICON: Record<MilestoneStatus, { icon: typeof CircleIcon; className: string }> = {
-  DONE: { icon: CheckmarkCircle02Icon, className: "text-foreground" },
-  IN_PROGRESS: { icon: Loading03Icon, className: "text-foreground" },
-  UPCOMING: { icon: CircleIcon, className: "text-muted-foreground/60" },
-};
-
 async function Project({ params }: { params: PageProps<"/portal/projects/[id]">["params"] }) {
   const { id } = await params;
   const { user, project } = await getProject(id);
   const { done, total, percent } = progress(project.milestones);
+  const admin = user.role === "ADMIN";
   const goals = project.goals?.split("\n").filter(Boolean) ?? [];
 
-  const details = [
-    { label: "Status", value: <StatusBadge status={project.status} /> },
+  const details: Detail[] = [
+    {
+      label: "Status",
+      value: admin ? <StatusSelect projectId={project.id} status={project.status} /> : <StatusBadge status={project.status} />,
+    },
     { label: "Type", value: typeLabel(project) },
-    ...(user.role === "ADMIN"
+    ...(admin
       ? [{ label: "Client", value: [project.client.name, project.client.company].filter(Boolean).join(", ") }]
       : []),
-    { label: "Started", value: formatDate(project.startDate) ?? "Not yet" },
-    { label: "Deadline", value: formatDate(project.deadline) ?? "To be agreed" },
-    { label: "Budget", value: project.budget ?? "To be agreed" },
+    {
+      label: "Started",
+      value: admin ? <StartDate projectId={project.id} day={toDay(project.startDate)} /> : formatDate(project.startDate),
+      empty: "Not yet",
+    },
+    { label: "Deadline", value: formatDate(project.deadline), empty: "To be agreed" },
+    { label: "Budget", value: project.budget, empty: "To be agreed" },
   ];
 
   return (
@@ -81,20 +86,11 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
           </>
         )
       }
-      aside={
-        <dl className="flex flex-col gap-3.5 text-[14px]">
-          {details.map(({ label, value }) => (
-            <div key={label} className="flex items-center justify-between gap-4">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="text-right">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      }
+      aside={<DetailList items={details} />}
     >
       <div className="flex flex-col gap-6">
         {project.status === "REQUESTED" && user.role === "CLIENT" && (
-          <div role="status" className="surface-soft px-6 py-5 text-[14px] leading-relaxed">
+          <div role="status" className="surface-soft px-6 py-5 text-[16px] leading-relaxed">
             <p className="font-medium">Your brief has arrived.</p>
             <p className="mt-1 text-muted-foreground">
               You’ll get a reply with questions or a first proposal.
@@ -102,68 +98,80 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
           </div>
         )}
 
-        <Card className="gap-6 py-6">
-          <CardHeader className="px-6">
-            <CardTitle className="flex items-baseline justify-between gap-4">
-              Milestones
-              {total > 0 && (
-                <span className="text-[13px] font-normal text-muted-foreground tabular-nums">
-                  {done} of {total} done
-                </span>
-              )}
-            </CardTitle>
-            {total > 0 && <Progress value={percent} className="mt-3" aria-label={`${percent}% complete`} />}
-          </CardHeader>
-          <CardContent className="px-6">
-            {total === 0 ? (
-              <p className="text-[14px] text-muted-foreground">Milestones are planned once the scope is agreed.</p>
-            ) : (
-              <ol className="flex flex-col">
-                {project.milestones.map((milestone, index) => {
-                  const { icon, className } = MILESTONE_ICON[milestone.status];
-                  const last = index === project.milestones.length - 1;
-                  return (
-                    <li key={milestone.id} className="relative flex gap-4 pb-6 last:pb-0">
-                      {!last && <span aria-hidden className="absolute top-7 bottom-1 left-2.75 w-px bg-border" />}
-                      <HugeiconsIcon icon={icon} strokeWidth={1.8} className={cn("mt-0.5 size-6 shrink-0", className)} />
-                      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                        <div className="min-w-0">
-                          <p
-                            className={cn(
-                              "text-[15px] font-medium",
-                              milestone.status === "UPCOMING" && "font-normal text-muted-foreground",
+        {admin ? (
+          <MilestoneEditor
+            projectId={project.id}
+            milestones={project.milestones.map(({ id, title, description, status, dueDate }) => ({
+              id,
+              title,
+              description,
+              status,
+              dueDate: toDay(dueDate),
+            }))}
+          />
+        ) : (
+          <Card className="gap-6 py-6">
+            <CardHeader className="px-6">
+              <CardTitle className="flex items-baseline justify-between gap-4">
+                Milestones
+                {total > 0 && (
+                  <span className="text-[15px] font-normal text-muted-foreground tabular-nums">
+                    {done} of {total} done
+                  </span>
+                )}
+              </CardTitle>
+              {total > 0 && <Progress value={percent} className="mt-3" aria-label={`${percent}% complete`} />}
+            </CardHeader>
+            <CardContent className="px-6">
+              {total === 0 ? (
+                <p className="text-[15px] text-muted-foreground">Milestones are planned once the scope is agreed.</p>
+              ) : (
+                <ol className="flex flex-col">
+                  {project.milestones.map((milestone, index) => {
+                    const last = index === project.milestones.length - 1;
+                    return (
+                      <li key={milestone.id} className="relative flex gap-4 pb-6 last:pb-0">
+                        {!last && <span aria-hidden className="absolute top-7 bottom-1 left-2.75 w-px bg-border" />}
+                        <MilestoneIcon status={milestone.status} className="mt-0.5" />
+                        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                          <div className="min-w-0">
+                            <p
+                              className={cn(
+                                "text-[16px] font-medium sm:text-[17px]",
+                                milestone.status === "UPCOMING" && "font-normal text-muted-foreground",
+                              )}
+                            >
+                              {milestone.title}
+                            </p>
+                            {milestone.description && <p className="mt-1 text-[15px] text-muted-foreground">{milestone.description}</p>}
+                          </div>
+                          <p className="shrink-0 text-[15px] text-muted-foreground tabular-nums">
+                            {milestone.status === "IN_PROGRESS" ? (
+                              <span className="text-foreground">{MILESTONE.IN_PROGRESS}</span>
+                            ) : (
+                              formatDate(milestone.dueDate)
                             )}
-                          >
-                            {milestone.title}
                           </p>
-                          {milestone.description && <p className="mt-1 text-[14px] text-muted-foreground">{milestone.description}</p>}
                         </div>
-                        <p className="shrink-0 text-[13px] text-muted-foreground tabular-nums">
-                          {milestone.status === "IN_PROGRESS" ? (
-                            <span className="text-foreground">{MILESTONE.IN_PROGRESS}</span>
-                          ) : (
-                            formatDate(milestone.dueDate)
-                          )}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </CardContent>
-        </Card>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="gap-5 py-6">
           <CardHeader className="px-6">
             <CardTitle>Brief</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-6 px-6">
-            <p className="max-w-[68ch] text-[15px] leading-relaxed whitespace-pre-line">{project.summary}</p>
+            <p className="max-w-[68ch] text-[16px] sm:text-[17px] leading-relaxed whitespace-pre-line">{project.summary}</p>
             {goals.length > 0 && (
               <div>
-                <p className="text-[13px] text-muted-foreground">Goals</p>
-                <ul className="mt-2 flex flex-col gap-2 text-[15px]">
+                <p className="text-[15px] text-muted-foreground">Goals</p>
+                <ul className="mt-2 flex flex-col gap-2 text-[16px] sm:text-[17px]">
                   {goals.map((goal) => (
                     <li key={goal} className="flex gap-3">
                       <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-foreground/40" />
@@ -186,7 +194,7 @@ function ProjectSkeleton() {
       <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-10 w-full" />
-        <Skeleton className="h-40 w-full rounded-[20px]" />
+        <Skeleton className="mt-5 h-76 w-full rounded-[20px]" />
       </div>
       <div className="flex flex-col gap-6">
         <Skeleton className="h-96 rounded-[20px]" />

@@ -44,7 +44,11 @@ export default function TermsPage() {
       <LegalSection title="Prices and payment">
         <p>
           Prices are in euros and exclude VAT. Unless the proposal says otherwise, 30% is invoiced when the project starts and the rest
-          by milestone. Invoices are due within 14 days. Care plans are billed monthly in advance.
+          by milestone. Invoices are due within 14 days.
+        </p>
+        <p>
+          A care plan is optional and covers updates, backups, monitoring and small improvements after launch. Care plans are billed
+          monthly in advance.
         </p>
       </LegalSection>
 

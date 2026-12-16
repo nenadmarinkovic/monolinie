@@ -37,12 +37,36 @@ const QUESTIONS = [
     a: "30% when the project starts, the rest by milestone. Invoices are due within 14 days and you’ll find all of them in your client portal.",
   },
   {
+    q: "Are there running costs?",
+    a: "Only hosting and, if you want your software looked after, a monthly fee for that. Both prices are in your proposal before anything starts.",
+  },
+  {
     q: "What if the scope changes?",
     a: "That’s normal. The change is estimated first, and work only starts once you approve the new price.",
   },
   {
     q: "Who owns what you build?",
     a: "You do. The code, the content and the accounts are yours, and you can host it anywhere you like.",
+  },
+  {
+    q: "What do you need to get started?",
+    a: "Only a brief, and a few lines are enough. Once the project runs, your content, access and feedback keep it on schedule.",
+  },
+  {
+    q: "How long does a project take?",
+    a: "Usually one to four months from approval to launch, depending on the size. Your proposal includes a timeline.",
+  },
+  {
+    q: "Can I update the content myself?",
+    a: "Yes. Websites come with a CMS, shops and platforms with an admin area. You get a walkthrough at launch, so no developer is needed for everyday changes.",
+  },
+  {
+    q: "What if something doesn’t work after launch?",
+    a: "Report anything that doesn’t work as agreed within 6 months of acceptance and it will be fixed.",
+  },
+  {
+    q: "What happens after launch?",
+    a: "You can run it yourself or have it looked after for a monthly fee. That covers updates, backups, monitoring and small improvements, and you can cancel with one month’s notice to the end of a month.",
   },
 ];
 

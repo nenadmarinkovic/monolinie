@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { NativeSelect } from "@/components/ui/native-select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { authClient } from "@/lib/auth-client";
 
 const LANGUAGES = [
   { value: "en", label: "English" },
   { value: "de", label: "Deutsch" },
 ];
+
+function zoneLabel(zone: string) {
+  return zone.replaceAll("_", " ");
+}
 
 function detectTimeZone() {
   return typeof Intl === "undefined" ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -46,24 +50,34 @@ export function PreferencesForm({ locale, timeZone }: { locale: string; timeZone
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="language">Language</FieldLabel>
-          <NativeSelect id="language" value={language} onChange={(e) => setLanguage(e.target.value)}>
-            {LANGUAGES.map((item) => (
-              <option key={item.value} value={item.value}>
-                {item.label}
-              </option>
-            ))}
-          </NativeSelect>
+          <Select value={language} onValueChange={setLanguage}>
+            <SelectTrigger id="language">
+              <SelectValue>{LANGUAGES.find((item) => item.value === language)?.label}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <FieldDescription>Used for emails and invoices from the studio.</FieldDescription>
         </Field>
         <Field>
           <FieldLabel htmlFor="time-zone">Time zone</FieldLabel>
-          <NativeSelect id="time-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
-            {zones.map((item) => (
-              <option key={item} value={item}>
-                {item.replaceAll("_", " ")}
-              </option>
-            ))}
-          </NativeSelect>
+          <Select value={zone} onValueChange={setZone}>
+            <SelectTrigger id="time-zone">
+              <SelectValue>{timeZone ? zoneLabel(zone) : undefined}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className="max-h-[min(20rem,var(--radix-select-content-available-height))]">
+              {zones.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {zoneLabel(item)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <FieldDescription>Dates and deadlines are shown in this time zone.</FieldDescription>
         </Field>
         <div>

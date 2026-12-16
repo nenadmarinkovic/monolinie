@@ -18,7 +18,7 @@ const button =
 
 const secondary = `${button} bg-tile text-ink shadow-[inset_0_0_0_1px_var(--hair)] hover:bg-ink/4`;
 const primary = `${button} bg-ink text-ground hover:bg-ink/88`;
-const textButton = "cursor-pointer text-[15px] text-ink underline-offset-4 outline-none hover:underline focus-visible:underline disabled:opacity-60";
+const textButton = "cursor-pointer text-[15px] text-ink underline-offset-4 outline-none transition-colors hover:text-muted-foreground focus-visible:underline disabled:opacity-60";
 
 function safeNext(raw: string | null) {
   return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/portal";

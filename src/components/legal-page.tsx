@@ -22,7 +22,7 @@ export function LegalSection({ title, children }: { title: string; children: Rea
   return (
     <section className="grid grid-cols-[minmax(160px,1fr)_3fr] gap-x-8 py-6 max-sm:grid-cols-1 max-sm:gap-y-2 max-sm:py-5">
       <h2 className="text-[16px] leading-normal font-medium">{title}</h2>
-      <div className="flex max-w-[40em] flex-col gap-3 text-[16px] leading-relaxed text-ink/85 [&_a]:text-ink [&_a]:underline [&_a]:decoration-hair [&_a]:underline-offset-4 [&_a:hover]:decoration-ink [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
+      <div className="flex max-w-[40em] flex-col gap-3 text-[16px] leading-relaxed text-ink/85 [&_a]:font-medium [&_a]:text-ink [&_a]:transition-colors [&_a:hover]:text-muted-foreground [&_li]:ml-5 [&_li]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1.5">
         {children}
       </div>
     </section>

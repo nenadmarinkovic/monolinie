@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { inputClass } from "@/components/start/styles";
+import { cn } from "cn";
 
 const display = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -21,6 +23,9 @@ export function DateField({
   invalid,
   placeholder = "Pick a date",
   defaultValue,
+  past = false,
+  label,
+  className,
   onChange,
 }: {
   id: string;
@@ -28,7 +33,10 @@ export function DateField({
   invalid?: boolean;
   placeholder?: string;
   defaultValue?: string | null;
-  onChange?: () => void;
+  past?: boolean;
+  label?: string;
+  className?: string;
+  onChange?: (value: string) => void;
 }) {
   const [date, setDate] = useState<Date | undefined>(() => {
     if (!defaultValue) return undefined;
@@ -49,7 +57,7 @@ export function DateField({
   function select(next: Date | undefined) {
     setDate(next);
     setOpen(false);
-    onChange?.();
+    onChange?.(next ? toValue(next) : "");
   }
 
   return (
@@ -60,7 +68,13 @@ export function DateField({
           id={id}
           type="button"
           data-invalid={invalid || undefined}
-          className={`${inputClass} flex cursor-pointer items-center justify-between text-left data-invalid:shadow-[inset_0_0_0_1px_var(--danger)] ${date ? "" : "text-muted-foreground/70"}`}
+          aria-label={label && `${label}: ${date ? display.format(date) : placeholder}`}
+          className={cn(
+            inputClass,
+            "flex cursor-pointer items-center justify-between text-left data-invalid:shadow-[inset_0_0_0_1px_var(--danger)]",
+            !date && "text-muted-foreground/70",
+            className,
+          )}
         >
           {date ? display.format(date) : placeholder}
           <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} aria-hidden className="text-muted-foreground" />
@@ -72,19 +86,15 @@ export function DateField({
           selected={date}
           onSelect={select}
           defaultMonth={date ?? today}
-          startMonth={today}
-          disabled={today && { before: today }}
+          startMonth={past ? undefined : today}
+          disabled={!past && today ? { before: today } : undefined}
           weekStartsOn={1}
           className="[--cell-radius:var(--radius-lg)] [--cell-size:--spacing(10)]"
         />
         {date && (
-          <button
-            type="button"
-            onClick={() => select(undefined)}
-            className="self-start rounded-full px-3 py-1.5 text-[14px] text-muted-foreground transition-colors hover:bg-muted hover:text-ink"
-          >
+          <Button type="button" variant="ghost" size="sm" onClick={() => select(undefined)} className="self-start text-muted-foreground hover:text-ink">
             Clear date
-          </button>
+          </Button>
         )}
       </PopoverContent>
     </Popover>

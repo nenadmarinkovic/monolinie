@@ -33,6 +33,17 @@ export function formatDate(date: Date | null | undefined) {
   return date ? dateFormat.format(date) : null;
 }
 
+export function toDay(date: Date | null) {
+  return date ? date.toISOString().slice(0, 10) : null;
+}
+
+export function parseDay(value: unknown) {
+  if (!value) return null;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isNaN(date.getTime()) || toDay(date) !== value ? undefined : date;
+}
+
 export function progress(milestones: { status: MilestoneStatus }[]) {
   const total = milestones.length;
   const done = milestones.filter((m) => m.status === "DONE").length;

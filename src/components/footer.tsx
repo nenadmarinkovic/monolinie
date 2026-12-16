@@ -37,7 +37,7 @@ export async function Footer() {
         <div className="col-span-7 max-md:col-span-full">
           <Logo className="size-12 max-sm:size-10" />
           <p className="mt-[clamp(40px,5vw,72px)] max-w-[13em] font-serif text-[clamp(30px,3.2vw,46px)] leading-[1.1] tracking-[-0.02em] text-balance max-sm:text-[27px]">
-            Software shaped around the way you work.
+            Software shaped around your work.
           </p>
           <p className="mt-4 text-[18px] text-white/45 max-sm:text-[16px]">Based in Vienna, working worldwide.</p>
         </div>
