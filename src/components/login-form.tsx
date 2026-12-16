@@ -24,7 +24,7 @@ function safeNext(raw: string | null) {
   return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/portal";
 }
 
-const NO_ACCOUNT = "There’s no portal account for that address yet. Start a project and we’ll set one up.";
+const NO_ACCOUNT = "There’s no portal account for that address yet. Start a project to get one.";
 
 const ERRORS: Record<string, string> = {
   brief_required: NO_ACCOUNT,
@@ -89,7 +89,7 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
     const field = emailRef.current;
     if (!field) return;
     if (!field.value || !field.checkValidity()) {
-      setMessage({ kind: "error", text: "Enter your email first, then we’ll send you a link." });
+      setMessage({ kind: "error", text: "Enter your email first, then request a sign-in link." });
       field.focus();
       return;
     }
@@ -122,7 +122,7 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
         <div>
           <p className="text-[22px] leading-tight">Check your inbox</p>
           <p className="mt-3 text-[15px] leading-normal text-muted-foreground">
-            If there’s a portal account for <span className="text-ink">{sentTo}</span>, we’ve sent it a sign-in link.
+            If there’s a portal account for <span className="text-ink">{sentTo}</span>, a sign-in link is on its way.
             It works once, for 15 minutes.
           </p>
           <p className="mt-3 text-[14px] leading-normal text-muted-foreground">Nothing there after a minute? Check your spam folder.</p>
@@ -194,7 +194,7 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
       <div className="mt-4 border-t border-hair pt-8 text-center">
         <p className="text-[15px] font-medium">New to Monolinie?</p>
         <p className="mx-auto mt-1.5 max-w-[24em] text-[14px] leading-normal text-muted-foreground">
-          Portal accounts are created when you start a project. Tell us what you have in mind and we’ll set yours up with it.
+          Portal accounts are created when you start a project. Describe what you have in mind and yours is set up with it.
         </p>
         <Link href="/start" className="group/start mt-4 inline-flex items-center gap-1 text-[15px] text-ink">
           Start a project

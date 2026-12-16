@@ -42,7 +42,7 @@ async function Welcome({
       <>
         <h1 className={title}>This link has expired</h1>
         <p className={lead}>
-          Confirmation links work for 7 days and only once. Send your brief again and we’ll email you a fresh link.
+          Confirmation links work for 7 days and only once. Send your brief again and you’ll get a fresh link by email.
         </p>
         <Link href="/start" className={`${buttonClass} mt-10 bg-ink text-ground hover:bg-ink/88`}>
           Start your project

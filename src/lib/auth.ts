@@ -72,7 +72,7 @@ export const auth = betterAuth({
       if (token && user.email && user.emailVerified && (await isPendingBriefFor(token, user.email))) return;
       return {
         error: "brief_required",
-        errorDescription: "Start a project first, then create your profile from the link we email you.",
+        errorDescription: "Start a project first, then create your profile from the link in your email.",
       };
     },
     additionalFields: {

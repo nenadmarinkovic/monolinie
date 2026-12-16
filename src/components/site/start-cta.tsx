@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { TITLE } from "@/components/site/styles";
 
-export function StartCta({ title = "Have something in mind?", text = "Tell us about it. Rough ideas are welcome." }: { title?: string; text?: string }) {
+export function StartCta({ title = "Have something in mind?", text = "Start with a short brief. Rough ideas are welcome." }: { title?: string; text?: string }) {
   return (
     <section className="px-edge pb-[clamp(64px,8.3vw,120px)]">
       <Link

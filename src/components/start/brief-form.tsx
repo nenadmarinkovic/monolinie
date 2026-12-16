@@ -2,12 +2,12 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft02Icon, ArrowRight02Icon, CheckmarkCircle02Icon, CircleIcon, Loading03Icon, Mail01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, ArrowRight02Icon, CheckmarkCircle02Icon, CircleIcon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { type BriefField, type BriefState, submitBrief } from "@/lib/brief-actions";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
 import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
-import { BODY, ITEM } from "@/components/site/styles";
+import { BODY } from "@/components/site/styles";
 import { CONTACT_EMAIL } from "@/lib/nav";
 
 const initialState: BriefState = { status: "idle" };
@@ -15,23 +15,23 @@ const initialState: BriefState = { status: "idle" };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const NEXT = [
-  { status: "done", title: "Brief sent", detail: "Thanks. That’s everything we need for now." },
+  { status: "done", title: "Brief sent", detail: "Thanks. That’s everything for now." },
   { status: "current", title: "Confirm your email", detail: "Open the link and your project space opens in the client portal." },
-  { status: "upcoming", title: "We read your brief", detail: "Every brief is read by the people who would build it." },
-  { status: "upcoming", title: "We get back to you", detail: "With questions or a first proposal, usually within one working day." },
+  { status: "upcoming", title: "Your brief is read", detail: "By the person who will build it." },
+  { status: "upcoming", title: "You get a reply", detail: "With questions or a first proposal, usually within one working day." },
 ] as const;
 
 const PROGRESS = {
-  done: { icon: CheckmarkCircle02Icon, className: "text-foreground" },
-  current: { icon: Loading03Icon, className: "text-foreground" },
-  upcoming: { icon: CircleIcon, className: "text-muted-foreground/60" },
+  done: { icon: CheckmarkCircle02Icon, className: "mt-1.75 text-foreground" },
+  current: { icon: Mail01Icon, className: "mt-1.25 text-foreground" },
+  upcoming: { icon: CircleIcon, className: "mt-1.75 text-muted-foreground/60" },
 };
 
 const STEPS = [
-  { key: "type", label: "Project", title: "What are we making?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
-  { key: "about", label: "Details", title: "Tell us about it.", intro: "Rough ideas are welcome. We’ll ask about anything that’s unclear." },
-  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps us suggest the right scope." },
-  { key: "you", label: "You", title: "Where can we reach you?", intro: "We’ll email you a link to confirm. No account needed yet." },
+  { key: "type", label: "Project", title: "What do you need?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
+  { key: "about", label: "Details", title: "What is it about?", intro: "Rough ideas are welcome. Open questions can be sorted out later." },
+  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps to suggest the right scope." },
+  { key: "you", label: "You", title: "Your contact details.", intro: "You’ll get a link by email to confirm. No account needed yet." },
 ] as const;
 
 const FIELD_STEP: Record<BriefField, number> = {
@@ -65,14 +65,14 @@ function checkStep(step: number, form: HTMLFormElement | null): Errors {
   const errors: Errors = {};
   if (step === 0) {
     if (!value(form, "type")) errors.type = "Pick what you need to continue.";
-    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Tell us what you have in mind.";
+    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Describe what you have in mind.";
   }
   if (step === 1) {
     if (!value(form, "projectName")) errors.projectName = "Give the project a working title.";
-    if (!value(form, "summary")) errors.summary = "Tell us what it’s about.";
+    if (!value(form, "summary")) errors.summary = "Describe what it’s about.";
   }
   if (step === 3) {
-    if (!value(form, "name")) errors.name = "Tell us your name.";
+    if (!value(form, "name")) errors.name = "Enter your name.";
     if (!EMAIL.test(value(form, "email"))) errors.email = "Enter a valid email address.";
   }
   return errors;
@@ -87,6 +87,7 @@ export function BriefForm({ types, budgets }: Props) {
   const [recap, setRecap] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const sentRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
 
   const serverErrors: Errors = state.status === "error" ? state.errors : {};
@@ -103,6 +104,12 @@ export function BriefForm({ types, budgets }: Props) {
   useEffect(() => {
     if (moved.current) headingRef.current?.focus({ preventScroll: false });
   }, [step]);
+
+  useEffect(() => {
+    if (state.status !== "sent") return;
+    sentRef.current?.focus({ preventScroll: true });
+    sentRef.current?.scrollIntoView({ block: "start" });
+  }, [state.status]);
 
   function go(next: number) {
     moved.current = true;
@@ -144,38 +151,46 @@ export function BriefForm({ types, budgets }: Props) {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex flex-col gap-10 animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
-        <div className="flex flex-col items-start gap-5">
-          <span className="flex size-14 items-center justify-center rounded-full bg-ink text-ground">
-            <HugeiconsIcon icon={Mail01Icon} size={24} strokeWidth={1.6} aria-hidden />
-          </span>
-          <h2 className="font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em]">Check your inbox.</h2>
-          <p className={`max-w-120 ${BODY}`}>
-            We sent a confirmation link to <span className="text-ink">{state.email}</span>. Open it within 7 days to start your project.
-          </p>
-        </div>
+      <div role="status" className="flex flex-col animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
+        <h2
+          ref={sentRef}
+          tabIndex={-1}
+          className="scroll-mt-[calc(var(--head)+2.5rem)] font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em] outline-none lg:-mt-1"
+        >
+          Check your inbox.
+        </h2>
+        <p className={`mt-4 max-w-136 text-pretty ${BODY}`}>
+          A confirmation link is on its way to <span className="font-medium wrap-anywhere text-ink">{state.email}</span>. Open it within 7&nbsp;days to
+          start your project.
+        </p>
 
-        <ol className="flex flex-col">
+        <ol className="mt-[clamp(36px,4vw,56px)] flex flex-col">
           {NEXT.map((item, n) => {
             const { icon, className } = PROGRESS[item.status];
             const last = n === NEXT.length - 1;
             return (
-              <li key={item.title} className="relative flex gap-4 pb-8 last:pb-0">
-                {!last && <span aria-hidden className="absolute top-9 bottom-1 left-2.75 w-px bg-border" />}
-                <HugeiconsIcon icon={icon} strokeWidth={1.8} className={`mt-0.5 size-6 shrink-0 ${className}`} />
+              <li key={item.title} className="relative flex gap-4 pb-7 last:pb-0">
+                {!last && <span aria-hidden className={`absolute top-9 -bottom-0.5 left-3 w-0.5 -translate-x-1/2 rounded-full ${item.status === "done" ? "bg-ink" : "bg-input"}`} />}
+                <span aria-hidden className="size-6 shrink-0">
+                  <HugeiconsIcon icon={icon} size={24} strokeWidth={1.6} className={className} />
+                </span>
                 <div className="min-w-0">
-                  <p className={`${ITEM} ${item.status === "upcoming" ? "text-muted-foreground" : ""}`}>
+                  <p className={`flex items-center gap-2.5 text-[18px] leading-7 font-medium ${item.status === "upcoming" ? "text-muted-foreground" : ""}`}>
                     {item.title}
-                    {item.status === "current" && <span className="ml-2.5 rounded-full bg-ink/6 px-2.5 py-0.5 align-middle text-[13px] text-muted-foreground">Now</span>}
+                    {item.status === "current" && (
+                      <span className="inline-flex h-5.5 shrink-0 items-center rounded-full bg-ink px-2.5 text-[12px] leading-none font-medium tracking-[0.01em] text-ground">
+                        Now
+                      </span>
+                    )}
                   </p>
-                  <p className={`mt-1.5 ${BODY}`}>{item.detail}</p>
+                  <p className="mt-0.5 text-[16px] leading-normal text-pretty text-muted-foreground">{item.detail}</p>
                 </div>
               </li>
             );
           })}
         </ol>
 
-        <p className={BODY}>
+        <p className="mt-[clamp(32px,3.4vw,48px)] border-t border-hair pt-5 text-[15px] leading-normal text-pretty text-muted-foreground">
           No email after a few minutes? Check your spam folder, or write to{" "}
           <a href={`mailto:${CONTACT_EMAIL}`} className="text-ink transition-colors hover:text-muted-foreground">
             {CONTACT_EMAIL}

@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function InvoicesPage() {
   return (
-    <PortalPage title="Invoices" description="Invoices from the studio.">
+    <PortalPage title="Invoices" description="All your invoices in one place, both open and paid.">
       <EmptyState>No invoices yet.</EmptyState>
     </PortalPage>
   );

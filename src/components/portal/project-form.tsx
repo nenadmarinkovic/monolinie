@@ -13,9 +13,9 @@ import { createProject, type ProjectFormState, updateProject } from "@/lib/proje
 const initialState: ProjectFormState = { status: "idle" };
 
 const STEPS = [
-  { key: "type", label: "Project", title: "What are we making?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
-  { key: "about", label: "Details", title: "Tell us about it.", intro: "Rough ideas are welcome. We’ll ask about anything that’s unclear." },
-  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps us suggest the right scope." },
+  { key: "type", label: "Project", title: "What do you need?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
+  { key: "about", label: "Details", title: "What is it about?", intro: "Rough ideas are welcome. Open questions can be sorted out later." },
+  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps to suggest the right scope." },
 ] as const;
 
 const FIELD_STEP: Record<ProjectField, number> = {
@@ -50,11 +50,11 @@ function checkStep(step: number, form: HTMLFormElement | null): Errors {
   const errors: Errors = {};
   if (step === 0) {
     if (!value(form, "type")) errors.type = "Pick what you need to continue.";
-    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Tell us what you have in mind.";
+    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Describe what you have in mind.";
   }
   if (step === 1) {
     if (!value(form, "projectName")) errors.projectName = "Give the project a working title.";
-    if (!value(form, "summary")) errors.summary = "Tell us what it’s about.";
+    if (!value(form, "summary")) errors.summary = "Describe what it’s about.";
   }
   return errors;
 }
@@ -152,8 +152,8 @@ export function ProjectForm({
       noValidate
       className="flex flex-col"
     >
-      <StepNav steps={STEPS} step={step} reached={reached} onGo={go} />
-      <StepHeading ref={headingRef} title={current.title} intro={current.intro} />
+      <StepNav steps={STEPS} step={step} reached={reached} onGo={go} compact />
+      <StepHeading ref={headingRef} title={current.title} intro={current.intro} compact />
 
       <Step active={step === 0}>
         <TypeTiles
@@ -229,14 +229,14 @@ export function ProjectForm({
         </p>
       )}
 
-      <div className="mt-[clamp(40px,4.6vw,64px)] flex items-center justify-between gap-4">
+      <div className="mt-10 flex items-center justify-between gap-4">
         {step > 0 ? (
-          <button type="button" onClick={() => go(step - 1)} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+          <button type="button" onClick={() => go(step - 1)} className={`${buttonClass} -ml-7 text-ink hover:bg-ink/7`}>
             <HugeiconsIcon icon={ArrowLeft02Icon} size={18} strokeWidth={1.8} aria-hidden />
             Back
           </button>
         ) : (
-          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={`${buttonClass} px-5 text-ink hover:bg-ink/7`}>
+          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={`${buttonClass} -ml-7 text-ink hover:bg-ink/7`}>
             Cancel
           </Link>
         )}
@@ -246,12 +246,12 @@ export function ProjectForm({
               Next
             </button>
           )}
-          <button type="submit" disabled={pending} className={`group/next ${buttonClass} h-14 px-7.5 text-[16px] bg-ink text-ground hover:bg-ink/88`}>
+          <button type="submit" disabled={pending} className={`group/next ${buttonClass} bg-ink text-ground hover:bg-ink/88`}>
             {project ? (pending ? "Saving…" : "Save changes") : step === last ? (pending ? "Sending…" : "Send brief") : "Next"}
             {!project && !pending && (
               <HugeiconsIcon
                 icon={ArrowRight02Icon}
-                size={20}
+                size={18}
                 strokeWidth={1.8}
                 aria-hidden
                 className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/next:translate-x-1 motion-reduce:transition-none"

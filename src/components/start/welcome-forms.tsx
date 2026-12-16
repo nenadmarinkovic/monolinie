@@ -57,7 +57,7 @@ export function ProfileForm({
     const target = `/portal/projects/${state.projectId}`;
     authClient.signIn.email({ email: state.email, password: password.current }).then(({ error }) => {
       if (error) {
-        setSignInError("Your profile is ready, but we couldn’t sign you in automatically.");
+        setSignInError("Your profile is ready, but automatic sign-in didn’t work.");
         return;
       }
       window.location.replace(target);

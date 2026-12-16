@@ -21,7 +21,7 @@ export default function ProjectsPage() {
   return (
     <PortalPage
       title="Projects"
-      description="Follow the progress of each project."
+      description="Follow each project here, from first brief to launch."
       actions={
         <Suspense>
           <ClientAction />
@@ -48,7 +48,7 @@ async function ProjectGrid() {
       <EmptyState>
         {user.role === "CLIENT" ? (
           <div className="flex flex-col items-center gap-4">
-            <p>No projects yet. Tell us what you have in mind and it will show up here.</p>
+            <p>No projects yet. Describe what you have in mind and it will show up here.</p>
             <NewProjectButton variant="outline" />
           </div>
         ) : (

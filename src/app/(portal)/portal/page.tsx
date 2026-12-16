@@ -163,13 +163,13 @@ async function OverviewBody() {
   ];
 
   return (
-    <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div className="@container flex flex-col gap-6">
+      <dl className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
         {stats.map((stat) => (
           <Card key={stat.label} size="sm" className="gap-2 px-5 py-5">
             <dt className="text-[13px] text-muted-foreground">{stat.label}</dt>
             <dd className="flex flex-col gap-1">
-              <span className="text-[1.625rem] leading-[1.2] tracking-[-0.02em] tabular-nums">{stat.value}</span>
+              <span className="text-[1.25rem] leading-[1.2] tracking-[-0.02em] whitespace-nowrap tabular-nums @md:text-[1.625rem] @3xl:text-[1.375rem]">{stat.value}</span>
               <span className="truncate text-[13px] text-muted-foreground">{stat.note}</span>
             </dd>
           </Card>
@@ -232,14 +232,14 @@ async function OverviewBody() {
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6">
-          <ul className="-my-3 flex flex-col divide-y divide-border">
+          <ul className="@container -my-3 flex flex-col divide-y divide-border">
             {projects.slice(0, 4).map((project) => {
               const stage = progress(project.milestones);
               return (
                 <li key={project.id}>
                   <Link
                     href={`/portal/projects/${project.id}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring sm:grid-cols-[minmax(0,1fr)_10rem_auto]"
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_6.5rem]"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[15px] font-medium transition-opacity group-hover:opacity-70">{project.name}</span>
@@ -248,7 +248,7 @@ async function OverviewBody() {
                         {user.role === "ADMIN" && ` · ${client(project)}`} · Updated {formatDate(project.updatedAt)}
                       </span>
                     </span>
-                    <span className="hidden flex-col gap-1.5 sm:flex">
+                    <span className="hidden flex-col gap-1.5 @lg:flex">
                       {stage.total > 0 ? (
                         <>
                           <span className="text-right text-[12px] text-muted-foreground tabular-nums">
@@ -260,7 +260,9 @@ async function OverviewBody() {
                         <span className="text-right text-[12px] text-muted-foreground">Not planned yet</span>
                       )}
                     </span>
-                    <StatusBadge status={project.status} />
+                    <span className="flex justify-end">
+                      <StatusBadge status={project.status} />
+                    </span>
                   </Link>
                 </li>
               );
@@ -274,14 +276,14 @@ async function OverviewBody() {
 
 function OverviewSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div className="@container flex flex-col gap-6">
+      <div className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
           <Skeleton key={i} className="h-28 rounded-[20px]" />
         ))}
       </div>
-      <Skeleton className="h-64 rounded-[20px]" />
-      <Skeleton className="h-72 rounded-[20px]" />
+      <Skeleton className="h-66 rounded-[20px]" />
+      <Skeleton className="h-66 rounded-[20px]" />
     </div>
   );
 }

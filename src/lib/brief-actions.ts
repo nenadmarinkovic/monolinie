@@ -34,7 +34,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
   const { projectName, type, typeOther, summary, goals, budget, deadline } = input;
 
   const errors: Partial<Record<BriefField, string>> = { ...projectErrors };
-  if (!name) errors.name = "Tell us your name.";
+  if (!name) errors.name = "Enter your name.";
   else if (name.length > 120) errors.name = "That name is too long.";
   if (!EMAIL.test(email) || email.length > 254) errors.email = "Enter a valid email address.";
   if (company.length > 120) errors.company = "That company name is too long.";
@@ -80,7 +80,7 @@ export async function submitBrief(_: BriefState, form: FormData): Promise<BriefS
   } catch (error) {
     console.error(error);
     await prisma.brief.delete({ where: { id: brief.id } });
-    return { status: "error", message: "We couldn’t send the confirmation email. Please try again in a moment.", errors: {} };
+    return { status: "error", message: "The confirmation email couldn’t be sent. Please try again in a moment.", errors: {} };
   }
 
   return { status: "sent", email };
@@ -97,7 +97,7 @@ export async function createProfile(token: string, _: ProfileState, form: FormDa
   const password = typeof form.get("password") === "string" ? String(form.get("password")) : "";
   const confirm = typeof form.get("confirm") === "string" ? String(form.get("confirm")) : "";
 
-  if (!name || name.length > 120) return { status: "error", message: "Tell us your name." };
+  if (!name || name.length > 120) return { status: "error", message: "Enter your name." };
   if (company.length > 120) return { status: "error", message: "That company name is too long." };
   const context = await auth.$context;
   const { minPasswordLength, maxPasswordLength } = context.password.config;
@@ -125,7 +125,7 @@ export async function createProfile(token: string, _: ProfileState, form: FormDa
   } catch (error) {
     console.error(error);
     await prisma.brief.update({ where: { id: brief.id }, data: { confirmedAt: null } });
-    return { status: "error", message: "We couldn’t create your profile. Please try again." };
+    return { status: "error", message: "Your profile couldn’t be created. Please try again." };
   }
 }
 

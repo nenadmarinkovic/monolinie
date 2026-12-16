@@ -6,8 +6,8 @@ import { ASIDE, BLOCK, GRID, ITEM, LABEL } from "@/components/site/styles";
 export function ContactSection() {
   return (
     <section id="contact" className="scroll-mt-(--head)">
-      <SectionIntro eyebrow="Contact" title="Let’s talk.">
-        Questions, an idea, or curious what something would cost? We usually reply within one working day.
+      <SectionIntro eyebrow="Contact" title="Get in touch.">
+        Questions, an idea, or curious what something would cost? Replies usually take less than one working day.
       </SectionIntro>
 
       <div className={BLOCK}>

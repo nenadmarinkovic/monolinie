@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function MessagesPage() {
   return (
-    <PortalPage title="Messages" description="Conversations with the studio.">
+    <PortalPage title="Messages" description="Talk to the studio and keep every answer in one place.">
       <EmptyState>No messages yet.</EmptyState>
     </PortalPage>
   );

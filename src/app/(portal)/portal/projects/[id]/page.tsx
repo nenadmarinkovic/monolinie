@@ -51,7 +51,8 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
 
   return (
     <PortalPage
-      title="Project"
+      title="Details"
+      parent={{ href: "/portal/projects", label: "Projects" }}
       description={project.name}
       actions={
         canEditProject(user, project) && (
@@ -77,9 +78,9 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
       <div className="flex flex-col gap-6">
         {project.status === "REQUESTED" && user.role === "CLIENT" && (
           <div role="status" className="surface-soft px-6 py-5 text-[14px] leading-relaxed">
-            <p className="font-medium">We’ve got your brief.</p>
+            <p className="font-medium">Your brief has arrived.</p>
             <p className="mt-1 text-muted-foreground">
-              The studio reads every brief and gets back to you with questions or a first proposal.
+              You’ll get a reply with questions or a first proposal.
             </p>
           </div>
         )}
@@ -164,7 +165,7 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
 
 function ProjectSkeleton() {
   return (
-    <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(240px,300px)_minmax(0,1fr)]">
+    <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
       <div className="flex flex-col gap-3">
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-10 w-full" />

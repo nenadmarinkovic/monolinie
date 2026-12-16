@@ -5,27 +5,27 @@ const STAGES = [
   {
     title: "Brief",
     time: "Day 1",
-    text: "You tell us what you have in mind, in a few lines or a few pages. Your project space opens in the client portal straight away.",
+    text: "You describe what you have in mind, in a few lines or a few pages. Your project space opens in the client portal straight away.",
   },
   {
     title: "Proposal",
     time: "Within a week",
-    text: "We ask questions, then send a proposal with scope, milestones, timeline and a fixed price. Nothing starts until you approve it.",
+    text: "After a few questions, you get a proposal with scope, milestones, timeline and a fixed price. Nothing starts until you approve it.",
   },
   {
     title: "Design",
     time: "2–4 weeks",
-    text: "We shape the structure and look together, with clickable prototypes you can try on your own phone and laptop.",
+    text: "Structure and look take shape with your input, with clickable prototypes you can try on your own phone and laptop.",
   },
   {
     title: "Build",
     time: "4–12 weeks",
-    text: "We build in milestones. Each one goes live on a preview link, so you see real progress every week, not just at the end.",
+    text: "The work is split into milestones. Each one goes live on a preview link, so you see real progress every week, not just at the end.",
   },
   {
     title: "Launch",
     time: "1 week",
-    text: "We test, move your content, set up hosting and go live. You get a walkthrough and documentation for your team.",
+    text: "Testing, moving your content, setting up hosting and going live. You get a walkthrough and documentation for your team.",
   },
   {
     title: "Care",

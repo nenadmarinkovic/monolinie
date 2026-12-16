@@ -20,8 +20,9 @@ export default function EditProjectPage({
   return (
     <>
       <PortalPage
-        title="Edit project"
-        description="Update the brief while the scope is still being worked out. The studio sees your changes straight away."
+        title="Edit"
+        parent={{ href: "/portal/projects", label: "Projects" }}
+        description="Update your brief here until the scope is agreed."
         narrow
       >
         <Suspense fallback={<Skeleton className="h-160 rounded-[20px]" />}>

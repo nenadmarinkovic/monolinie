@@ -21,7 +21,7 @@ export default function StartPage() {
       <main className="min-h-[calc(100svh-var(--head))] px-edge pt-[clamp(24px,3vw,40px)] pb-20">
         <PortalPage
           title="Start a project"
-          description="Tell us what you have in mind. It takes about two minutes."
+          description="Describe your idea. It takes about two minutes."
           narrow
           aside={
             <p className="text-[15px] text-muted-foreground">

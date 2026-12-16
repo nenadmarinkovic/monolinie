@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 
 export default function RequestsPage() {
   return (
-    <PortalPage title="Requests" description="To-dos, changes and fixes you’ve asked for.">
+    <PortalPage title="Requests" description="To-dos, changes and fixes you’ve asked for, in one list.">
       <EmptyState>No requests yet.</EmptyState>
     </PortalPage>
   );

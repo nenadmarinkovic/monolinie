@@ -181,14 +181,16 @@ export function StepNav({
   step,
   reached,
   onGo,
+  compact,
 }: {
   steps: readonly { key: string; label: string }[];
   step: number;
   reached: number;
   onGo: (index: number) => void;
+  compact?: boolean;
 }) {
   return (
-    <nav aria-label="Steps" className="mb-[clamp(40px,5vw,64px)]">
+    <nav aria-label="Steps" className={compact ? "mb-8" : "mb-[clamp(40px,5vw,64px)]"}>
       <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((s, index) => {
           const done = index < step;
@@ -230,13 +232,27 @@ export function StepNav({
   );
 }
 
-export function StepHeading({ ref, title, intro }: { ref?: React.Ref<HTMLHeadingElement>; title: string; intro: string }) {
+export function StepHeading({
+  ref,
+  title,
+  intro,
+  compact,
+}: {
+  ref?: React.Ref<HTMLHeadingElement>;
+  title: string;
+  intro: string;
+  compact?: boolean;
+}) {
   return (
-    <div className="mb-[clamp(28px,3.3vw,44px)]">
-      <h2 ref={ref} tabIndex={-1} className="font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em] outline-none">
+    <div className={compact ? "mb-6" : "mb-[clamp(28px,3.3vw,44px)]"}>
+      <h2
+        ref={ref}
+        tabIndex={-1}
+        className={`outline-none ${compact ? "text-[22px] leading-[1.2] tracking-[-0.015em]" : "font-serif text-[clamp(32px,3.4vw,48px)] leading-[1.15] tracking-[-0.02em]"}`}
+      >
         {title}
       </h2>
-      <p className="mt-3 text-[clamp(16px,1.3vw,18px)] leading-normal text-muted-foreground">{intro}</p>
+      <p className={`leading-normal text-muted-foreground ${compact ? "mt-2 text-[15px]" : "mt-3 text-[clamp(16px,1.3vw,18px)]"}`}>{intro}</p>
     </div>
   );
 }

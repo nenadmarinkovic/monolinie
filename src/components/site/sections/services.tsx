@@ -14,7 +14,7 @@ const SERVICES = [
 const PRINCIPLES = [
   {
     title: "Small and direct",
-    text: "You work with the people who design and build your project. No account managers in between.",
+    text: "You work directly with the person who designs and builds your project. No account managers in between.",
   },
   {
     title: "Built to last",
@@ -24,12 +24,16 @@ const PRINCIPLES = [
     title: "Open the whole way",
     text: "Progress, decisions and invoices live in your client portal. You always know where things stand.",
   },
+  {
+    title: "Hosted in the European Union",
+    text: "Your software runs on Hetzner cloud servers in Germany or Finland. Prefer to host it elsewhere? That works too.",
+  },
 ];
 
 export function ServicesSection() {
   return (
     <section id="services" className="scroll-mt-(--head)">
-      <SectionIntro eyebrow="What we do" title="Four kinds of work.">
+      <SectionIntro eyebrow="Services" title="Four kinds of work.">
         Websites, online shops, platforms and AI tools, each built around how you work, not around a template.
       </SectionIntro>
 
@@ -55,7 +59,7 @@ export function ServicesSection() {
       </div>
 
       <div className={`${BLOCK} ${GRID} gap-y-8`}>
-        <h3 className={`${ASIDE} ${TITLE}`}>How we work</h3>
+        <h3 className={`${ASIDE} ${TITLE}`}>Working together</h3>
         <ol className={`${MAIN} flex flex-col gap-8`}>
           {PRINCIPLES.map((principle, n) => (
             <li key={principle.title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 max-sm:grid-cols-1">

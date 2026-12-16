@@ -41,12 +41,6 @@ export async function getProject(id: string) {
   return { user, project };
 }
 
-export async function getProjectName(id: string) {
-  const user = await requireUser();
-  const project = await prisma.project.findFirst({ where: { id, ...scope(user) }, select: { name: true } });
-  return project?.name ?? null;
-}
-
 export const getOverview = cache(async () => {
   const user = await requireUser();
   const projects = await prisma.project.findMany({

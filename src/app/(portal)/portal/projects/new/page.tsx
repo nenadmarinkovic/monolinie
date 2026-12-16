@@ -16,9 +16,9 @@ export const metadata: Metadata = {
 const TYPES = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
 
 const STEPS = [
-  { title: "Your brief arrives", detail: "The project shows up in your list as Requested." },
-  { title: "We read it", detail: "And get back to you with questions or a first proposal." },
-  { title: "We agree on scope", detail: "Budget, timeline and milestones, together." },
+  { title: "Your brief arrives", detail: "It shows up under Projects, and you can still edit it." },
+  { title: "You get a reply", detail: "With questions or a first proposal." },
+  { title: "Scope is agreed", detail: "Budget, timeline and milestones, together." },
   { title: "Work starts", detail: "Follow progress and give feedback right here." },
 ];
 
@@ -26,8 +26,9 @@ export default function NewProjectPage() {
   return (
     <>
       <PortalPage
-        title="Start a new project"
-        description="Tell us what you have in mind. Rough ideas are fine, and you can edit the brief until the scope is agreed."
+        title="New project"
+        parent={{ href: "/portal/projects", label: "Projects" }}
+        description="Describe what you have in mind. Rough ideas are fine."
         narrow
         aside={<NextSteps steps={STEPS} />}
       >

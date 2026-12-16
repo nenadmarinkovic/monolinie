@@ -21,7 +21,7 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
         <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground transition-colors hover:text-muted-foreground">
           {CONTACT_EMAIL}
         </a>{" "}
-        and we’ll close it for you.
+        to have it closed.
       </p>
     );
   }
