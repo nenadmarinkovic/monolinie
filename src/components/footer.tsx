@@ -79,7 +79,7 @@ export async function Footer() {
             </li>
           ))}
         </ul>
-        <p className="col-start-2 row-start-1 text-center text-white/45 max-sm:col-start-1 max-sm:row-start-2">© {await getCurrentYear()} Monolinie</p>
+        <p className="col-start-2 row-start-1 text-center text-white/45 max-sm:col-start-1 max-sm:row-start-2">Monolinie © {await getCurrentYear()}</p>
       </div>
     </footer>
   );
