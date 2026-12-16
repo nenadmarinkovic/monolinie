@@ -30,7 +30,7 @@ export default function StartPage() {
           <BriefForm types={TYPES} budgets={BUDGETS} />
         </div>
 
-        <section aria-labelledby="next-heading" className="mx-auto mt-[clamp(72px,9vw,128px)] w-full max-w-190 border-t border-hair pt-10">
+        <section aria-labelledby="next-heading" className="mx-auto mt-[clamp(80px,10vw,144px)] w-full max-w-190">
           <h2 id="next-heading" className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
             What happens next
           </h2>

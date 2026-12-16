@@ -14,12 +14,17 @@ export const metadata: Metadata = {
 
 const TYPES = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
 
-export default function EditProjectPage({ params }: PageProps<"/portal/projects/[id]/edit">) {
+export default function EditProjectPage({
+  params,
+}: PageProps<"/portal/projects/[id]/edit">) {
   return (
     <>
-      <PageHeader title="Edit project" description="Update the brief while the scope is still being worked out." />
+      <PageHeader
+        title="Edit project"
+        description="Update the brief while the scope is still being worked out."
+      />
       <div className="mt-8 max-w-3xl">
-        <Suspense fallback={<Skeleton className="h-[640px] rounded-xl" />}>
+        <Suspense fallback={<Skeleton className="h-160 rounded-xl" />}>
           <EditForm params={params} />
         </Suspense>
       </div>
@@ -27,7 +32,11 @@ export default function EditProjectPage({ params }: PageProps<"/portal/projects/
   );
 }
 
-async function EditForm({ params }: { params: PageProps<"/portal/projects/[id]/edit">["params"] }) {
+async function EditForm({
+  params,
+}: {
+  params: PageProps<"/portal/projects/[id]/edit">["params"];
+}) {
   const { id } = await params;
   const { user, project } = await getProject(id);
   if (!canEditProject(user, project)) redirect(`/portal/projects/${id}`);
@@ -43,7 +52,9 @@ async function EditForm({ params }: { params: PageProps<"/portal/projects/[id]/e
         summary: project.summary,
         goals: project.goals,
         budget: project.budget,
-        deadline: project.deadline ? project.deadline.toISOString().slice(0, 10) : null,
+        deadline: project.deadline
+          ? project.deadline.toISOString().slice(0, 10)
+          : null,
       }}
     />
   );

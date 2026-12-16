@@ -349,13 +349,13 @@ export function BriefForm({ types, budgets }: Props) {
             </div>
           </div>
 
-          <dl className="flex flex-col rounded-[20px] bg-tile px-5 shadow-[inset_0_0_0_1px_var(--hair)]">
+          <dl className="flex flex-col gap-1 rounded-[20px] bg-tile px-5 py-3">
             {[
               { label: "Project", value: [typeLabel, recap.projectName].filter(Boolean).join(" · "), step: 0 },
               { label: "Budget", value: recap.budget || "Not sure yet", step: 2 },
               { label: "Launch", value: deadline ?? "No date yet", step: 2 },
             ].map((row) => (
-              <div key={row.label} className="flex items-baseline gap-4 border-b border-hair py-4 last:border-b-0">
+              <div key={row.label} className="flex items-baseline gap-4 py-2.5">
                 <dt className="w-20 shrink-0 text-[14px] text-muted-foreground">{row.label}</dt>
                 <dd className="min-w-0 flex-1 truncate text-[15px]">{row.value}</dd>
                 <button
@@ -379,7 +379,7 @@ export function BriefForm({ types, budgets }: Props) {
         </p>
       )}
 
-      <div className="mt-[clamp(36px,4.2vw,56px)] flex items-center justify-between gap-4 border-t border-hair pt-6">
+      <div className="mt-[clamp(40px,4.6vw,64px)] flex items-center justify-between gap-4">
         {step > 0 ? (
           <button
             type="button"
