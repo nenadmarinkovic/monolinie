@@ -95,7 +95,7 @@ export default function Home() {
                   Prefer email?{" "}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
-                    className="text-ink underline decoration-hair underline-offset-4 transition-colors hover:decoration-ink"
+                    className="text-ink transition-colors hover:text-muted-foreground"
                   >
                     {CONTACT_EMAIL}
                   </a>

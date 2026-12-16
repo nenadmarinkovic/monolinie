@@ -5,6 +5,8 @@ import { TYPE } from "@/lib/project-meta";
 
 export const BRIEF_TTL_DAYS = 7;
 
+export const BRIEF_COOKIE = "monolinie.brief";
+
 export const BUDGETS = ["Under €5k", "€5k–15k", "€15k–40k", "€40k+"] as const;
 
 export function createToken() {
@@ -35,6 +37,47 @@ export async function findBrief(token: string) {
   if (brief.expiresAt < new Date()) return { state: "expired" as const };
   const existing = await prisma.user.findUnique({ where: { email: brief.email }, select: { id: true } });
   return { state: existing ? ("existing" as const) : ("new" as const), brief };
+}
+
+export async function claimBrief(token: string) {
+  const tokenHash = hashToken(token);
+  const claimed = await prisma.brief.updateMany({
+    where: { tokenHash, confirmedAt: null, expiresAt: { gt: new Date() } },
+    data: { confirmedAt: new Date() },
+  });
+  if (claimed.count !== 1) return null;
+  return prisma.brief.findUniqueOrThrow({ where: { tokenHash } });
+}
+
+export function projectData(brief: NonNullable<Awaited<ReturnType<typeof claimBrief>>>, clientId: string) {
+  return {
+    name: brief.projectName,
+    summary: brief.summary,
+    goals: brief.goals,
+    type: brief.type,
+    budget: brief.budget,
+    deadline: brief.deadline,
+    clientId,
+  };
+}
+
+export async function isPendingBriefFor(token: string, email: string) {
+  const brief = await prisma.brief.findUnique({
+    where: { tokenHash: hashToken(token) },
+    select: { email: true, confirmedAt: true, expiresAt: true },
+  });
+  return Boolean(brief && !brief.confirmedAt && brief.expiresAt > new Date() && brief.email === email.toLowerCase());
+}
+
+export async function attachBriefToNewUser(token: string, userId: string, email: string) {
+  if (!(await isPendingBriefFor(token, email))) return;
+  const brief = await claimBrief(token);
+  if (!brief) return;
+  await prisma.$transaction(async (tx) => {
+    const project = await tx.project.create({ data: projectData(brief, userId), select: { id: true } });
+    await tx.brief.update({ where: { id: brief.id }, data: { projectId: project.id } });
+    if (brief.company) await tx.user.update({ where: { id: userId }, data: { company: brief.company } });
+  });
 }
 
 export function briefEmail({ name, projectName, type }: { name: string; projectName: string; type: keyof typeof TYPE }, url: string) {

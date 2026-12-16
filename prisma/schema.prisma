@@ -13,21 +13,23 @@ enum Role {
 }
 
 model User {
-  id            String   @id @default(uuid())
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false) @map("email_verified")
-  image         String?
-  role          Role     @default(CLIENT)
-  company       String?
-  locale        String   @default("en")
-  timeZone      String?  @map("time_zone")
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
+  id               String   @id @default(uuid())
+  name             String
+  email            String   @unique
+  emailVerified    Boolean  @default(false) @map("email_verified")
+  image            String?
+  role             Role     @default(CLIENT)
+  company          String?
+  locale           String   @default("en")
+  timeZone         String?  @map("time_zone")
+  twoFactorEnabled Boolean  @default(false) @map("two_factor_enabled")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
 
-  sessions Session[]
-  accounts Account[]
-  projects Project[]
+  sessions   Session[]
+  accounts   Account[]
+  projects   Project[]
+  twoFactors TwoFactor[]
 
   @@map("user")
 }
@@ -162,4 +164,20 @@ model Brief {
   @@index([email, createdAt])
   @@index([ipAddress, createdAt])
   @@map("brief")
+}
+
+
+model TwoFactor {
+  id                      String    @id @default(uuid())
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id")
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until")
+
+  @@index([secret])
+  @@index([userId])
+  @@map("two_factor")
 }

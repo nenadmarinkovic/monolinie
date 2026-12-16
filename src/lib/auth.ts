@@ -2,15 +2,30 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { magicLink, twoFactor } from "better-auth/plugins";
+import { BRIEF_COOKIE, attachBriefToNewUser, isPendingBriefFor } from "@/lib/briefs";
+import { sendMail } from "@/lib/mail";
+import { signInLinkEmail } from "@/lib/auth-emails";
 import { prisma } from "@/lib/prisma";
 
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 
-const socialProviders: Record<string, { clientId: string; clientSecret: string; disableImplicitSignUp: boolean }> = {};
+const socialProviders: {
+  google?: { clientId: string; clientSecret: string; disableImplicitSignUp: boolean };
+  microsoft?: { clientId: string; clientSecret: string; tenantId: string; disableImplicitSignUp: boolean };
+} = {};
 if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
   socialProviders.google = {
     clientId: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    disableImplicitSignUp: true,
+  };
+}
+if (process.env.MICROSOFT_CLIENT_ID && process.env.MICROSOFT_CLIENT_SECRET) {
+  socialProviders.microsoft = {
+    clientId: process.env.MICROSOFT_CLIENT_ID,
+    clientSecret: process.env.MICROSOFT_CLIENT_SECRET,
+    tenantId: process.env.MICROSOFT_TENANT_ID || "common",
     disableImplicitSignUp: true,
   };
 }
@@ -27,7 +42,39 @@ export const auth = betterAuth({
     minPasswordLength: 8,
   },
   socialProviders,
+  plugins: [
+    magicLink({
+      disableSignUp: true,
+      expiresIn: 15 * 60,
+      storeToken: "hashed",
+      sendMagicLink: async ({ email, url }) => {
+        const user = await prisma.user.findUnique({ where: { email }, select: { name: true } });
+        if (!user) return;
+        await sendMail({ to: { email, name: user.name }, ...signInLinkEmail(user.name, url) });
+      },
+    }),
+    twoFactor({ issuer: "Monolinie", allowPasswordless: true }),
+  ],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, context) => {
+          const token = context?.getCookie(BRIEF_COOKIE);
+          if (token) await attachBriefToNewUser(token, user.id, user.email);
+        },
+      },
+    },
+  },
   user: {
+    validateUserInfo: async ({ user, source }, context) => {
+      if (source.action !== "create-user" || source.method !== "oauth") return;
+      const token = context.getCookie(BRIEF_COOKIE);
+      if (token && user.email && user.emailVerified && (await isPendingBriefFor(token, user.email))) return;
+      return {
+        error: "brief_required",
+        errorDescription: "Start a project first, then create your profile from the link we email you.",
+      };
+    },
     additionalFields: {
       role: { type: "string", defaultValue: "CLIENT", input: false },
       company: { type: "string", required: false },
@@ -56,3 +103,4 @@ export const auth = betterAuth({
 });
 
 export const hasGoogle = Boolean(socialProviders.google);
+export const hasMicrosoft = Boolean(socialProviders.microsoft);

@@ -15,6 +15,7 @@ export type CurrentUser = {
   company: string | null;
   locale: string;
   timeZone: string | null;
+  twoFactorEnabled: boolean;
 };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
@@ -24,7 +25,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!session) return null;
   return prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, email: true, image: true, role: true, company: true, locale: true, timeZone: true },
+    select: { id: true, name: true, email: true, image: true, role: true, company: true, locale: true, timeZone: true, twoFactorEnabled: true },
   });
 });
 

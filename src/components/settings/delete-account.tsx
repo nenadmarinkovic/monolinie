@@ -18,7 +18,7 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
     return (
       <p className="text-sm text-muted-foreground">
         Your account has projects and invoices the studio has to keep, so it can’t be deleted here. Write to{" "}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground underline decoration-1 underline-offset-4">
+        <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground transition-colors hover:text-muted-foreground">
           {CONTACT_EMAIL}
         </a>{" "}
         and we’ll close it for you.

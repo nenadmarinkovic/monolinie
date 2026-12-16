@@ -3,7 +3,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ExistingAccountForm, ProfileForm } from "@/components/start/welcome-forms";
 import { buttonClass } from "@/components/start/styles";
+import { redirect } from "next/navigation";
+import { hasGoogle } from "@/lib/auth";
 import { findBrief } from "@/lib/briefs";
+import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Welcome · Monolinie",
@@ -14,18 +17,24 @@ const title =
   "font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] text-balance max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]";
 const lead = "mt-3 text-[16px] leading-normal text-muted-foreground";
 
-export default function WelcomePage({ params }: PageProps<"/welcome/[token]">) {
+export default function WelcomePage({ params, searchParams }: PageProps<"/welcome/[token]">) {
   return (
     <div className="w-full max-w-110 self-center">
       <Suspense>
-        <Welcome params={params} />
+        <Welcome params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Welcome({ params }: { params: PageProps<"/welcome/[token]">["params"] }) {
-  const { token } = await params;
+async function Welcome({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/welcome/[token]">["params"];
+  searchParams: PageProps<"/welcome/[token]">["searchParams"];
+}) {
+  const [{ token }, { error }] = await Promise.all([params, searchParams]);
   const result = await findBrief(token);
 
   if (result.state === "missing" || result.state === "expired") {
@@ -44,6 +53,8 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[token]">["para
 
   if (result.state === "confirmed") {
     const next = result.brief.projectId ? `/portal/projects/${result.brief.projectId}` : "/portal";
+    const user = await getCurrentUser();
+    if (user?.email === result.brief.email) redirect(next);
     return (
       <>
         <h1 className={title}>Already confirmed</h1>
@@ -83,7 +94,14 @@ async function Welcome({ params }: { params: PageProps<"/welcome/[token]">["para
         studio.
       </p>
       <div className="mt-10">
-        <ProfileForm token={token} email={brief.email} name={brief.name} company={brief.company} />
+        <ProfileForm
+          token={token}
+          email={brief.email}
+          name={brief.name}
+          company={brief.company}
+          google={hasGoogle}
+          googleError={error ? `Use the Google account for ${brief.email}, or set a password below.` : null}
+        />
       </div>
     </>
   );

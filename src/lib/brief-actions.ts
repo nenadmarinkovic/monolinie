@@ -1,9 +1,9 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { BRIEF_TTL_DAYS, BUDGETS, briefEmail, createToken, hashToken } from "@/lib/briefs";
+import { BRIEF_COOKIE, BRIEF_TTL_DAYS, BUDGETS, briefEmail, claimBrief, createToken, findBrief, projectData } from "@/lib/briefs";
 import { sendMail } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
 import { TYPE } from "@/lib/project-meta";
@@ -106,28 +106,6 @@ export type ProfileState =
   | { status: "error"; message: string }
   | { status: "created"; email: string; projectId: string };
 
-async function claimBrief(token: string) {
-  const tokenHash = hashToken(token);
-  const claimed = await prisma.brief.updateMany({
-    where: { tokenHash, confirmedAt: null, expiresAt: { gt: new Date() } },
-    data: { confirmedAt: new Date() },
-  });
-  if (claimed.count !== 1) return null;
-  return prisma.brief.findUniqueOrThrow({ where: { tokenHash } });
-}
-
-function projectData(brief: NonNullable<Awaited<ReturnType<typeof claimBrief>>>, clientId: string) {
-  return {
-    name: brief.projectName,
-    summary: brief.summary,
-    goals: brief.goals,
-    type: brief.type,
-    budget: brief.budget,
-    deadline: brief.deadline,
-    clientId,
-  };
-}
-
 export async function createProfile(token: string, _: ProfileState, form: FormData): Promise<ProfileState> {
   const name = text(form, "name");
   const company = text(form, "company");
@@ -185,4 +163,17 @@ export async function addToExistingAccount(token: string) {
   const target = `/portal/projects/${project.id}`;
   const current = await getCurrentUser();
   redirect(current?.id === user.id ? target : `/login?next=${encodeURIComponent(target)}`);
+}
+
+export async function prepareGoogleSignUp(token: string) {
+  const result = await findBrief(token);
+  if (result.state !== "new") return { ok: false as const, message: "This link has expired or was already used." };
+  (await cookies()).set(BRIEF_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 30 * 60,
+  });
+  return { ok: true as const, email: result.brief.email };
 }

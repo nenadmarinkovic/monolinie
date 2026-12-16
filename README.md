@@ -39,7 +39,13 @@ A private space shared by the studio and its clients, at `/portal`. Dense, funct
 | Invoices   | `/portal/invoices`    | Invoices issued by the studio                   |
 | Settings   | `/portal/settings`    | Account, security and appearance                |
 
-Users are either `ADMIN` (the studio) or `CLIENT`. Sign-in is email and password, with Google as an optional provider.
+Users are either `ADMIN` (the studio) or `CLIENT`. Accounts are created by the studio or when a client sends a brief; there is no open sign-up.
+
+Ways to sign in:
+
+- email and password, with optional two-factor authentication (authenticator app and backup codes);
+- a one-time sign-in link sent by email (15 minutes);
+- Google or Microsoft, for an address that already has an account (each is on once its credentials are set).
 
 ## Brand
 
@@ -78,6 +84,8 @@ Open [http://localhost:3000](http://localhost:3000). The database runs in Docker
 | `BETTER_AUTH_SECRET`                        | Generate with `openssl rand -base64 32`      |
 | `BETTER_AUTH_URL`                           | Base URL of the app                          |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Optional; enables Google sign-in             |
+| `MICROSOFT_CLIENT_ID` / `MICROSOFT_CLIENT_SECRET` | Optional; enables Microsoft sign-in |
+| `MICROSOFT_TENANT_ID`                       | Microsoft tenant; `common` allows any account |
 | `BREVO_API_KEY`                             | Brevo API key for outgoing mail              |
 | `MAIL_FROM`                                 | Sender address for outgoing mail             |
 

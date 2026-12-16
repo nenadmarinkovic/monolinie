@@ -30,7 +30,7 @@ export default function ImpressumPage() {
               <dt className="text-muted-foreground">{label}</dt>
               <dd>
                 {href ? (
-                  <a href={href} className="underline decoration-hair underline-offset-4 transition-colors hover:decoration-ink">
+                  <a href={href} className="transition-colors hover:text-muted-foreground">
                     {lines[0]}
                   </a>
                 ) : (
