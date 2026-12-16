@@ -1,4 +1,4 @@
-import type { MilestoneStatus, ProjectStatus, ProjectType } from "@/generated/prisma/enums";
+import type { MilestoneStatus, ProjectStatus, ProjectType, RequestStatus } from "@/generated/prisma/enums";
 
 export const STATUS: Record<ProjectStatus, { label: string; className: string }> = {
   REQUESTED: { label: "Requested", className: "bg-muted text-muted-foreground" },
@@ -25,6 +25,12 @@ export const MILESTONE: Record<MilestoneStatus, string> = {
   UPCOMING: "Upcoming",
   IN_PROGRESS: "In progress",
   DONE: "Done",
+};
+
+export const REQUEST: Record<RequestStatus, { label: string; className: string }> = {
+  OPEN: { label: "Open", className: STATUS.REVIEW.className },
+  IN_PROGRESS: { label: "In progress", className: STATUS.ACTIVE.className },
+  DONE: { label: "Done", className: STATUS.REQUESTED.className },
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
