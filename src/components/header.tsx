@@ -2,13 +2,8 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NAV_LINKS } from "@/lib/nav";
 
-const LINKS = [
-  { href: "#services", label: "What we do" },
-  { href: "#process", label: "Process" },
-  { href: "#pricing", label: "Pricing" },
-  { href: "#contact", label: "Contact" },
-];
 
 export function Header() {
   return (
@@ -18,7 +13,7 @@ export function Header() {
       </Link>
       <nav aria-label="Main" className="hidden md:block">
         <ul className="flex items-center gap-1">
-          {LINKS.map((link) => (
+          {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <a href={link.href} className="rounded-full px-3.5 py-2 text-[15px] text-ink transition-colors hover:bg-ink/7">
                 {link.label}

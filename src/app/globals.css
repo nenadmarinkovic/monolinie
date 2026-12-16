@@ -12,6 +12,7 @@
   --color-muted: var(--muted);
   --color-hair: var(--hair);
   --color-danger: var(--danger);
+  --color-night: var(--night);
 
   --spacing-edge: var(--edge);
   --spacing-head: var(--head);
@@ -24,6 +25,7 @@
   --muted: #5b5e69;
   --hair: rgba(14, 17, 19, 0.11);
   --danger: #c2410c;
+  --night: #0b1020;
 
   --gut: clamp(20px, 4.44vw, 64px);
   --max: 1760px;
@@ -32,10 +34,11 @@
 }
 
 .dark {
-  --ground: #090b13;
+  --ground: #0b1020;
   --tile: #141826;
   --ink: #eef0f5;
   --muted: #9aa2b4;
   --hair: rgba(255, 255, 255, 0.08);
   --danger: #f0957a;
+  --night: #0b1020;
 }
