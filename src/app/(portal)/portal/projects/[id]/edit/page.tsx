@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/portal/page-header";
+import { ProjectForm } from "@/components/portal/project-form";
+import { Skeleton } from "@/components/ui/skeleton";
+import { BUDGETS } from "@/lib/briefs";
+import { canEditProject, TYPE } from "@/lib/project-meta";
+import { getProject } from "@/lib/projects";
+
+export const metadata: Metadata = {
+  title: "Edit project · Monolinie",
+};
+
+const TYPES = Object.entries(TYPE).map(([value, label]) => ({ value, label }));
+
+export default function EditProjectPage({ params }: PageProps<"/portal/projects/[id]/edit">) {
+  return (
+    <>
+      <PageHeader title="Edit project" description="Update the brief while the scope is still being worked out." />
+      <div className="mt-8 max-w-3xl">
+        <Suspense fallback={<Skeleton className="h-[640px] rounded-xl" />}>
+          <EditForm params={params} />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+async function EditForm({ params }: { params: PageProps<"/portal/projects/[id]/edit">["params"] }) {
+  const { id } = await params;
+  const { user, project } = await getProject(id);
+  if (!canEditProject(user, project)) redirect(`/portal/projects/${id}`);
+
+  return (
+    <ProjectForm
+      types={TYPES}
+      budgets={BUDGETS}
+      project={{
+        id: project.id,
+        name: project.name,
+        type: project.type,
+        summary: project.summary,
+        goals: project.goals,
+        budget: project.budget,
+        deadline: project.deadline ? project.deadline.toISOString().slice(0, 10) : null,
+      }}
+    />
+  );
+}

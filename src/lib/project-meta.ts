@@ -34,3 +34,10 @@ export function progress(milestones: { status: MilestoneStatus }[]) {
   const done = milestones.filter((m) => m.status === "DONE").length;
   return { done, total, percent: total ? Math.round((done / total) * 100) : 0 };
 }
+
+export const CLIENT_EDITABLE: ProjectStatus[] = ["REQUESTED", "PROPOSAL"];
+
+export function canEditProject(user: { id: string; role: "CLIENT" | "ADMIN" }, project: { clientId: string; status: ProjectStatus }) {
+  if (user.role === "ADMIN") return true;
+  return project.clientId === user.id && CLIENT_EDITABLE.includes(project.status);
+}

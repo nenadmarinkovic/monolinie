@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { CheckmarkCircle02Icon, CircleIcon, Loading03Icon } from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, CircleIcon, Loading03Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 import { StatusBadge } from "@/components/portal/status-badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { MilestoneStatus } from "@/generated/prisma/enums";
-import { formatDate, MILESTONE, progress, TYPE } from "@/lib/project-meta";
+import { canEditProject, formatDate, MILESTONE, progress, TYPE } from "@/lib/project-meta";
 import { getProject } from "@/lib/projects";
 import { cn } from "cn";
 
@@ -50,7 +52,17 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         <p className="text-[13px] text-muted-foreground">{TYPE[project.type]}</p>
-        <h1 className="font-serif text-[clamp(28px,2.6vw,38px)] leading-[1.15] tracking-[-0.02em]">{project.name}</h1>
+        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+          <h1 className="font-serif text-[clamp(28px,2.6vw,38px)] leading-[1.15] tracking-[-0.02em]">{project.name}</h1>
+          {canEditProject(user, project) && (
+            <Button variant="outline" asChild>
+              <Link href={`/portal/projects/${project.id}/edit`}>
+                <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
+                Edit project
+              </Link>
+            </Button>
+          )}
+        </div>
         <p className="max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground">{project.summary}</p>
       </div>
 

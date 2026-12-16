@@ -21,7 +21,10 @@ export function formText(form: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function validateProject(form: FormData): { input: ProjectInput; errors: Partial<Record<ProjectField, string>> } {
+export function validateProject(
+  form: FormData,
+  options: { keepDeadline?: Date | null } = {},
+): { input: ProjectInput; errors: Partial<Record<ProjectField, string>> } {
   const projectName = formText(form, "projectName");
   const type = formText(form, "type");
   const summary = formText(form, "summary");
@@ -38,7 +41,8 @@ export function validateProject(form: FormData): { input: ProjectInput; errors: 
   else if (summary.length > 5000) errors.summary = "Keep it under 5,000 characters.";
   if (goals.length > 5000) errors.goals = "Keep it under 5,000 characters.";
   if (budget && !(BUDGETS as readonly string[]).includes(budget)) errors.budget = "Pick a budget range.";
-  if (deadline && (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() - 24 * HOUR)) {
+  const unchanged = deadline && options.keepDeadline && deadline.getTime() === options.keepDeadline.getTime();
+  if (deadline && !unchanged && (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() - 24 * HOUR)) {
     errors.deadline = "Pick a date in the future.";
   }
 
