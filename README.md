@@ -88,6 +88,8 @@ Open [http://localhost:3000](http://localhost:3000). The database runs in Docker
 | `MICROSOFT_TENANT_ID`                       | Microsoft tenant; `common` allows any account |
 | `BREVO_API_KEY`                             | Brevo API key for outgoing mail              |
 | `MAIL_FROM`                                 | Sender address for outgoing mail             |
+| `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET`   | Private bucket for attached files, e.g. Hetzner Object Storage: `https://fsn1.your-objectstorage.com`, `fsn1` |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Keys for the bucket. Without the `S3_` variables, files are kept in `.uploads` during development; production needs them |
 
 ### Seed accounts
 

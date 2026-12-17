@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
+import { attachFiles, attachmentIds, filesGone, tooManyFiles } from "@/lib/attachments";
+import { MAX_FILES } from "@/lib/attachment-meta";
 import { formText } from "@/lib/brief-validation";
 import { toLang } from "@/lib/i18n";
 import { getActionText } from "@/lib/lang";
@@ -21,23 +23,27 @@ export async function sendMessage(projectId: string, form: FormData): Promise<Me
 
   const id = String(projectId);
   const body = formText(form, "message");
-  if (!body) return { ok: false, message: t.writeFirst };
+  const files = attachmentIds(form);
+  if (!body && files.length === 0) return { ok: false, message: t.writeFirst };
   if (body.length > 5000) return { ok: false, message: t.under5000 };
+  if (tooManyFiles(files)) return { ok: false, message: t.tooManyFiles(MAX_FILES) };
 
-  const message = await prisma.$transaction(async (tx) => {
+  const sent = await prisma.$transaction(async (tx) => {
     const { count } = await tx.project.updateMany({ where: { id, ...scope(user) }, data: { updatedAt: new Date() } });
     if (!count) return null;
-    const created = await tx.message.create({ data: { projectId: id, authorId: user.id, body }, select: { createdAt: true } });
+    const created = await tx.message.create({ data: { projectId: id, authorId: user.id, body }, select: { id: true, createdAt: true } });
+    const names = await attachFiles(tx, files, user.id, { messageId: created.id });
     await tx.messageRead.upsert({
       where: { userId_projectId: { userId: user.id, projectId: id } },
       create: { userId: user.id, projectId: id, readAt: created.createdAt },
       update: { readAt: created.createdAt },
     });
-    return created;
-  });
-  if (!message) return { ok: false, message: t.projectGone };
+    return { names, sentAt: created.createdAt };
+  }).catch(filesGone);
+  if (sent === "filesGone") return { ok: false, message: t.filesGone };
+  if (!sent) return { ok: false, message: t.projectGone };
 
-  after(() => notify(user, id, body, message.createdAt).catch((error) => console.error(error)));
+  after(() => notify(user, id, body, sent.names, sent.sentAt).catch((error) => console.error(error)));
   revalidatePath("/[lang]/(portal)/portal", "layout");
   return { ok: true };
 }
@@ -62,7 +68,7 @@ export async function markRead(projectId: string, messageId: string) {
   revalidatePath("/[lang]/(portal)/portal", "layout");
 }
 
-async function notify(author: CurrentUser, projectId: string, body: string, sentAt: Date) {
+async function notify(author: CurrentUser, projectId: string, body: string, files: string[], sentAt: Date) {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     select: { name: true, client: { select: { id: true, name: true, email: true, locale: true } } },
@@ -84,7 +90,7 @@ async function notify(author: CurrentUser, projectId: string, body: string, sent
       if (waiting > 0) return;
       await sendMail({
         to: { email, name },
-        ...newMessageEmail({ name, author: author.name, projectName: project.name, body }, url, toLang(locale)),
+        ...newMessageEmail({ name, author: author.name, projectName: project.name, body, files }, url, toLang(locale)),
       });
     }),
   );

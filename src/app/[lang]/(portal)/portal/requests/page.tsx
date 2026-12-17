@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AttachedFiles } from "@/components/portal/attached-files";
 import { MarkSeen } from "@/components/portal/mark-seen";
 import { NewRequest } from "@/components/portal/new-request";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
@@ -64,6 +65,7 @@ async function Requests() {
                 {request.description && (
                   <p className="mt-1 max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{request.description}</p>
                 )}
+                <AttachedFiles files={request.files} className="mt-3 mb-3" />
                 <p className="mt-1.5 text-[15px] text-muted-foreground">
                   <Link
                     href={`/portal/projects/${request.project.id}`}

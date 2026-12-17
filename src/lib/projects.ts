@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
+import { ATTACHED } from "@/lib/attachment-meta";
 import { prisma } from "@/lib/prisma";
 import { latestUnseen } from "@/lib/seen";
 import { type CurrentUser, requireUser } from "@/lib/session";
@@ -62,6 +63,7 @@ export const getRequests = cache(async () => {
         status: true,
         createdAt: true,
         doneAt: true,
+        files: ATTACHED,
         project: { select: { id: true, name: true, client: { select: { name: true, company: true } } } },
       },
     }),

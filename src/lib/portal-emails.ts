@@ -14,6 +14,7 @@ type Portal = {
   projectName: string;
   after: string;
   quote: string;
+  files?: string[];
   action: string;
   url: string;
 };
@@ -24,9 +25,10 @@ export function portalURL(path: string) {
   return `${process.env.BETTER_AUTH_URL || "http://localhost:3000"}${path}`;
 }
 
-function portalEmail({ lang, subject, heading, name, before, projectName, after, quote, action, url }: Portal) {
-  const { hi, inPortal } = EMAILS[lang];
-  const preview = quote.length > PREVIEW_LENGTH ? `${quote.slice(0, PREVIEW_LENGTH).trimEnd()}…` : quote;
+function portalEmail({ lang, subject, heading, name, before, projectName, after, quote, files = [], action, url }: Portal) {
+  const { hi, inPortal, files: attached } = EMAILS[lang];
+  const shortened = quote.length > PREVIEW_LENGTH ? `${quote.slice(0, PREVIEW_LENGTH).trimEnd()}…` : quote;
+  const preview = [shortened, files.length > 0 && attached(files)].filter(Boolean).join("\n\n");
   return {
     subject,
     text: [hi(name), "", `${before}${projectName}${after}`, "", preview, "", inPortal(action), "", url, "", "Monolinie"].join("\n"),
@@ -41,9 +43,9 @@ function portalEmail({ lang, subject, heading, name, before, projectName, after,
   };
 }
 
-export function newMessageEmail({ name, author, projectName, body }: Client & { body: string }, url: string, lang: Lang) {
+export function newMessageEmail({ name, author, projectName, body, files }: Client & { body: string; files: string[] }, url: string, lang: Lang) {
   const t = EMAILS[lang].message;
-  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: body, url });
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: body, files, url });
 }
 
 export function newBriefEmail(
@@ -55,10 +57,10 @@ export function newBriefEmail(
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: `${facts}\n\n${summary}`, url });
 }
 
-export function newRequestEmail({ name, author, projectName, title, description }: Client & { title: string; description: string }, lang: Lang) {
+export function newRequestEmail({ name, author, projectName, title, description, files }: Client & { title: string; description: string; files: string[] }, lang: Lang) {
   const t = EMAILS[lang].request;
   const quote = description ? `${title}\n\n${description}` : title;
-  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, url: portalURL("/portal/requests") });
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, files, url: portalURL("/portal/requests") });
 }
 
 export function requestDoneEmail({ name, projectName, title }: { name: string; projectName: string; title: string }, lang: Lang) {

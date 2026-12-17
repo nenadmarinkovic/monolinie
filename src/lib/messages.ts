@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { ATTACHED, type AttachedFile } from "@/lib/attachment-meta";
 import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
@@ -36,7 +37,7 @@ export async function getConversations() {
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          select: { body: true, createdAt: true, authorId: true, author: { select: { name: true } } },
+          select: { body: true, createdAt: true, authorId: true, author: { select: { name: true } }, files: ATTACHED },
         },
       },
     }),
@@ -47,7 +48,7 @@ export async function getConversations() {
   return { user, conversations };
 }
 
-export type ConversationMessage = { id: string; body: string; mine: boolean; author: string; time: string; last: boolean };
+export type ConversationMessage = { id: string; body: string; files: AttachedFile[]; mine: boolean; author: string; time: string; last: boolean };
 
 export async function getConversation(projectId: string) {
   const user = await requireUser();
@@ -56,7 +57,7 @@ export async function getConversation(projectId: string) {
     prisma.message.findMany({
       where: { projectId, project: scope(user) },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } } },
+      select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } }, files: ATTACHED },
     }),
   ]);
   const format = messageTime(user.timeZone, await getLang());
@@ -65,6 +66,7 @@ export async function getConversation(projectId: string) {
     return {
       id: row.id,
       body: row.body,
+      files: row.files,
       mine: row.authorId === user.id,
       author: row.author.name.split(" ")[0],
       time: format(row.createdAt),

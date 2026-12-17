@@ -3,6 +3,7 @@ import { text } from "@/lib/i18n";
 export const EMAILS = text(
   {
     hi: (name: string) => `Hi ${name},`,
+    files: (names: string[]) => `Attached: ${names.join(", ")}`,
     inPortal: (action: string) => `${action} in the portal:`,
     signIn: {
       subject: "Your sign-in link for Monolinie",
@@ -60,6 +61,7 @@ export const EMAILS = text(
   },
   {
     hi: (name) => `Guten Tag ${name},`,
+    files: (names) => `Angehängt: ${names.join(", ")}`,
     inPortal: (action) => `${action} (im Portal):`,
     signIn: {
       subject: "Ihr Anmeldelink für Monolinie",

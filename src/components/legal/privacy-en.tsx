@@ -27,7 +27,7 @@ export function PrivacyEn() {
       <LegalSection title="Client portal">
         <p>
           If you confirm a brief or an account is set up for you, the portal stores your name, email, company, password (only as a secure
-          hash), language and time zone, and everything added to your projects: briefs, progress, comments, requests and invoices.
+          hash), language and time zone, and everything added to your projects: briefs, progress, messages, files, requests and invoices.
         </p>
         <p>
           This is needed to work with you and to provide the portal (Art. 6(1)(b) GDPR). You can delete your account in Settings unless it
@@ -61,7 +61,7 @@ export function PrivacyEn() {
       <LegalSection title="Who else processes data">
         <p>A small number of services process data for Monolinie, under data processing agreements:</p>
         <ul>
-          <li>Hetzner Online GmbH, based in Germany, which hosts this website, the portal and the database.</li>
+          <li>Hetzner Online GmbH, based in Germany, which hosts this website, the portal, the database and uploaded files.</li>
           <li>Brevo, based in France, which sends emails.</li>
           <li>Google and Microsoft, only if you choose to sign in with them.</li>
         </ul>

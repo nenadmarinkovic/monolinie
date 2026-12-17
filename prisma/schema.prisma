@@ -33,6 +33,7 @@ model User {
   messages   Message[]
   reads      MessageRead[]
   seen       Seen[]
+  files      Attachment[]
 
   @@map("user")
 }
@@ -169,6 +170,8 @@ model Request {
   createdAt   DateTime      @default(now()) @map("created_at")
   updatedAt   DateTime      @updatedAt @map("updated_at")
 
+  files Attachment[]
+
   @@index([projectId])
   @@map("request")
 }
@@ -182,8 +185,29 @@ model Message {
   body      String
   createdAt DateTime @default(now()) @map("created_at")
 
+  files Attachment[]
+
   @@index([projectId, createdAt])
   @@map("message")
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  uploaderId String   @map("uploader_id")
+  uploader   User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  messageId  String?  @map("message_id")
+  message    Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  requestId  String?  @map("request_id")
+  request    Request? @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  name       String
+  size       Int
+  position   Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([messageId])
+  @@index([requestId])
+  @@index([uploaderId])
+  @@map("attachment")
 }
 
 model MessageRead {

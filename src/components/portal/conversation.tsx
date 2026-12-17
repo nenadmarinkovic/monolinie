@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { useText } from "@/components/lang-provider";
+import { AttachedFiles } from "@/components/portal/attached-files";
+import { AttachButton, FileList, useUploads } from "@/components/portal/file-picker";
 import { textareaClass } from "@/components/start/styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,14 +65,17 @@ export function Conversation({ projectId, messages, unread }: { projectId: strin
                   key={message.id}
                   className={cn("flex max-w-[min(85%,34rem)] flex-col gap-1.5 pb-1.5 last:pb-0", message.mine ? "items-end self-end" : "items-start self-start", message.last && "pb-5")}
                 >
-                  <p
-                    className={cn(
-                      "rounded-[18px] px-4 py-2.5 text-[16px] leading-normal wrap-anywhere whitespace-pre-line",
-                      message.mine ? "bg-primary text-primary-foreground" : "bg-muted",
-                    )}
-                  >
-                    {message.body}
-                  </p>
+                  {message.body && (
+                    <p
+                      className={cn(
+                        "rounded-[18px] px-4 py-2.5 text-[16px] leading-normal wrap-anywhere whitespace-pre-line",
+                        message.mine ? "bg-primary text-primary-foreground" : "bg-muted",
+                      )}
+                    >
+                      {message.body}
+                    </p>
+                  )}
+                  <AttachedFiles files={message.files} end={message.mine} />
                   <p className={cn("px-1 text-[14px] text-muted-foreground tabular-nums", !message.last && "sr-only")}>
                     {message.mine ? t.you : message.author} · {message.time}
                   </p>
@@ -92,6 +97,7 @@ function Composer({ projectId }: { projectId: string }) {
   const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const files = useUploads();
 
   return (
     <form
@@ -100,7 +106,7 @@ function Composer({ projectId }: { projectId: string }) {
       onChange={() => setError(null)}
       onSubmit={(event) => {
         event.preventDefault();
-        if (pending) return;
+        if (pending || files.uploading) return;
         const data = new FormData(event.currentTarget);
         startTransition(async () => {
           const result = await sendMessage(projectId, data).catch(
@@ -109,8 +115,10 @@ function Composer({ projectId }: { projectId: string }) {
           if (!result.ok) return setError(result.message);
           setError(null);
           form.current?.reset();
+          files.clear();
         });
       }}
+      {...files.receive}
       className="flex flex-col items-start gap-3"
     >
       <Label htmlFor="message" className="sr-only">
@@ -127,9 +135,13 @@ function Composer({ projectId }: { projectId: string }) {
         className={cn(textareaClass, "field-sizing-content max-h-80 min-h-24 resize-none")}
       />
       {error && <FieldError id="message-error">{error}</FieldError>}
-      <Button type="submit" disabled={pending}>
-        {pending ? p.sending : t.send}
-      </Button>
+      <FileList {...files} disabled={pending} />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending || files.uploading}>
+          {pending ? p.sending : t.send}
+        </Button>
+        <AttachButton {...files} disabled={pending} />
+      </div>
     </form>
   );
 }

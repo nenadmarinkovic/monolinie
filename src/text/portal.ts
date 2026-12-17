@@ -392,6 +392,27 @@ export const INVOICES = text(
   },
 );
 
+export const FILES = text(
+  {
+    files: "Files",
+    images: "Images",
+    attach: "Attach files",
+    remove: (name: string) => `Remove ${name}`,
+    openImage: (name: string) => `Open ${name} in a new tab`,
+    tooLarge: (name: string, mb: number) => `“${name}” is over ${mb} MB.`,
+    failed: (name: string) => `“${name}” couldn’t be uploaded. Please try again.`,
+  },
+  {
+    files: "Dateien",
+    images: "Bilder",
+    attach: "Dateien anhängen",
+    remove: (name) => `${name} entfernen`,
+    openImage: (name) => `${name} in einem neuen Tab öffnen`,
+    tooLarge: (name, mb) => `„${name}“ ist größer als ${mb} MB.`,
+    failed: (name) => `„${name}“ konnte nicht hochgeladen werden. Bitte versuchen Sie es noch einmal.`,
+  },
+);
+
 export const ACTIONS = text(
   {
     missing: "That no longer exists. Reload the page and try again.",
@@ -406,7 +427,9 @@ export const ACTIONS = text(
     under5000: "Keep it under 5,000 characters.",
     milestonesChanged: "The milestones have changed. Reload the page and try again.",
     signedOut: "You’re signed out. Sign in and try again.",
-    writeFirst: "Write a message first.",
+    writeFirst: "Write a message or attach a file first.",
+    tooManyFiles: (max: number) => `Attach up to ${max} files at a time.`,
+    filesGone: "A file is no longer available. Remove it and attach it again.",
     projectGone: "That project no longer exists. Reload the page and try again.",
     clientsOnly: "Only clients can add requests.",
     pickProject: "Pick a project.",
@@ -439,7 +462,9 @@ export const ACTIONS = text(
     under5000: "Höchstens 5.000 Zeichen, bitte.",
     milestonesChanged: "Die Meilensteine haben sich geändert. Laden Sie die Seite neu und versuchen Sie es noch einmal.",
     signedOut: "Sie sind abgemeldet. Melden Sie sich an und versuchen Sie es noch einmal.",
-    writeFirst: "Schreiben Sie zuerst eine Nachricht.",
+    writeFirst: "Schreiben Sie zuerst eine Nachricht oder hängen Sie eine Datei an.",
+    tooManyFiles: (max) => `Bitte höchstens ${max} Dateien auf einmal anhängen.`,
+    filesGone: "Eine Datei ist nicht mehr verfügbar. Entfernen Sie sie und hängen Sie sie noch einmal an.",
     projectGone: "Dieses Projekt gibt es nicht mehr. Laden Sie die Seite neu und versuchen Sie es noch einmal.",
     clientsOnly: "Anliegen können nur über ein Kundenkonto hinzugefügt werden.",
     pickProject: "Wählen Sie ein Projekt.",

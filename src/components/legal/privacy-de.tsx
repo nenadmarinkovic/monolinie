@@ -30,7 +30,7 @@ export function PrivacyDe() {
         <p>
           Wenn Sie ein Briefing bestätigen oder ein Konto für Sie eingerichtet wird, speichert das Portal Ihren Namen, Ihre
           E-Mail-Adresse, Ihre Firma, Ihr Passwort (nur als sicheren Hash), Sprache und Zeitzone sowie alles, was zu Ihren Projekten
-          hinzugefügt wird: Briefings, Fortschritt, Kommentare, Anliegen und Rechnungen.
+          hinzugefügt wird: Briefings, Fortschritt, Nachrichten, Dateien, Anliegen und Rechnungen.
         </p>
         <p>
           Das ist für die Zusammenarbeit und den Betrieb des Portals erforderlich (Art. 6 Abs. 1 lit. b DSGVO). Sie können Ihr Konto in
@@ -64,7 +64,7 @@ export function PrivacyDe() {
       <LegalSection title="Wer sonst Daten verarbeitet">
         <p>Einige wenige Dienste verarbeiten Daten im Auftrag von Monolinie, auf Grundlage von Auftragsverarbeitungsverträgen:</p>
         <ul>
-          <li>Hetzner Online GmbH mit Sitz in Deutschland, für das Hosting dieser Website, des Portals und der Datenbank.</li>
+          <li>Hetzner Online GmbH mit Sitz in Deutschland, für das Hosting dieser Website, des Portals, der Datenbank und hochgeladener Dateien.</li>
           <li>Brevo mit Sitz in Frankreich, für den Versand von E-Mails.</li>
           <li>Google und Microsoft, nur wenn Sie sich damit anmelden.</li>
         </ul>

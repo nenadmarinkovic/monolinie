@@ -55,7 +55,7 @@ async function Conversations() {
                   {last ? (
                     <>
                       <span className={cn("mt-1 line-clamp-2 text-[15px] leading-relaxed wrap-anywhere", unread ? "text-foreground" : "text-muted-foreground")}>
-                        {last.authorId === user.id ? t.you : last.author.name.split(" ")[0]}: {last.body}
+                        {last.authorId === user.id ? t.you : last.author.name.split(" ")[0]}: {last.body || last.files.map((file) => file.name).join(", ")}
                       </span>
                       <span className="mt-1 block text-[14px] text-muted-foreground tabular-nums">{time(last.createdAt)}</span>
                     </>
