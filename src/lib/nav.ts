@@ -7,6 +7,8 @@ export function navLinks(lang: Lang) {
   return SECTIONS.map((section) => ({ href: sitePath(lang, `/#${section}`), label: COMMON[lang].nav[section] }));
 }
 
+export const SITE_URL = "https://monolinie.com";
+
 export const CONTACT_EMAIL = "hello@monolinie.com";
 
 export const SOCIAL_LINKS = [

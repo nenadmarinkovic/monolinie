@@ -4,7 +4,9 @@ export const LEGAL = text(
   {
     updated: "Last updated",
     impressumTitle: "Impressum",
+    impressumDescription: "Legal information and contact details for Monolinie, a software studio in Vienna.",
     privacyTitle: "Privacy",
+    privacyDescription: "How Monolinie handles your data: only what a project needs. No analytics, no advertising, no tracking.",
     termsTitle: "Terms",
     impressum: {
       owner: "Owner",
@@ -21,7 +23,9 @@ export const LEGAL = text(
   {
     updated: "Zuletzt aktualisiert am",
     impressumTitle: "Impressum",
+    impressumDescription: "Rechtliche Angaben und Kontaktdaten von Monolinie, einem Softwarestudio in Wien.",
     privacyTitle: "Datenschutz",
+    privacyDescription: "So geht Monolinie mit Ihren Daten um: nur, was ein Projekt braucht. Keine Analyse, keine Werbung, kein Tracking.",
     termsTitle: "AGB",
     impressum: {
       owner: "Inhaber",

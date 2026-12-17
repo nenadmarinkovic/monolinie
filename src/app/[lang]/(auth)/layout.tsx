@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
@@ -5,6 +6,8 @@ import { PortalFooter } from "@/components/portal/portal-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { sitePath } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AuthLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLang();

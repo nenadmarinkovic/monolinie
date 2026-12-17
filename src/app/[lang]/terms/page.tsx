@@ -21,8 +21,8 @@ const PAGE = text(
 
 export function generateMetadata(): Promise<Metadata> {
   return siteMetadata("/terms", {
-    en: { title: `${LEGAL.en.termsTitle} · Monolinie` },
-    de: { title: `${LEGAL.de.termsTitle} · Monolinie` },
+    en: { title: `${LEGAL.en.termsTitle} · Monolinie`, description: PAGE.en.intro },
+    de: { title: `${LEGAL.de.termsTitle} · Monolinie`, description: PAGE.de.intro },
   });
 }
 

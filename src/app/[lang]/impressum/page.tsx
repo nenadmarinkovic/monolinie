@@ -6,8 +6,11 @@ import { CONTACT_EMAIL, PHONE_HREF, STUDIO } from "@/lib/nav";
 import { LEGAL } from "@/text/legal";
 
 export function generateMetadata(): Promise<Metadata> {
-  const page = { title: "Impressum · Monolinie" };
-  return siteMetadata("/impressum", { en: page, de: page });
+  const title = "Impressum · Monolinie";
+  return siteMetadata("/impressum", {
+    en: { title, description: LEGAL.en.impressumDescription },
+    de: { title, description: LEGAL.de.impressumDescription },
+  });
 }
 
 export default async function ImpressumPage() {

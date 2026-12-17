@@ -2,14 +2,14 @@ import { text } from "@/lib/i18n";
 
 export const HOME = text(
   {
-    title: "Monolinie",
+    title: "Web design and software development in Vienna · Monolinie",
     claim: "Software shaped around your work.",
     turn: "Not the other way around.",
     portal: "Go to portal",
     cta: { title: "Have something in mind?", text: "Start with a short brief. Rough ideas are welcome." },
   },
   {
-    title: "Monolinie",
+    title: "Webdesign und Softwareentwicklung in Wien · Monolinie",
     claim: "Software, die zu Ihrer Arbeit passt.",
     turn: "Nicht umgekehrt.",
     portal: "Zum Portal",
@@ -25,7 +25,7 @@ export const SERVICES = text(
     items: {
       WEBSITE: ["Company sites", "Portfolios", "Contact forms", "Booking calendars", "Self-hosted CMS"],
       SHOP: ["Products and services", "Downloads", "Vouchers", "Checkout"],
-      PLATFORM: ["Courses", "Client portals", "Dashboards", "Internal tools"],
+      PLATFORM: ["Learning platforms", "Client portals", "Dashboards", "Internal tools"],
       AUTOMATION: ["AI integration", "Forms into PDFs", "Connected tools", "Less manual work"],
     },
     together: "Working together",
@@ -60,7 +60,7 @@ export const SERVICES = text(
     items: {
       WEBSITE: ["Firmenwebsites", "Portfolios", "Kontaktformulare", "Buchungskalender", "Selbst gehostetes CMS"],
       SHOP: ["Produkte und Dienstleistungen", "Downloads", "Gutscheine", "Bezahlung"],
-      PLATFORM: ["Kurse", "Kundenportale", "Dashboards", "Interne Tools"],
+      PLATFORM: ["Lernplattformen", "Kundenportale", "Dashboards", "Interne Tools"],
       AUTOMATION: ["KI-Integration", "Formulare zu PDFs", "Verbundene Tools", "Weniger Handarbeit"],
     },
     together: "Die Zusammenarbeit",

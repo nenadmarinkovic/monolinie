@@ -21,8 +21,8 @@ const PAGE = text(
 
 export function generateMetadata(): Promise<Metadata> {
   return siteMetadata("/privacy", {
-    en: { title: `${LEGAL.en.privacyTitle} · Monolinie` },
-    de: { title: `${LEGAL.de.privacyTitle} · Monolinie` },
+    en: { title: `${LEGAL.en.privacyTitle} · Monolinie`, description: LEGAL.en.privacyDescription },
+    de: { title: `${LEGAL.de.privacyTitle} · Monolinie`, description: LEGAL.de.privacyDescription },
   });
 }
 

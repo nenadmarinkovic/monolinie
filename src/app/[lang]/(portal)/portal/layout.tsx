@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -13,6 +14,8 @@ import { getCounts } from "@/lib/seen";
 import { getText } from "@/lib/lang";
 import { requireUser } from "@/lib/session";
 import { COMMON } from "@/text/common";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function PortalLayout({ children }: LayoutProps<"/[lang]/portal">) {
   return (

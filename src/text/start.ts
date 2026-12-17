@@ -3,7 +3,7 @@ import { text } from "@/lib/i18n";
 export const START = text(
   {
     metaTitle: "Start a project · Monolinie",
-    metaDescription: "Tell Monolinie what you have in mind. Rough ideas are welcome.",
+    metaDescription: "Describe the website, online shop, learning platform or software you need. It takes about two minutes, and a reply usually comes within one working day.",
     title: "Start a project",
     description: "Describe your idea. It takes about two minutes.",
     preferEmail: "Prefer email?",
@@ -46,7 +46,7 @@ export const START = text(
   },
   {
     metaTitle: "Projekt starten · Monolinie",
-    metaDescription: "Beschreiben Sie, was Sie vorhaben. Grobe Ideen sind willkommen.",
+    metaDescription: "Beschreiben Sie Ihre Website, Ihren Onlineshop, Ihre Lernplattform oder Software. Es dauert etwa zwei Minuten, die Antwort kommt meist in einem Werktag.",
     title: "Projekt starten",
     description: "Beschreiben Sie Ihre Idee. Es dauert etwa zwei Minuten.",
     preferEmail: "Lieber per E-Mail?",

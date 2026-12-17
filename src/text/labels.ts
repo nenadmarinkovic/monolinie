@@ -35,9 +35,9 @@ export const TYPE_TEXT = text<Record<string, { summary: string; description: str
         "A full website with a shop built in. People browse and buy products, services, downloads or vouchers, and you manage orders, stock and payments in one place, without extra tools.",
     },
     PLATFORM: {
-      summary: "Software your customers or your team log in to. Courses, client portals, dashboards, internal tools.",
+      summary: "Software your customers or your team log in to. Learning platforms, client portals, dashboards, internal tools.",
       description:
-        "Software your customers or your team log in to. Courses, client portals, dashboards and internal tools, with accounts, payments and an admin that lets you run it all yourself.",
+        "Software your customers or your team log in to. Learning platforms, client portals, dashboards and internal tools, with accounts, payments and an admin that lets you run it all yourself.",
     },
     AUTOMATION: {
       summary: "Integrate AI into how your business works. Forms into PDFs, connected tools, less manual work.",
@@ -61,9 +61,9 @@ export const TYPE_TEXT = text<Record<string, { summary: string; description: str
         "Eine vollständige Website mit integriertem Shop. Verkaufen Sie Produkte, Dienstleistungen, Downloads oder Gutscheine und verwalten Sie Bestellungen, Lager und Zahlungen an einem Ort, ohne zusätzliche Tools.",
     },
     PLATFORM: {
-      summary: "Software, in die sich Ihre Kundschaft oder Ihr Team einloggt: Kurse, Kundenportale, Dashboards, interne Tools.",
+      summary: "Software, in die sich Ihre Kundschaft oder Ihr Team einloggt: Lernplattformen, Kundenportale, Dashboards, interne Tools.",
       description:
-        "Software, in die sich Ihre Kundschaft oder Ihr Team einloggt. Kurse, Kundenportale, Dashboards und interne Tools mit Benutzerkonten, Zahlungen und einem Adminbereich, über den Sie alles selbst steuern.",
+        "Software, in die sich Ihre Kundschaft oder Ihr Team einloggt. Lernplattformen, Kundenportale, Dashboards und interne Tools mit Benutzerkonten, Zahlungen und einem Adminbereich, über den Sie alles selbst steuern.",
     },
     AUTOMATION: {
       summary: "KI in Ihre Abläufe integrieren: Formulare werden zu PDFs, Tools arbeiten zusammen, Handarbeit fällt weg.",

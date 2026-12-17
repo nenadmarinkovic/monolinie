@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LANGS } from "@/lib/i18n";
 import { getLang, getText } from "@/lib/lang";
+import { SITE_URL } from "@/lib/nav";
 import { COMMON } from "@/text/common";
 import "../globals.css";
 
@@ -29,7 +30,7 @@ const tiempos = localFont({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { description } = await getText(COMMON);
-  return { metadataBase: new URL("https://monolinie.com"), title: "Monolinie", description };
+  return { metadataBase: new URL(SITE_URL), title: "Monolinie", description };
 }
 
 export function generateStaticParams() {

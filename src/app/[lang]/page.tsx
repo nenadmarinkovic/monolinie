@@ -9,6 +9,7 @@ import { PricingSection } from "@/components/site/sections/pricing";
 import { ProcessSection } from "@/components/site/sections/process";
 import { ServicesSection } from "@/components/site/sections/services";
 import { StartCta } from "@/components/site/start-cta";
+import { StructuredData } from "@/components/site/structured-data";
 import { sitePath } from "@/lib/i18n";
 import { getLang, siteMetadata } from "@/lib/lang";
 import { COMMON } from "@/text/common";
@@ -30,6 +31,7 @@ export default async function Home() {
 
   return (
     <>
+      <StructuredData />
       <Header />
       <main>
         <section className="flex min-h-[calc(100dvh-var(--head))] flex-col px-edge pt-[clamp(56px,8.3vw,120px)] pb-16">
