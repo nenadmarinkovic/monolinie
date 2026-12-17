@@ -56,7 +56,7 @@ export const TOGETHER = text(
         text: "Clean code and reliable technologies like Next.js, TypeScript and Postgres, so your software doesn’t become a problem in two years.",
       },
       {
-        title: "Hosted in the European Union",
+        title: "Hosted in the EU",
         text: "Your software runs on Hetzner cloud servers in Germany or Finland. Prefer to host it elsewhere? That works too.",
       },
       {
@@ -78,7 +78,7 @@ export const TOGETHER = text(
         text: "Sauberer Code und bewährte Technologien wie Next.js, TypeScript und Postgres, damit Ihre Software nicht in zwei Jahren zum Problem wird.",
       },
       {
-        title: "Gehostet in der Europäischen Union",
+        title: "Gehostet in der EU",
         text: "Ihre Software läuft auf Cloud-Servern von Hetzner in Deutschland oder Finnland. Sie möchten sie lieber woanders hosten? Auch das geht.",
       },
       {
