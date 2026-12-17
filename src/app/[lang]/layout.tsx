@@ -20,12 +20,13 @@ const untitledSans = localFont({
   adjustFontFallback: "Arial",
 });
 
-const tiempos = localFont({
-  src: "../fonts/tiempos-text-regular.woff2",
+const reckless = localFont({
+  src: "../fonts/reckless-standard-m-trial.woff2",
   weight: "400",
-  variable: "--font-tiempos",
+  variable: "--font-reckless",
   display: "swap",
   adjustFontFallback: "Times New Roman",
+  declarations: [{ prop: "size-adjust", value: "106%" }],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const lang = await getLang();
 
   return (
-    <html lang={lang} suppressHydrationWarning data-scroll-behavior="smooth" className={`${untitledSans.variable} ${tiempos.variable}`}>
+    <html lang={lang} suppressHydrationWarning data-scroll-behavior="smooth" className={`${untitledSans.variable} ${reckless.variable}`}>
       <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
         <ThemeProvider>
           <LangProvider lang={lang}>

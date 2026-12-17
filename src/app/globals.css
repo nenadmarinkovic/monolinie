@@ -61,7 +61,7 @@
 
 @theme inline {
   --font-sans: var(--font-untitled-sans), system-ui, sans-serif;
-  --font-serif: var(--font-tiempos), Georgia, serif;
+  --font-serif: var(--font-reckless), Georgia, serif;
 
   --color-ground: var(--ground);
   --color-tile: var(--tile);
