@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { MarkSeen } from "@/components/portal/mark-seen";
 import { NewProjectButton } from "@/components/portal/new-project-button";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
@@ -41,7 +42,7 @@ async function ClientAction() {
 }
 
 async function ProjectGrid() {
-  const { user, projects } = await getProjects();
+  const { user, projects, latest } = await getProjects();
 
   if (projects.length === 0) {
     return (
@@ -60,6 +61,7 @@ async function ProjectGrid() {
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
+      <MarkSeen section="PROJECTS" latest={latest} />
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
         const deadline = formatDate(project.deadline);

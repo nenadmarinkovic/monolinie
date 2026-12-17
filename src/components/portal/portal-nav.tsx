@@ -15,12 +15,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR, MenuPreferences } from "@/components/menu-items";
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
-import { Badge } from "@/components/ui/badge";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
 import { cn } from "cn";
-
-const MESSAGES = "/portal/messages";
 
 const ORDER = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
 
@@ -47,19 +44,26 @@ function firstName(user: PortalUser) {
   return user.name.split(" ")[0] || user.email;
 }
 
-function Unread({ count, className }: { count: number; className?: string }) {
+function Dot() {
+  return <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-[#5b84f1]" />;
+}
+
+function Count({ count, className }: { count: number; className?: string }) {
+  if (!count) return null;
   return (
-    <Badge className={cn("min-w-5 px-1.5 tabular-nums", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground", className)}>
+      <Dot />
       {count > 99 ? "99+" : count}
       <span className="sr-only"> new</span>
-    </Badge>
+    </span>
   );
 }
 
-export function PortalNav({ user, unread }: { user: PortalUser; unread: number }) {
+export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<string, number> }) {
   const pathname = usePathname();
   const current = PORTAL_NAV.find((item) => isCurrent(item.href, pathname));
   const settings = isCurrent("/portal/settings", pathname);
+  const elsewhere = PORTAL_NAV.some((item) => item.href !== current?.href && counts[item.href] > 0);
 
   return (
     <>
@@ -68,7 +72,12 @@ export function PortalNav({ user, unread }: { user: PortalUser; unread: number }
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
             <span className="truncate">{current?.label ?? "Menu"}</span>
-            {unread > 0 && <Unread count={unread} />}
+            {elsewhere && (
+              <>
+                <Dot />
+                <span className="sr-only">Something new</span>
+              </>
+            )}
             <HugeiconsIcon
               icon={ArrowDown01Icon}
               size={14}
@@ -84,7 +93,7 @@ export function PortalNav({ user, unread }: { user: PortalUser; unread: number }
                   <Link href={item.href} aria-current={active ? "page" : undefined}>
                     <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} className={active ? "text-foreground" : "text-muted-foreground"} />
                     {item.label}
-                    {item.href === MESSAGES && unread > 0 && <Unread count={unread} className="ml-auto" />}
+                    <Count count={counts[item.href] ?? 0} className="ml-auto" />
                   </Link>
                 </DropdownMenuItem>
               );
@@ -135,7 +144,7 @@ export function PortalNav({ user, unread }: { user: PortalUser; unread: number }
                 >
                   {active && <NavPill />}
                   {item.label}
-                  {item.href === MESSAGES && unread > 0 && <Unread count={unread} />}
+                  <Count count={counts[item.href] ?? 0} />
                 </Link>
               </li>
             );

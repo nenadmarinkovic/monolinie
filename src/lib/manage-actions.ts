@@ -28,8 +28,10 @@ function done(): ManageResult {
 export async function setProjectStatus(projectId: string, status: ProjectStatus): Promise<ManageResult> {
   if (!(await isStudio())) return FORBIDDEN;
   if (!Object.hasOwn(STATUS, status)) return { ok: false, message: "Pick a status from the list." };
-  const { count } = await prisma.project.updateMany({ where: { id: String(projectId) }, data: { status } });
-  return count ? done() : MISSING;
+  const id = String(projectId);
+  const { count } = await prisma.project.updateMany({ where: { id, status: { not: status } }, data: { status, statusAt: new Date() } });
+  if (count) return done();
+  return (await prisma.project.count({ where: { id } })) ? done() : MISSING;
 }
 
 export async function setProjectStart(projectId: string, day: string): Promise<ManageResult> {
@@ -87,7 +89,7 @@ export async function setRequestStatus(requestId: string, status: RequestStatus)
   if (!request) return MISSING;
 
   const [{ count }] = await prisma.$transaction([
-    prisma.request.updateMany({ where: { id, status: { not: status } }, data: { status } }),
+    prisma.request.updateMany({ where: { id, status: { not: status } }, data: { status, doneAt: status === "DONE" ? new Date() : null } }),
     prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
   ]);
   if (count && status === "DONE") {

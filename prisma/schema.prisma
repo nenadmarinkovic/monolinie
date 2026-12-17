@@ -32,6 +32,7 @@ model User {
   twoFactors TwoFactor[]
   messages   Message[]
   reads      MessageRead[]
+  seen       Seen[]
 
   @@map("user")
 }
@@ -108,6 +109,7 @@ model Project {
   type      ProjectType   @default(WEBSITE)
   typeOther String?       @map("type_other")
   status    ProjectStatus @default(REQUESTED)
+  statusAt  DateTime?     @map("status_at")
   budget    String?
   startDate DateTime?     @map("start_date")
   deadline  DateTime?
@@ -163,6 +165,7 @@ model Request {
   title       String
   description String?
   status      RequestStatus @default(OPEN)
+  doneAt      DateTime?     @map("done_at")
   createdAt   DateTime      @default(now()) @map("created_at")
   updatedAt   DateTime      @updatedAt @map("updated_at")
 
@@ -192,6 +195,22 @@ model MessageRead {
 
   @@id([userId, projectId])
   @@map("message_read")
+}
+
+enum SeenSection {
+  PROJECTS
+  REQUESTS
+  INVOICES
+}
+
+model Seen {
+  userId  String      @map("user_id")
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section SeenSection
+  seenAt  DateTime    @map("seen_at")
+
+  @@id([userId, section])
+  @@map("seen")
 }
 
 enum InvoiceStatus {

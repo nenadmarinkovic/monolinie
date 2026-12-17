@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { latestUnseen } from "@/lib/seen";
 import { type CurrentUser, requireUser } from "@/lib/session";
 
 export function scope(user: CurrentUser) {
@@ -21,11 +22,17 @@ export async function getProjects() {
       typeOther: true,
       status: true,
       deadline: true,
+      createdAt: true,
+      statusAt: true,
       client: { select: { name: true, company: true } },
       milestones: { select: { status: true } },
     },
   });
-  return { user, projects };
+  const latest = await latestUnseen(
+    "PROJECTS",
+    projects.map((project) => (user.role === "ADMIN" ? project.createdAt : project.statusAt)),
+  );
+  return { user, projects, latest };
 }
 
 export async function getProject(id: string) {
@@ -54,11 +61,16 @@ export const getRequests = cache(async () => {
         description: true,
         status: true,
         createdAt: true,
+        doneAt: true,
         project: { select: { id: true, name: true, client: { select: { name: true, company: true } } } },
       },
     }),
   ]);
-  return { user, projects, requests };
+  const latest = await latestUnseen(
+    "REQUESTS",
+    requests.map((request) => (user.role === "ADMIN" ? request.createdAt : request.doneAt)),
+  );
+  return { user, projects, requests, latest };
 });
 
 export const getOverview = cache(async () => {

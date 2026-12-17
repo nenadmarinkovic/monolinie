@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { TYPE, typeLabel } from "@/lib/project-meta";
+import { notifyNewProject } from "@/lib/project-notify";
 
 export const BRIEF_TTL_DAYS = 7;
 
@@ -74,11 +75,13 @@ export async function attachBriefToNewUser(token: string, userId: string, email:
   if (!(await isPendingBriefFor(token, email))) return;
   const brief = await claimBrief(token);
   if (!brief) return;
-  await prisma.$transaction(async (tx) => {
+  const project = await prisma.$transaction(async (tx) => {
     const project = await tx.project.create({ data: projectData(brief, userId), select: { id: true } });
     await tx.brief.update({ where: { id: brief.id }, data: { projectId: project.id } });
     if (brief.company) await tx.user.update({ where: { id: userId }, data: { company: brief.company } });
+    return project;
   });
+  notifyNewProject(project.id);
 }
 
 export function briefEmail(

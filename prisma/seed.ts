@@ -66,6 +66,7 @@ async function main() {
       deadline: days(45),
       preview: "atelier-hofer",
       clientId: lena.id,
+      createdAt: days(-45),
       milestones: {
         create: [
           { title: "Discovery & content audit", status: "DONE", dueDate: days(-30), position: 0, description: "Interviews, sitemap, content inventory." },
@@ -125,6 +126,7 @@ async function main() {
       budget: "€15k–40k",
       deadline: days(120),
       clientId: tom.id,
+      createdAt: days(-20),
       milestones: {
         create: [
           { title: "Prototype & user testing", position: 0, dueDate: days(25) },
@@ -134,6 +136,14 @@ async function main() {
         ],
       },
     },
+  });
+
+  await prisma.seen.createMany({
+    data: [
+      { userId: studio.id, section: "PROJECTS", seenAt: days(-2) },
+      { userId: studio.id, section: "REQUESTS", seenAt: days(-2) },
+      { userId: lena.id, section: "INVOICES", seenAt: days(-10) },
+    ],
   });
 
   console.log("Seeded. admin@monolinie.local / monolinie · lena@atelier-hofer.test / password123 · tom@nordlicht.test / password123");

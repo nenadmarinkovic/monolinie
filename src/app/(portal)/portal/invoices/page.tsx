@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { DeleteInvoice } from "@/components/portal/delete-invoice";
+import { MarkSeen } from "@/components/portal/mark-seen";
 import { NewInvoice } from "@/components/portal/new-invoice";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { InvoiceStatusSelect } from "@/components/portal/project-controls";
@@ -44,13 +45,14 @@ async function StudioAction() {
 }
 
 async function Invoices() {
-  const { user, invoices } = await getInvoices();
+  const { user, invoices, latest } = await getInvoices();
   const admin = user.role === "ADMIN";
 
   if (invoices.length === 0) return <EmptyState>No invoices yet.</EmptyState>;
 
   return (
     <Card className="py-6">
+      <MarkSeen section="INVOICES" latest={latest} />
       <CardContent className="px-6">
         <ul className="@container -my-4 flex flex-col divide-y divide-border">
           {invoices.map(({ id, number, cents, dueDate, status, paidAt, overdue, project }) => (

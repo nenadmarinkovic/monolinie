@@ -53,6 +53,34 @@ export function newMessageEmail(
   });
 }
 
+export function newBriefEmail({
+  name,
+  author,
+  projectName,
+  facts,
+  summary,
+  projectId,
+}: {
+  name: string;
+  author: string;
+  projectName: string;
+  facts: string;
+  summary: string;
+  projectId: string;
+}) {
+  return portalEmail({
+    subject: `New brief: ${projectName}`,
+    heading: "New brief",
+    name,
+    before: `${author} sent a brief for `,
+    projectName,
+    after: ":",
+    quote: `${facts}\n\n${summary}`,
+    action: "Open project",
+    url: portalURL(`/portal/projects/${projectId}`),
+  });
+}
+
 export function newRequestEmail({
   name,
   author,

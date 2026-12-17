@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { textareaClass } from "@/components/start/styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,7 +15,6 @@ import { cn } from "cn";
 const RECENT = 8;
 
 export function Conversation({ projectId, messages, unread }: { projectId: string; messages: ConversationMessage[]; unread: number }) {
-  const router = useRouter();
   const show = useSearchParams().get("show") === "messages";
   const card = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -28,14 +27,6 @@ export function Conversation({ projectId, messages, unread }: { projectId: strin
   useEffect(() => {
     if (show) card.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [show]);
-
-  useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === "visible") router.refresh();
-    };
-    document.addEventListener("visibilitychange", refresh);
-    return () => document.removeEventListener("visibilitychange", refresh);
-  }, [router]);
 
   useEffect(() => {
     if (!unread || !lastId || !end.current) return;

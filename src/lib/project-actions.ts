@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { formText, type ProjectField, validateProject } from "@/lib/brief-validation";
 import { prisma } from "@/lib/prisma";
 import { canEditProject } from "@/lib/project-meta";
+import { notifyNewProject } from "@/lib/project-notify";
 import { requireUser } from "@/lib/session";
 
 export type ProjectFormState =
@@ -43,6 +44,7 @@ export async function createProject(_: ProjectFormState, form: FormData): Promis
     select: { id: true },
   });
 
+  notifyNewProject(project.id);
   redirect(`/portal/projects/${project.id}`);
 }
 

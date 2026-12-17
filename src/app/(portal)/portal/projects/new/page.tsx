@@ -50,7 +50,7 @@ async function ClientOnly() {
 function FormSkeleton() {
   return (
     <div className="flex flex-col gap-6">
-      <Skeleton className="h-[480px] rounded-[20px]" />
+      <Skeleton className="h-120 rounded-[20px]" />
     </div>
   );
 }

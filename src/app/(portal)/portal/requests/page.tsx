@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { MarkSeen } from "@/components/portal/mark-seen";
 import { NewRequest } from "@/components/portal/new-request";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { RequestStatusSelect } from "@/components/portal/project-controls";
@@ -38,7 +39,7 @@ async function ClientAction() {
 }
 
 async function Requests() {
-  const { user, projects, requests } = await getRequests();
+  const { user, projects, requests, latest } = await getRequests();
   const admin = user.role === "ADMIN";
 
   if (requests.length === 0) {
@@ -47,6 +48,7 @@ async function Requests() {
 
   return (
     <Card className="py-6">
+      <MarkSeen section="REQUESTS" latest={latest} />
       <CardContent className="px-6">
         <ul className="-my-4 flex flex-col divide-y divide-border">
           {requests.map((request) => (

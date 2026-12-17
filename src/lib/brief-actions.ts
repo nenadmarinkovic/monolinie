@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { BRIEF_COOKIE, BRIEF_TTL_DAYS, briefEmail, claimBrief, createToken, findBrief, projectData } from "@/lib/briefs";
 import { sendMail } from "@/lib/mail";
 import { prisma } from "@/lib/prisma";
+import { notifyNewProject } from "@/lib/project-notify";
 import { getCurrentUser } from "@/lib/session";
 import { validateProject } from "@/lib/brief-validation";
 
@@ -121,6 +122,7 @@ export async function createProfile(token: string, _: ProfileState, form: FormDa
       await tx.brief.update({ where: { id: brief.id }, data: { projectId: project.id } });
       return project;
     });
+    notifyNewProject(project.id);
     return { status: "created", email: brief.email, projectId: project.id };
   } catch (error) {
     console.error(error);
@@ -144,6 +146,8 @@ export async function addToExistingAccount(token: string) {
     await tx.brief.update({ where: { id: brief.id }, data: { projectId: project.id } });
     return project;
   });
+
+  notifyNewProject(project.id);
 
   const target = `/portal/projects/${project.id}`;
   const current = await getCurrentUser();
