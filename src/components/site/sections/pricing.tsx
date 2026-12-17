@@ -39,7 +39,7 @@ export async function PricingSection() {
                 </ul>
                 <Link
                   href={sitePath(lang, "/start")}
-                  className="group/plan mt-[clamp(36px,3.4vw,52px)] inline-flex h-13 items-center justify-between gap-2 self-end rounded-full bg-ink/5 pr-5 pl-6 text-[16px] font-medium transition-[scale,background-color,color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] outline-none hover:bg-ink hover:text-ground focus-visible:ring-3 focus-visible:ring-ink/25 active:scale-98 motion-reduce:transition-none"
+                  className="group/plan mt-[clamp(36px,3.4vw,52px)] inline-flex h-13 items-center justify-between gap-2 self-end rounded-full bg-ink/5 pr-5 pl-6 text-[16px] font-medium transition-[scale,background-color] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] outline-none hover:bg-ink/10 focus-visible:ring-3 focus-visible:ring-ink/25 active:scale-98 motion-reduce:transition-none"
                 >
                   {t.cta}
                   <HugeiconsIcon

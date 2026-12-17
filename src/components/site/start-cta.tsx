@@ -15,13 +15,13 @@ export async function StartCta() {
     <section className="px-edge pb-(--space)">
       <Link
         href={sitePath(lang, "/start")}
-        className="group/cta flex flex-wrap items-end justify-between gap-8 surface-card p-[clamp(28px,4vw,56px)] transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--hair-strong)] focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none motion-reduce:hover:translate-y-0"
+        className="group/cta flex flex-wrap items-end justify-between gap-8 surface-card p-[clamp(28px,4vw,56px)] [-webkit-tap-highlight-color:transparent] transition-shadow duration-300 hover:shadow-[inset_0_0_0_1px_var(--hair-strong)] focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none"
       >
         <span>
           <span className={`block ${TITLE}`}>{title}</span>
           <span className="mt-3 block text-[clamp(16px,1.3vw,18px)] text-muted-foreground">{text}</span>
         </span>
-        <span className="inline-flex h-14 items-center gap-2.5 rounded-full bg-ink px-7.5 text-[16px] font-medium text-ground">
+        <span className="inline-flex h-14 items-center gap-2.5 rounded-full bg-ink px-7.5 text-[16px] font-medium text-ground transition-[scale,opacity] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/cta:opacity-90 group-active/cta:scale-96 group-active/cta:duration-100 motion-reduce:transition-none motion-reduce:group-active/cta:scale-100">
           {COMMON[lang].startYourProject}
           <HugeiconsIcon
             icon={ArrowRight02Icon}

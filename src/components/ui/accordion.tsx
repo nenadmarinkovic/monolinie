@@ -58,22 +58,32 @@ function AccordionContent({
   children,
   ...props
 }: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  const inner = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    const body = inner.current
+    const box = body?.parentElement
+    if (!body || !box) return
+    const size = new ResizeObserver(() => box.style.setProperty("--accordion-height", `${body.offsetHeight}px`))
+    size.observe(body)
+    return () => size.disconnect()
+  }, [])
+
   return (
     <AccordionPrimitive.Content
       forceMount
       data-slot="accordion-content"
-      className="group/accordion-content grid transition-[grid-template-rows,visibility] duration-450 ease-(--ease-glide) data-closed:invisible data-closed:grid-rows-[0fr] data-open:grid-rows-[1fr] motion-reduce:transition-none"
+      className="group/accordion-content accordion-content overflow-hidden data-closed:invisible data-closed:h-0"
       {...props}
     >
-      <div className="min-h-0 overflow-hidden">
-        <div
-          className={cn(
-            "transition-[opacity,translate] duration-450 ease-(--ease-glide) group-data-closed/accordion-content:-translate-y-1 group-data-closed/accordion-content:opacity-0 group-data-closed/accordion-content:duration-200 group-data-open/accordion-content:delay-75 motion-reduce:transition-none",
-            className
-          )}
-        >
-          {children}
-        </div>
+      <div
+        ref={inner}
+        className={cn(
+          "transition-[opacity,translate] duration-500 ease-(--ease-glide) group-data-closed/accordion-content:-translate-y-1.5 group-data-closed/accordion-content:opacity-0 group-data-closed/accordion-content:duration-200 group-data-open/accordion-content:delay-100 motion-reduce:transition-none",
+          className
+        )}
+      >
+        {children}
       </div>
     </AccordionPrimitive.Content>
   )

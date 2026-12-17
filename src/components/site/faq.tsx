@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
-import { BODY, INDEX, ITEM, index } from "@/components/site/styles";
+import { INDEX, ITEM, index } from "@/components/site/styles";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
@@ -19,7 +19,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
               <HugeiconsIcon icon={Add01Icon} size={16} strokeWidth={1.8} aria-hidden />
             </span>
           </AccordionTrigger>
-          <AccordionContent className={`max-w-[34em] pt-1 pb-6 pl-14 max-sm:pl-0 ${BODY}`}>{item.a}</AccordionContent>
+          <AccordionContent className="max-w-[36em] pt-1.5 pb-7 pl-14 text-[clamp(17px,1.35vw,19px)] leading-[1.6] text-pretty text-ink/80 max-sm:pl-0">{item.a}</AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
