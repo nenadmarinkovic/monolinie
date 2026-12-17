@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
 
   return (
     <html lang={lang} suppressHydrationWarning data-scroll-behavior="smooth" className={`${untitledSans.variable} ${reckless.variable}`}>
-      <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
+      <body className="relative min-h-dvh bg-page font-sans text-ink antialiased">
         <ThemeProvider>
           <LangProvider lang={lang}>
             <TooltipProvider delayDuration={200}>{children}</TooltipProvider>

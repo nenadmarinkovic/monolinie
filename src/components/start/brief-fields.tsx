@@ -104,7 +104,7 @@ export function BudgetPills({ budgets, defaultValue, error }: { budgets: readonl
         {[{ value: "", label: t.notSure }, ...budgets.map((b) => ({ value: b, label: BUDGET_LABELS[lang][b] ?? b }))].map((option) => (
           <Label
             key={option.value}
-            className="relative inline-flex h-12 cursor-pointer items-center rounded-full bg-tile px-5.5 text-[15px] leading-normal font-normal text-ink shadow-[inset_0_0_0_1px_var(--hair)] transition-[background-color,color,box-shadow,scale] duration-200 ease-out select-none hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-97 has-data-checked:bg-ink/6 has-data-checked:font-medium has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:active:scale-100"
+            className="relative inline-flex h-12 cursor-pointer items-center rounded-full bg-tile px-5.5 text-[15px] leading-normal font-normal text-ink shadow-[inset_0_0_0_1px_var(--hair)] transition-[background-color,color,box-shadow,scale] duration-200 ease-out select-none hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-97 has-data-checked:font-medium has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:active:scale-100"
           >
             <RadioGroupItem value={option.value} className={RADIO_COVER} />
             {option.label}

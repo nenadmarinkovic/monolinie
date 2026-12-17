@@ -12,8 +12,8 @@ export async function getCurrentYear() {
   return new Date().getFullYear();
 }
 
-const label = "text-[13px] font-medium tracking-[0.06em] text-white/45 uppercase";
-const small = "text-white/45 transition-colors hover:text-white";
+const label = "text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase";
+const small = "text-muted-foreground transition-colors hover:text-ink";
 
 export async function Footer() {
   const lang = await getLang();
@@ -36,14 +36,14 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="bg-night px-edge pt-(--space) pb-8 text-white">
+    <footer className="px-edge pt-(--space) pb-8">
       <div className="grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] gap-y-16 max-md:grid-cols-1 max-sm:gap-y-12">
         <div className="col-span-7 max-md:col-span-full">
           <Logo className="size-12 max-sm:size-10" />
           <p className="mt-[clamp(40px,5vw,72px)] max-w-[13em] font-serif text-[clamp(30px,3.2vw,46px)] leading-[1.1] tracking-[-0.02em] text-balance max-sm:text-[27px]">
             {t.claim}
           </p>
-          <p className="mt-4 text-[18px] text-white/45 max-sm:text-[16px]">{t.based}</p>
+          <p className="mt-4 text-[18px] text-muted-foreground max-sm:text-[16px]">{t.based}</p>
         </div>
 
         <nav
@@ -57,11 +57,11 @@ export async function Footer() {
                 {links.map((link) => (
                   <li key={link.href}>
                     {link.href.startsWith("http") ? (
-                      <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-white/85 transition-colors hover:text-white">
+                      <a href={link.href} target="_blank" rel="noopener noreferrer" className="text-ink transition-colors hover:text-muted-foreground">
                         {link.label}
                       </a>
                     ) : (
-                      <Link href={link.href} className="text-white/85 transition-colors hover:text-white">
+                      <Link href={link.href} className="text-ink transition-colors hover:text-muted-foreground">
                         {link.label}
                       </Link>
                     )}
@@ -74,7 +74,7 @@ export async function Footer() {
       </div>
 
       <div className="mt-[clamp(72px,10vw,144px)] grid grid-cols-[1fr_auto_1fr] items-center gap-x-8 gap-y-6 text-[14px] max-sm:grid-cols-1">
-        <ul className="col-start-3 row-start-1 flex flex-wrap justify-end gap-x-6 gap-y-2 max-sm:col-start-1">
+        <ul className="col-start-3 row-start-1 flex flex-wrap justify-end gap-x-6 gap-y-2 max-sm:col-start-1 max-sm:justify-start">
           {legal.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className={small}>
@@ -83,7 +83,7 @@ export async function Footer() {
             </li>
           ))}
         </ul>
-        <p className="col-start-2 row-start-1 text-center text-white/45 max-sm:col-start-1 max-sm:row-start-2">Monolinie © {await getCurrentYear()}</p>
+        <p className="col-start-2 row-start-1 text-center text-muted-foreground max-sm:col-start-1 max-sm:row-start-2 max-sm:text-left">Monolinie © {await getCurrentYear()}</p>
       </div>
     </footer>
   );

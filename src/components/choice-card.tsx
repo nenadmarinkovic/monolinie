@@ -25,7 +25,7 @@ export function ChoiceCard({
   return (
     <Label
       className={cn(
-        "group/tile relative flex cursor-pointer flex-col items-stretch gap-5 rounded-[20px] bg-tile p-5 text-[16px] leading-normal font-normal shadow-[inset_0_0_0_1px_var(--hair)] transition-[box-shadow,background-color,color,translate,scale] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] select-none hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-98 active:duration-75 has-focus-visible:ring-3 has-focus-visible:ring-ink/25 has-data-checked:bg-ink/4 has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-data-checked:hover:translate-y-0 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
+        "group/tile relative flex cursor-pointer flex-col items-stretch gap-5 rounded-[20px] bg-tile p-5 text-[16px] leading-normal font-normal shadow-[inset_0_0_0_1px_var(--hair)] transition-[box-shadow,background-color,color,translate,scale] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] select-none hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-98 active:duration-75 has-focus-visible:ring-3 has-focus-visible:ring-ink/25 has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-data-checked:hover:translate-y-0 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100",
         compact && "gap-4 rounded-2xl p-4 active:scale-97",
         className,
       )}

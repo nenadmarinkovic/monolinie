@@ -15,6 +15,7 @@ export default function ErrorPage({ retry }: { error: unknown; retry: () => void
 
   return (
     <>
+      <div aria-hidden className="sky" />
       <header className={HEADER_BAR}>
         <Link href={sitePath(lang, "/")} aria-label="Monolinie" className={HEADER_LOGO}>
           <Logo className="size-9" />

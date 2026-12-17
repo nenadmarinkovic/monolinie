@@ -19,7 +19,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default function PortalLayout({ children }: LayoutProps<"/[lang]/portal">) {
   return (
-    <Suspense fallback={<div className="min-h-svh bg-ground" />}>
+    <Suspense fallback={<div className="min-h-svh bg-page" />}>
       <PortalShell>{children}</PortalShell>
     </Suspense>
   );
@@ -32,8 +32,9 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
   const t = await getText(COMMON);
 
   return (
-    <div className="flex min-h-svh flex-col bg-ground">
+    <div className="flex min-h-svh flex-col">
       <AutoRefresh />
+      <div aria-hidden className="sky" />
       <header className={HEADER_BAR}>
         <Link href="/portal" aria-label={t.clientPortal} className={HEADER_LOGO}>
           <Logo start className="size-9" />

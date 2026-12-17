@@ -1,4 +1,4 @@
-export const HEADER_BAR = "sticky top-0 z-20 flex h-head items-center gap-6 bg-ground/82 px-edge backdrop-blur-[10px]";
+export const HEADER_BAR = "sticky top-0 z-20 flex h-head items-center gap-6 px-edge";
 
 export const HEADER_LOGO = "shrink-0 rounded-full text-ink outline-none focus-visible:ring-3 focus-visible:ring-ink/25";
 

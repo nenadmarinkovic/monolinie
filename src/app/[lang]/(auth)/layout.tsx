@@ -14,6 +14,7 @@ export default async function AuthLayout({ children }: LayoutProps<"/[lang]">) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <div aria-hidden className="sky" />
       <header className="flex h-head items-center px-edge">
         <Link href={sitePath(lang, "/")} aria-label="Monolinie" className="text-ink">
           <Logo start className="size-9" />

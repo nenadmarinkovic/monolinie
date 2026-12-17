@@ -52,37 +52,40 @@ export async function Header() {
   const lang = await getLang();
 
   return (
-    <header className={HEADER_BAR}>
-      <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
-        <Logo start className="size-9" />
-      </HomeLink>
-      <nav aria-label={COMMON[lang].main} className="hidden lg:block">
-        <ul className="flex items-center gap-1">
-          {navLinks(lang).map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className={NAV_ITEM}>
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="ml-auto flex items-center gap-1">
-        <StartLink />
-        <div className="flex items-center gap-1 max-lg:hidden">
-          <Suspense fallback={<PortalLink />}>
-            <Account />
-          </Suspense>
-          <LanguageSwitcher />
-          <ThemeToggle />
-          <Suspense>
-            <SignOut />
+    <>
+      <div aria-hidden className="sky" />
+      <header className={HEADER_BAR}>
+        <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
+          <Logo start className="size-9" />
+        </HomeLink>
+        <nav aria-label={COMMON[lang].main} className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {navLinks(lang).map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className={NAV_ITEM}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="ml-auto flex items-center gap-1">
+          <StartLink />
+          <div className="flex items-center gap-1 max-lg:hidden">
+            <Suspense fallback={<PortalLink />}>
+              <Account />
+            </Suspense>
+            <LanguageSwitcher />
+            <ThemeToggle />
+            <Suspense>
+              <SignOut />
+            </Suspense>
+          </div>
+          <Suspense fallback={<SiteMenu />}>
+            <Menu />
           </Suspense>
         </div>
-        <Suspense fallback={<SiteMenu />}>
-          <Menu />
-        </Suspense>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }
