@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
+import { useText } from "@/components/lang-provider";
 import { Field } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
 import { inputClass } from "@/components/start/styles";
@@ -14,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createInvoice, type InvoiceField, type InvoiceResult } from "@/lib/invoice-actions";
 import { MAX_PDF_MB } from "@/lib/invoice-meta";
+import { ACTIONS, INVOICES, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
 type Projects = { id: string; name: string }[];
@@ -27,6 +29,7 @@ function defaultDue() {
 }
 
 export function NewInvoice({ projects }: { projects: Projects }) {
+  const t = useText(INVOICES);
   const [open, setOpen] = useState(false);
 
   return (
@@ -34,12 +37,12 @@ export function NewInvoice({ projects }: { projects: Projects }) {
       <DialogTrigger asChild>
         <Button>
           <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
-          New invoice
+          {t.new}
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
         <DialogHeader>
-          <DialogTitle>New invoice</DialogTitle>
+          <DialogTitle>{t.new}</DialogTitle>
         </DialogHeader>
         <InvoiceForm projects={projects} onSent={() => setOpen(false)} />
       </DialogContent>
@@ -48,6 +51,9 @@ export function NewInvoice({ projects }: { projects: Projects }) {
 }
 
 function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => void }) {
+  const t = useText(INVOICES);
+  const p = useText(PORTAL);
+  const a = useText(ACTIONS);
   const [due] = useState(defaultDue);
   const [error, setError] = useState<Extract<InvoiceResult, { ok: false }> | null>(null);
   const [pending, startTransition] = useTransition();
@@ -69,23 +75,23 @@ function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => v
         const data = new FormData(event.currentTarget);
         const file = data.get("file");
         if (file instanceof File && file.size > MAX_PDF_MB * 1024 * 1024) {
-          return setError({ ok: false, field: "file", message: `Keep the PDF under ${MAX_PDF_MB} MB.` });
+          return setError({ ok: false, field: "file", message: a.fileLarge(MAX_PDF_MB) });
         }
         startTransition(async () => {
           const result = await createInvoice(data).catch(
-            (): InvoiceResult => ({ ok: false, message: "That didn’t send. Check your connection and try again." }),
+            (): InvoiceResult => ({ ok: false, message: p.notSent }),
           );
           if (!result.ok) return setError(result);
           onSent();
-          toast.success("Invoice sent");
+          toast.success(t.sent);
         });
       }}
       className="flex min-w-0 flex-col gap-5"
     >
-      <Field label="Project" name="projectId" error={message("projectId")}>
+      <Field label={p.project} name="projectId" error={message("projectId")}>
         <Select name="projectId" defaultValue={projects.length === 1 ? projects[0].id : undefined} onValueChange={() => clearError("projectId")}>
           <SelectTrigger id="projectId" aria-invalid={Boolean(message("projectId"))} className={cn(inputClass, "text-left *:data-[slot=select-value]:block *:data-[slot=select-value]:truncate")}>
-            <SelectValue placeholder="Pick a project" />
+            <SelectValue placeholder={p.pickProject} />
           </SelectTrigger>
           <SelectContent>
             {projects.map((project) => (
@@ -97,25 +103,25 @@ function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => v
         </Select>
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Invoice number" name="number" error={message("number")}>
+        <Field label={t.number} name="number" error={message("number")}>
           <Input id="number" name="number" maxLength={40} autoComplete="off" aria-invalid={Boolean(message("number"))} className={inputClass} />
         </Field>
-        <Field label="Total in euros" name="amount" error={message("amount")}>
+        <Field label={t.amount} name="amount" error={message("amount")}>
           <Input
             id="amount"
             name="amount"
             inputMode="decimal"
             autoComplete="off"
-            placeholder="e.g. 1,500.00"
+            placeholder={t.amountExample}
             aria-invalid={Boolean(message("amount"))}
             className={inputClass}
           />
         </Field>
       </div>
-      <Field label="Due date" name="dueDate" error={message("dueDate")}>
+      <Field label={t.dueDate} name="dueDate" error={message("dueDate")}>
         <DateField id="dueDate" name="dueDate" past defaultValue={due} invalid={Boolean(message("dueDate"))} onChange={() => clearError("dueDate")} />
       </Field>
-      <Field label="PDF" name="file" error={message("file")} hint="The client gets an email as soon as it’s sent.">
+      <Field label="PDF" name="file" error={message("file")} hint={t.pdfHint}>
         <Input
           id="file"
           name="file"
@@ -128,11 +134,11 @@ function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => v
       {error && !error.field && <FieldError>{error.message}</FieldError>}
       <DialogFooter>
         <Button type="submit" disabled={pending}>
-          {pending ? "Sending…" : "Send invoice"}
+          {pending ? p.sending : t.send}
         </Button>
         <DialogClose asChild>
           <Button type="button" variant="secondary" disabled={pending}>
-            Cancel
+            {p.cancel}
           </Button>
         </DialogClose>
       </DialogFooter>

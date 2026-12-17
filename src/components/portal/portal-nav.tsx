@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon, Logout01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { useText } from "@/components/lang-provider";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,9 +18,11 @@ import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR, MenuPreferences } from "@/comp
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
+import { COMMON } from "@/text/common";
+import { PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
-const ORDER = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
+const ORDER: string[] = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
 
 function isCurrent(href: string, pathname: string) {
   return href === "/portal" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -49,17 +52,20 @@ function Dot() {
 }
 
 function Count({ count, className }: { count: number; className?: string }) {
+  const t = useText(PORTAL);
   if (!count) return null;
   return (
     <span className={cn("inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground", className)}>
       <Dot />
-      {count > 99 ? "99+" : count}
-      <span className="sr-only"> new</span>
+      <span className="lg:max-xl:sr-only">{count > 99 ? "99+" : count}</span>
+      <span className="sr-only"> {t.isNew}</span>
     </span>
   );
 }
 
 export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<string, number> }) {
+  const t = useText(PORTAL);
+  const c = useText(COMMON);
   const pathname = usePathname();
   const current = PORTAL_NAV.find((item) => isCurrent(item.href, pathname));
   const settings = isCurrent("/portal/settings", pathname);
@@ -71,11 +77,11 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
         <DropdownMenu>
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
-            <span className="truncate">{current?.label ?? "Menu"}</span>
+            <span className="truncate">{current ? t.nav[current.key] : settings ? t.settings : c.menu}</span>
             {elsewhere && (
               <>
                 <Dot />
-                <span className="sr-only">Something new</span>
+                <span className="sr-only">{t.somethingNew}</span>
               </>
             )}
             <HugeiconsIcon
@@ -92,7 +98,7 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
                 <DropdownMenuItem key={item.href} asChild className={cn(MENU_ITEM, active && "bg-accent font-medium")}>
                   <Link href={item.href} aria-current={active ? "page" : undefined}>
                     <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} className={active ? "text-foreground" : "text-muted-foreground"} />
-                    {item.label}
+                    {t.nav[item.key]}
                     <Count count={counts[item.href] ?? 0} className="ml-auto" />
                   </Link>
                 </DropdownMenuItem>
@@ -111,7 +117,7 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
             <DropdownMenuItem asChild className={cn(MENU_ITEM, settings && "bg-accent font-medium")}>
               <Link href="/portal/settings" aria-current={settings ? "page" : undefined}>
                 <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.8} className={settings ? "text-foreground" : "text-muted-foreground"} />
-                Settings
+                {t.settings}
               </Link>
             </DropdownMenuItem>
             <MenuPreferences />
@@ -124,13 +130,13 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
               className={MENU_ITEM}
             >
               <HugeiconsIcon icon={Logout01Icon} size={18} strokeWidth={1.8} className="text-muted-foreground" />
-              Sign out
+              {c.signOut}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
 
-      <nav aria-label="Portal" className="min-w-0 max-lg:hidden">
+      <nav aria-label={t.navLabel} className="min-w-0 max-lg:hidden">
         <ul className="flex items-center gap-1">
           {PORTAL_NAV.map((item) => {
             const active = item.href === current?.href;
@@ -140,10 +146,10 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
                   href={item.href}
                   transitionTypes={direction(pathname, item.href)}
                   aria-current={active ? "page" : undefined}
-                  className={cn(NAV_ITEM, "relative isolate", active && "font-medium hover:bg-transparent")}
+                  className={cn(NAV_ITEM, "relative isolate lg:max-xl:px-2.5", active && "font-medium hover:bg-transparent")}
                 >
                   {active && <NavPill />}
-                  {item.label}
+                  {t.nav[item.key]}
                   <Count count={counts[item.href] ?? 0} />
                 </Link>
               </li>
@@ -156,15 +162,17 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
 }
 
 export function PortalAccountLinks({ user }: { user: PortalUser }) {
+  const t = useText(PORTAL);
+  const c = useText(COMMON);
   const pathname = usePathname();
   const settings = isCurrent("/portal/settings", pathname);
 
   return (
     <>
-      <span title={`Signed in as ${user.email}`} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground xl:inline-flex">
+      <span title={c.signedInAs(user.email)} className="mr-1 hidden items-center gap-2 text-[15px] text-muted-foreground xl:inline-flex">
         <span aria-hidden className="size-2 rounded-full bg-ink" />
         <span className="max-w-40 truncate">
-          {firstName(user)}’s portal
+          {c.portalOf(firstName(user))}
         </span>
       </span>
       <Link
@@ -174,7 +182,7 @@ export function PortalAccountLinks({ user }: { user: PortalUser }) {
         className={cn(NAV_ITEM, "relative isolate", settings && "font-medium hover:bg-transparent")}
       >
         {settings && <NavPill />}
-        Settings
+        {t.settings}
       </Link>
     </>
   );

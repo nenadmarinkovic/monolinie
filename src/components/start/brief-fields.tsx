@@ -4,12 +4,15 @@ import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { ChoiceCard, RADIO_COVER } from "@/components/choice-card";
+import { useLang, useText } from "@/components/lang-provider";
 import { labelClass, textareaClass } from "@/components/start/styles";
 import { Field as UiField, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { TYPE_DETAILS } from "@/lib/project-types";
+import { TYPE_ICONS } from "@/lib/project-types";
+import { BUDGET_LABELS, TYPE_TEXT } from "@/text/labels";
+import { BRIEF } from "@/text/start";
 
 export function TypeTiles({
   types,
@@ -26,13 +29,15 @@ export function TypeTiles({
   onSelect?: (value: string) => void;
   onClearError?: (field: "type" | "typeOther") => void;
 }) {
+  const lang = useLang();
+  const t = BRIEF[lang];
   const [selected, setSelected] = useState<string | null>(defaultValue ?? null);
 
   return (
     <div className="@container">
       <RadioGroup
         name="type"
-        aria-label="Type of project"
+        aria-label={t.typeLabel}
         value={selected}
         onValueChange={(value) => {
           onClearError?.("type");
@@ -42,7 +47,6 @@ export function TypeTiles({
         className="grid-cols-1 gap-3 @xl:grid-cols-2"
       >
         {types.map((type) => {
-          const details = TYPE_DETAILS[type.value];
           const other = type.value === "OTHER";
           return (
             <ChoiceCard
@@ -53,9 +57,9 @@ export function TypeTiles({
                 setSelected(null);
                 onClearError?.("typeOther");
               }}
-              icon={details?.icon}
+              icon={TYPE_ICONS[type.value]}
               label={type.label}
-              summary={details?.summary}
+              summary={TYPE_TEXT[lang][type.value]?.summary}
               className={other ? "@xl:col-span-2 @xl:flex-row @xl:items-center @xl:gap-4" : undefined}
               tickClassName={other ? "@xl:top-1/2 @xl:-translate-y-1/2" : undefined}
             />
@@ -66,10 +70,10 @@ export function TypeTiles({
       {selected === "OTHER" && (
         <div className="mt-6 animate-in fade-in-0 slide-in-from-top-1 duration-300">
           <Field
-            label="What do you have in mind?"
+            label={t.otherLabel}
             name="typeOther"
             error={errors.typeOther}
-            hint="A few words are enough, e.g. a newsletter tool or a kiosk app."
+            hint={t.otherHint}
           >
             <Textarea
               id="typeOther"
@@ -88,14 +92,16 @@ export function TypeTiles({
 }
 
 export function BudgetPills({ budgets, defaultValue, error }: { budgets: readonly string[]; defaultValue?: string | null; error?: string }) {
+  const lang = useLang();
+  const t = BRIEF[lang];
   const initial = defaultValue && budgets.includes(defaultValue) ? defaultValue : "";
   return (
     <div className="flex flex-col gap-3">
       <span id="budget-label" className={labelClass}>
-        Budget
+        {t.budget}
       </span>
       <RadioGroup name="budget" aria-labelledby="budget-label" defaultValue={initial} className="flex flex-wrap gap-2">
-        {[{ value: "", label: "Not sure yet" }, ...budgets.map((b) => ({ value: b, label: b }))].map((option) => (
+        {[{ value: "", label: t.notSure }, ...budgets.map((b) => ({ value: b, label: BUDGET_LABELS[lang][b] ?? b }))].map((option) => (
           <Label
             key={option.value}
             className="relative inline-flex h-12 cursor-pointer items-center rounded-full bg-tile px-5.5 text-[15px] leading-normal font-normal text-ink shadow-[inset_0_0_0_1px_var(--hair)] transition-[background-color,color,box-shadow,scale] duration-200 ease-out select-none hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-97 has-data-checked:bg-ink/6 has-data-checked:font-medium has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:active:scale-100"
@@ -130,11 +136,12 @@ export function Field({
   hint?: string;
   children: React.ReactNode;
 }) {
+  const t = useText(BRIEF);
   return (
     <UiField>
       <FieldLabel htmlFor={name} className={labelClass}>
         {label}
-        {optional && <span className="text-muted-foreground/60">· optional</span>}
+        {optional && <span className="text-muted-foreground/60">{t.optional}</span>}
       </FieldLabel>
       {children}
       {error ? (
@@ -159,8 +166,9 @@ export function StepNav({
   onGo: (index: number) => void;
   compact?: boolean;
 }) {
+  const t = useText(BRIEF);
   return (
-    <nav aria-label="Steps" className={compact ? "mb-8" : "mb-[clamp(40px,5vw,64px)]"}>
+    <nav aria-label={t.stepsLabel} className={compact ? "mb-8" : "mb-[clamp(40px,5vw,64px)]"}>
       <ol className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((s, index) => {
           const done = index < step;
@@ -191,7 +199,7 @@ export function StepNav({
                     )}
                   </span>
                   <span className="truncate">{s.label}</span>
-                  {done && <span className="sr-only">(done)</span>}
+                  {done && <span className="sr-only">{t.stepDone}</span>}
                 </span>
               </button>
             </li>

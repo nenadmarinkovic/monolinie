@@ -1,3 +1,5 @@
+import { DATE_LOCALE, type Lang } from "@/lib/i18n";
+
 export const MAX_PDF_MB = 4;
 
 const MAX_CENTS = 100_000_000;
@@ -11,8 +13,6 @@ export function parseAmount(value: string) {
   return cents > 0 && cents <= MAX_CENTS ? cents : null;
 }
 
-const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR" });
-
-export function formatMoney(cents: number) {
-  return money.format(cents / 100);
+export function formatMoney(cents: number, lang: Lang) {
+  return new Intl.NumberFormat(DATE_LOCALE[lang], { style: "currency", currency: "EUR" }).format(cents / 100);
 }

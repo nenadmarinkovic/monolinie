@@ -1,0 +1,1 @@
+ALTER TABLE "brief" ADD COLUMN "locale" TEXT NOT NULL DEFAULT 'en';

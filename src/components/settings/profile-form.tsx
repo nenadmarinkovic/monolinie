@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
+import { SETTINGS } from "@/text/settings";
 
 export function ProfileForm({ user }: { user: { name: string; email: string; company: string | null } }) {
+  const s = useText(SETTINGS);
+  const t = s.profile;
   const router = useRouter();
   const [name, setName] = useState(user.name);
   const [company, setCompany] = useState(user.company ?? "");
@@ -21,10 +25,10 @@ export function ProfileForm({ user }: { user: { name: string; email: string; com
     const { error } = await authClient.updateUser({ name: name.trim(), company: company.trim() });
     setPending(false);
     if (error) {
-      toast.error(error.message ?? "Couldn’t save your profile.");
+      toast.error(t.failed);
       return;
     }
-    toast.success("Profile saved");
+    toast.success(t.saved);
     router.refresh();
   }
 
@@ -32,28 +36,28 @@ export function ProfileForm({ user }: { user: { name: string; email: string; com
     <form onSubmit={onSubmit}>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="name">Name</FieldLabel>
+          <FieldLabel htmlFor="name">{t.name}</FieldLabel>
           <Input id="name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
         </Field>
         <Field>
-          <FieldLabel htmlFor="company">Company</FieldLabel>
+          <FieldLabel htmlFor="company">{t.company}</FieldLabel>
           <Input
             id="company"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             autoComplete="organization"
-            placeholder="Optional"
+            placeholder={t.optional}
           />
-          <FieldDescription>Shown on your projects and invoices.</FieldDescription>
+          <FieldDescription>{t.companyHint}</FieldDescription>
         </Field>
         <Field>
-          <FieldLabel htmlFor="email">Email</FieldLabel>
+          <FieldLabel htmlFor="email">{t.email}</FieldLabel>
           <Input id="email" value={user.email} disabled />
-          <FieldDescription>The address you sign in with. Ask the studio if it needs to change.</FieldDescription>
+          <FieldDescription>{t.emailHint}</FieldDescription>
         </Field>
         <div>
           <Button type="submit" disabled={!changed || pending || !name.trim()}>
-            {pending ? "Saving…" : "Save changes"}
+            {pending ? s.saving : t.save}
           </Button>
         </div>
       </FieldGroup>

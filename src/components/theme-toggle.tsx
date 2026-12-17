@@ -3,11 +3,14 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Hint } from "@/components/hint";
+import { useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
+import { COMMON } from "@/text/common";
 
 const noSubscribe = () => () => {};
 
 export function ThemeToggle() {
+  const t = useText(COMMON);
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
     noSubscribe,
@@ -16,7 +19,7 @@ export function ThemeToggle() {
   );
 
   const dark = mounted && resolvedTheme === "dark";
-  const label = dark ? "Light theme" : "Dark theme";
+  const label = dark ? t.lightTheme : t.darkTheme;
 
   return (
     <Hint label={label}>

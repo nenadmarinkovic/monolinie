@@ -1,52 +1,50 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { Hint } from "@/components/hint";
+import { useLang } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
+import { isPortalPath, LANG_COOKIE, LANG_NAME, type Lang, sitePath, splitLang } from "@/lib/i18n";
 
-const LANGUAGES = [
-  { code: "en", label: "English" },
-  { code: "de", label: "Deutsch" },
-];
+const SWITCH: Record<Lang, string> = { en: "Switch to English", de: "Auf Deutsch wechseln" };
 
-let selected = 0;
-const listeners = new Set<() => void>();
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+export function saveLanguage(lang: Lang) {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
 }
 
-function toggle() {
-  selected = (selected + 1) % LANGUAGES.length;
-  listeners.forEach((listener) => listener());
+async function switchTo(lang: Lang) {
+  const { pathname, search, hash } = window.location;
+  const { path } = splitLang(pathname);
+  saveLanguage(lang);
+  if (!isPortalPath(path)) {
+    window.location.assign(sitePath(lang, path) + search + hash);
+    return;
+  }
+  if (path.startsWith("/portal")) await authClient.updateUser({ locale: lang }).catch(() => {});
+  window.location.reload();
 }
 
 export function useLanguage() {
-  const index = useSyncExternalStore(
-    subscribe,
-    () => selected,
-    () => 0,
-  );
-  return { current: LANGUAGES[index], next: LANGUAGES[(index + 1) % LANGUAGES.length], toggle };
+  const current = useLang();
+  const next: Lang = current === "en" ? "de" : "en";
+  return { current, name: LANG_NAME[current], label: SWITCH[next], next, toggle: () => switchTo(next) };
 }
 
 export function LanguageSwitcher() {
-  const { current, next, toggle } = useLanguage();
+  const { current, next, label, toggle } = useLanguage();
 
   return (
-    <Hint label={`Switch to ${next.label}`}>
+    <Hint label={label}>
       <Button
         type="button"
         variant="ghost"
         size="icon"
+        lang={next}
         onClick={toggle}
-        aria-label={`Switch to ${next.label}`}
+        aria-label={label}
         className="size-9 border-0 pt-px text-[14px] leading-none tracking-[0.04em] uppercase hover:bg-ink/7 focus-visible:ring-3 focus-visible:ring-ink/25"
       >
-        {current.code}
+        {current}
       </Button>
     </Hint>
   );

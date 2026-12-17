@@ -3,12 +3,14 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { addToExistingAccount, createProfile, prepareGoogleSignUp, type ProfileState } from "@/lib/brief-actions";
+import { useText } from "@/components/lang-provider";
 import { GoogleMark } from "@/components/google-mark";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel, FieldSeparator } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { buttonClass, inputClass, labelClass } from "@/components/start/styles";
+import { WELCOME } from "@/text/auth";
 
 const initialState: ProfileState = { status: "idle" };
 
@@ -27,8 +29,9 @@ export function ProfileForm({
   google: boolean;
   googleError: string | null;
 }) {
+  const t = useText(WELCOME);
   const [state, action, pending] = useActionState(createProfile.bind(null, token), initialState);
-  const [signInError, setSignInError] = useState<string | null>(null);
+  const [signInFailed, setSignInFailed] = useState(false);
   const password = useRef("");
   const [googlePending, setGooglePending] = useState(false);
   const [googleMessage, setGoogleMessage] = useState(googleError);
@@ -50,7 +53,7 @@ export function ProfileForm({
       errorCallbackURL: `/welcome/${token}?error=google`,
     });
     if (error) {
-      setGoogleMessage(error.message ?? "Couldn’t reach Google. Please try again.");
+      setGoogleMessage(t.googleFailed);
       setGooglePending(false);
     }
   }
@@ -60,7 +63,7 @@ export function ProfileForm({
     const target = `/portal/projects/${state.projectId}`;
     authClient.signIn.email({ email: state.email, password: password.current }).then(({ error }) => {
       if (error) {
-        setSignInError("Your profile is ready, but automatic sign-in didn’t work.");
+        setSignInFailed(true);
         return;
       }
       window.location.replace(target);
@@ -68,16 +71,16 @@ export function ProfileForm({
   }, [state]);
 
   if (state.status === "created") {
-    return signInError ? (
+    return signInFailed ? (
       <div className="flex flex-col gap-6">
-        <FieldError>{signInError}</FieldError>
+        <FieldError>{t.signInFailed}</FieldError>
         <Button size="lg" className={`${buttonClass} w-full`} asChild>
-          <a href={`/login?next=${encodeURIComponent(`/portal/projects/${state.projectId}`)}`}>Sign in</a>
+          <a href={`/login?next=${encodeURIComponent(`/portal/projects/${state.projectId}`)}`}>{t.signIn}</a>
         </Button>
       </div>
     ) : (
       <p role="status" className="text-[15px] text-muted-foreground">
-        Opening your project…
+        {t.opening}
       </p>
     );
   }
@@ -104,36 +107,36 @@ export function ProfileForm({
             className={`${buttonClass} w-full border`}
           >
             <GoogleMark />
-            {googlePending ? "Opening Google…" : "Continue with Google"}
+            {googlePending ? t.googlePending : t.google}
           </Button>
           {googleMessage && (
             <FieldError className="-mt-2 text-[14px]">{googleMessage}</FieldError>
           )}
-          <FieldSeparator className="my-0 text-[13px] *:data-[slot=field-separator-content]:px-3">or set a password</FieldSeparator>
+          <FieldSeparator className="my-0 text-[13px] *:data-[slot=field-separator-content]:px-3">{t.orPassword}</FieldSeparator>
         </>
       )}
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         <Field>
           <FieldLabel htmlFor="email" className={labelClass}>
-            Email
+            {t.email}
           </FieldLabel>
           <Input id="email" value={email} disabled className={`${inputClass} text-muted-foreground`} />
         </Field>
         <Field>
           <FieldLabel htmlFor="name" className={labelClass}>
-            Name
+            {t.name}
           </FieldLabel>
           <Input id="name" name="name" defaultValue={name} required autoComplete="name" className={inputClass} />
         </Field>
         <Field>
           <FieldLabel htmlFor="company" className={labelClass}>
-            Company <span className="text-muted-foreground/60">· optional</span>
+            {t.company} <span className="text-muted-foreground/60">{t.optional}</span>
           </FieldLabel>
           <Input id="company" name="company" defaultValue={company ?? ""} autoComplete="organization" className={inputClass} />
         </Field>
         <Field>
           <FieldLabel htmlFor="password" className={labelClass}>
-            Password
+            {t.password}
           </FieldLabel>
           <Input
             id="password"
@@ -145,11 +148,11 @@ export function ProfileForm({
             aria-invalid={Boolean(error)}
             className={inputClass}
           />
-          <FieldDescription className="mt-0 text-[13px]">At least 8 characters.</FieldDescription>
+          <FieldDescription className="mt-0 text-[13px]">{t.passwordHint}</FieldDescription>
         </Field>
         <Field>
           <FieldLabel htmlFor="confirm" className={labelClass}>
-            Confirm password
+            {t.confirm}
           </FieldLabel>
           <Input
             id="confirm"
@@ -166,7 +169,7 @@ export function ProfileForm({
           <FieldError className="text-[14px]">{error}</FieldError>
         )}
         <Button type="submit" size="lg" disabled={pending} className={`${buttonClass} mt-2 w-full`}>
-          {pending ? "Creating your profile…" : "Create profile and open project"}
+          {pending ? t.creating : t.create}
         </Button>
       </form>
     </div>
@@ -182,10 +185,11 @@ export function ExistingAccountForm({ token }: { token: string }) {
 }
 
 function SubmitButton() {
+  const t = useText(WELCOME).existing;
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="lg" disabled={pending} className={`${buttonClass} w-full`}>
-      {pending ? "Adding…" : "Add project to my portal"}
+      {pending ? t.pending : t.action}
     </Button>
   );
 }

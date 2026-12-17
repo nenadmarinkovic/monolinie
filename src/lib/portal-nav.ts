@@ -7,9 +7,9 @@ import {
 } from "@hugeicons/core-free-icons";
 
 export const PORTAL_NAV = [
-  { href: "/portal", label: "Overview", icon: DashboardSquare01Icon },
-  { href: "/portal/projects", label: "Projects", icon: Folder01Icon },
-  { href: "/portal/requests", label: "Requests", icon: CheckListIcon },
-  { href: "/portal/messages", label: "Messages", icon: Message01Icon },
-  { href: "/portal/invoices", label: "Invoices", icon: Invoice01Icon },
-];
+  { href: "/portal", key: "overview", icon: DashboardSquare01Icon },
+  { href: "/portal/projects", key: "projects", icon: Folder01Icon },
+  { href: "/portal/requests", key: "requests", icon: CheckListIcon },
+  { href: "/portal/messages", key: "messages", icon: Message01Icon },
+  { href: "/portal/invoices", key: "invoices", icon: Invoice01Icon },
+] as const;

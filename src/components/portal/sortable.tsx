@@ -14,6 +14,8 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useText } from "@/components/lang-provider";
+import { MILESTONES } from "@/text/portal";
 
 export function SortableList({
   ids,
@@ -28,6 +30,7 @@ export function SortableList({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const t = useText(MILESTONES).sort;
   const id = useId();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -38,7 +41,7 @@ export function SortableList({
     }),
   );
 
-  const place = (over: UniqueIdentifier) => `position ${ids.indexOf(String(over)) + 1} of ${ids.length}`;
+  const place = (over: UniqueIdentifier) => t.place(ids.indexOf(String(over)) + 1, ids.length);
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
@@ -56,13 +59,13 @@ export function SortableList({
       onDragEnd={onDragEnd}
       accessibility={{
         screenReaderInstructions: {
-          draggable: "Press space to pick up, use the arrow keys to move, press space again to drop or escape to cancel.",
+          draggable: t.help,
         },
         announcements: {
-          onDragStart: ({ active }) => `Picked up ${label(String(active.id))}.`,
-          onDragOver: ({ active, over }) => (over ? `${label(String(active.id))} is at ${place(over.id)}.` : undefined),
-          onDragEnd: ({ active, over }) => (over ? `${label(String(active.id))} was dropped at ${place(over.id)}.` : undefined),
-          onDragCancel: ({ active }) => `Moving ${label(String(active.id))} was cancelled.`,
+          onDragStart: ({ active }) => t.picked(label(String(active.id))),
+          onDragOver: ({ active, over }) => (over ? t.at(label(String(active.id)), place(over.id)) : undefined),
+          onDragEnd: ({ active, over }) => (over ? t.dropped(label(String(active.id)), place(over.id)) : undefined),
+          onDragCancel: ({ active }) => t.cancelled(label(String(active.id))),
         },
       }}
     >

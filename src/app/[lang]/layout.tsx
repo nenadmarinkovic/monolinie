@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import localFont from "next/font/local";
+import { LangProvider } from "@/components/lang-provider";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { LANGS } from "@/lib/i18n";
+import { getLang, getText } from "@/lib/lang";
+import { COMMON } from "@/text/common";
+import "../globals.css";
+
+const untitledSans = localFont({
+  src: [
+    { path: "../fonts/untitled-sans-regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/untitled-sans-medium.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-untitled-sans",
+  display: "swap",
+  adjustFontFallback: "Arial",
+});
+
+const tiempos = localFont({
+  src: "../fonts/tiempos-text-regular.woff2",
+  weight: "400",
+  variable: "--font-tiempos",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { description } = await getText(COMMON);
+  return { metadataBase: new URL("https://monolinie.com"), title: "Monolinie", description };
+}
+
+export function generateStaticParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const lang = await getLang();
+
+  return (
+    <html lang={lang} suppressHydrationWarning data-scroll-behavior="smooth" className={`${untitledSans.variable} ${tiempos.variable}`}>
+      <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
+        <ThemeProvider>
+          <LangProvider lang={lang}>
+            <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+            <Toaster position="bottom-right" />
+          </LangProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

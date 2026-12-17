@@ -2,13 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { CONTACT_EMAIL } from "@/lib/nav";
+import { SETTINGS } from "@/text/settings";
 
 export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasPassword: boolean }) {
+  const s = useText(SETTINGS);
+  const t = s.remove;
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
@@ -17,11 +21,11 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
   if (blocked) {
     return (
       <p className="text-[15px] text-muted-foreground">
-        Your account has projects and invoices the studio has to keep, so it can’t be deleted here. Write to{" "}
+        {t.blockedBefore}{" "}
         <a href={`mailto:${CONTACT_EMAIL}`} className="text-foreground transition-colors hover:text-muted-foreground">
           {CONTACT_EMAIL}
-        </a>{" "}
-        to have it closed.
+        </a>
+        {t.blockedAfter}
       </p>
     );
   }
@@ -29,7 +33,7 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
   if (!confirming) {
     return (
       <Button variant="destructive" onClick={() => setConfirming(true)}>
-        Delete account
+        {t.action}
       </Button>
     );
   }
@@ -44,10 +48,10 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
       setPending(false);
       setError(
         error.code === "INVALID_PASSWORD"
-          ? "That password is incorrect."
+          ? s.wrongPassword
           : error.code === "SESSION_EXPIRED"
-            ? "For your safety, sign out and back in, then try again."
-            : (error.message ?? "Couldn’t delete your account."),
+            ? t.sessionExpired
+            : t.failed,
       );
       return;
     }
@@ -60,20 +64,20 @@ export function DeleteAccount({ blocked, hasPassword }: { blocked: boolean; hasP
       <FieldGroup>
         {hasPassword ? (
           <Field>
-            <FieldLabel htmlFor="delete-password">Enter your password to confirm</FieldLabel>
+            <FieldLabel htmlFor="delete-password">{t.confirm}</FieldLabel>
             <Input id="delete-password" name="password" type="password" required autoComplete="current-password" autoFocus />
-            <FieldDescription>Your account and sign-in details are removed permanently.</FieldDescription>
+            <FieldDescription>{t.permanent}</FieldDescription>
           </Field>
         ) : (
-          <p className="text-[15px] text-muted-foreground">Your account and sign-in details are removed permanently.</p>
+          <p className="text-[15px] text-muted-foreground">{t.permanent}</p>
         )}
         {error && <FieldError>{error}</FieldError>}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" variant="destructive" disabled={pending}>
-            {pending ? "Deleting…" : "Delete my account"}
+            {pending ? t.deleting : t.final}
           </Button>
           <Button type="button" variant="ghost" onClick={() => setConfirming(false)} disabled={pending}>
-            Cancel
+            {s.cancel}
           </Button>
         </div>
       </FieldGroup>

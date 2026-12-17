@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { useText } from "@/components/lang-provider";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
 import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
@@ -15,14 +16,14 @@ import { Textarea } from "@/components/ui/textarea";
 import type { ProjectField } from "@/lib/brief-validation";
 import { PREVIEW_DOMAIN } from "@/lib/project-meta";
 import { createProject, type ProjectFormState, updateProject } from "@/lib/project-actions";
+import { PORTAL, PROJECTS } from "@/text/portal";
+import { BRIEF } from "@/text/start";
+
+type Messages = (typeof BRIEF)["en"]["errors"];
+
+const LAST = 2;
 
 const initialState: ProjectFormState = { status: "idle" };
-
-const STEPS = [
-  { key: "type", label: "Project", title: "What do you need?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
-  { key: "about", label: "Details", title: "What is it about?", intro: "Rough ideas are welcome. Open questions can be sorted out later." },
-  { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps to suggest the right scope." },
-] as const;
 
 const FIELD_STEP: Record<ProjectField, number> = {
   type: 0,
@@ -54,21 +55,21 @@ function value(form: HTMLFormElement | null, name: string) {
   return typeof entry === "string" ? entry.trim() : "";
 }
 
-function checkStep(step: number, form: HTMLFormElement | null): Errors {
+function checkStep(step: number, form: HTMLFormElement | null, t: Messages): Errors {
   const errors: Errors = {};
   if (step === 0) {
-    if (!value(form, "type")) errors.type = "Pick what you need to continue.";
-    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = "Describe what you have in mind.";
+    if (!value(form, "type")) errors.type = t.type;
+    else if (value(form, "type") === "OTHER" && !value(form, "typeOther")) errors.typeOther = t.typeOther;
   }
   if (step === 1) {
-    if (!value(form, "projectName")) errors.projectName = "Give the project a working title.";
-    if (!value(form, "summary")) errors.summary = "Describe what it’s about.";
+    if (!value(form, "projectName")) errors.projectName = t.projectName;
+    if (!value(form, "summary")) errors.summary = t.summary;
   }
   return errors;
 }
 
-function checkAll(form: HTMLFormElement | null) {
-  return STEPS.reduce<Errors>((all, _, index) => ({ ...all, ...checkStep(index, form) }), {});
+function checkAll(form: HTMLFormElement | null, t: Messages): Errors {
+  return { ...checkStep(0, form, t), ...checkStep(1, form, t) };
 }
 
 export function ProjectForm({
@@ -82,10 +83,12 @@ export function ProjectForm({
   project?: ProjectValues;
   admin?: boolean;
 }) {
+  const t = useText(BRIEF);
+  const e = useText(PROJECTS);
+  const p = useText(PORTAL);
   const [state, action, pending] = useActionState(project ? updateProject.bind(null, project.id) : createProject, initialState);
-  const last = STEPS.length - 1;
   const [step, setStep] = useState(0);
-  const [reached, setReached] = useState(project ? last : 0);
+  const [reached, setReached] = useState(project ? LAST : 0);
   const [localErrors, setLocalErrors] = useState<Errors>({});
   const [seen, setSeen] = useState(state);
   const formRef = useRef<HTMLFormElement>(null);
@@ -113,7 +116,7 @@ export function ProjectForm({
   }
 
   function next() {
-    const found = checkStep(step, formRef.current);
+    const found = checkStep(step, formRef.current, t.errors);
     setLocalErrors(found);
     if (Object.keys(found).length) return;
     go(step + 1);
@@ -128,7 +131,7 @@ export function ProjectForm({
   }
 
   function save(form: HTMLFormElement) {
-    const found = checkAll(form);
+    const found = checkAll(form, t.errors);
     setLocalErrors(found);
     const fields = Object.keys(found) as ProjectField[];
     if (fields.length) {
@@ -142,14 +145,14 @@ export function ProjectForm({
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!project && step < last) {
+    if (!project && step < LAST) {
       next();
       return;
     }
     save(e.currentTarget);
   }
 
-  const current = STEPS[step];
+  const current = t.steps[step];
   const actionClass = project ? `${buttonClass} max-sm:px-4` : buttonClass;
 
   return (
@@ -163,7 +166,7 @@ export function ProjectForm({
       noValidate
       className="flex flex-col"
     >
-      <StepNav steps={STEPS} step={step} reached={reached} onGo={go} compact />
+      <StepNav steps={t.steps} step={step} reached={reached} onGo={go} compact />
       <StepHeading ref={headingRef} title={current.title} intro={current.intro} compact />
 
       <Step active={step === 0}>
@@ -181,19 +184,19 @@ export function ProjectForm({
 
       <Step active={step === 1}>
         <div className="flex flex-col gap-6">
-          <Field label="Working title" name="projectName" error={errors.projectName}>
+          <Field label={t.workingTitle} name="projectName" error={errors.projectName}>
             <Input
               id="projectName"
               name="projectName"
               defaultValue={project?.name}
               required
               maxLength={120}
-              placeholder="e.g. New website for the bakery"
+              placeholder={t.workingTitleExample}
               aria-invalid={Boolean(errors.projectName)}
               className={inputClass}
             />
           </Field>
-          <Field label="What is it, and who is it for?" name="summary" error={errors.summary} hint="What should it do, and what exists today?">
+          <Field label={t.summary} name="summary" error={errors.summary} hint={t.summaryHint}>
             <Textarea
               id="summary"
               name="summary"
@@ -204,7 +207,7 @@ export function ProjectForm({
               className={`${textareaClass} min-h-44`}
             />
           </Field>
-          <Field label="Goals" name="goals" optional error={errors.goals} hint="One per line: what should be true when it’s done?">
+          <Field label={t.goals} name="goals" optional error={errors.goals} hint={t.goalsHint}>
             <Textarea
               id="goals"
               name="goals"
@@ -221,7 +224,7 @@ export function ProjectForm({
         <div className="flex flex-col gap-10">
           <BudgetPills budgets={budgets} defaultValue={project?.budget} error={errors.budget} />
           <div className="max-w-80">
-            <Field label="Ideal launch date" name="deadline" optional error={errors.deadline}>
+            <Field label={t.launch} name="deadline" optional error={errors.deadline}>
               <DateField
                 id="deadline"
                 name="deadline"
@@ -233,7 +236,7 @@ export function ProjectForm({
           </div>
           {project && admin && (
             <div className="max-w-105">
-              <Field label="Preview address" name="preview" optional error={errors.preview} hint="The client sees it as a button on the project page.">
+              <Field label={e.preview} name="preview" optional error={errors.preview} hint={e.previewHint}>
                 <InputGroup className="h-12 rounded-xl has-[[data-slot=input-group-control]:focus-visible]:border-ink has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:ring-0">
                   <InputGroupInput
                     id="preview"
@@ -243,7 +246,7 @@ export function ProjectForm({
                     autoCapitalize="none"
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder="my-project"
+                    placeholder={e.previewExample}
                     aria-invalid={Boolean(errors.preview)}
                     className="h-full px-3.75 text-[16px] md:text-[16px]"
                   />
@@ -270,21 +273,21 @@ export function ProjectForm({
               aria-hidden
               className="size-4.5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/button:-translate-x-0.5 motion-reduce:transition-none"
             />
-            Back
+            {t.back}
           </Button>
         ) : (
           <Button size="lg" variant="secondary" className={actionClass} asChild>
-            <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"}>Cancel</Link>
+            <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"}>{p.cancel}</Link>
           </Button>
         )}
         <div className="flex items-center gap-2">
-          {project && step < last && (
+          {project && step < LAST && (
             <Button type="button" size="lg" variant="secondary" onClick={next} className={actionClass}>
-              Next
+              {t.next}
             </Button>
           )}
           <Button type="submit" size="lg" disabled={pending} className={actionClass}>
-            {project ? (pending ? "Saving…" : "Save changes") : step === last ? (pending ? "Sending…" : "Send brief") : "Next"}
+            {project ? (pending ? e.saving : e.save) : step === LAST ? (pending ? t.sending : t.send) : t.next}
             {!project && !pending && (
               <HugeiconsIcon
                 icon={ArrowRight02Icon}

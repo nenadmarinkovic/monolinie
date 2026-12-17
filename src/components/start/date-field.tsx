@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { deAT } from "react-day-picker/locale/de-AT";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
+import { useLang } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { inputClass } from "@/components/start/styles";
+import { DATE_LOCALE } from "@/lib/i18n";
+import { DATE_FIELD } from "@/text/start";
 import { cn } from "cn";
-
-const display = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 function toValue(date: Date) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -21,7 +23,7 @@ export function DateField({
   id,
   name,
   invalid,
-  placeholder = "Pick a date",
+  placeholder: custom,
   defaultValue,
   past = false,
   label,
@@ -38,6 +40,10 @@ export function DateField({
   className?: string;
   onChange?: (value: string) => void;
 }) {
+  const lang = useLang();
+  const t = DATE_FIELD[lang];
+  const display = new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: "numeric", month: "long", year: "numeric" });
+  const placeholder = custom ?? t.pick;
   const [date, setDate] = useState<Date | undefined>(() => {
     if (!defaultValue) return undefined;
     const [y, m, d] = defaultValue.split("-").map(Number);
@@ -89,12 +95,13 @@ export function DateField({
           defaultMonth={date ?? today}
           startMonth={past ? undefined : today}
           disabled={!past && today ? { before: today } : undefined}
+          locale={lang === "de" ? deAT : undefined}
           weekStartsOn={1}
           className="[--cell-radius:var(--radius-lg)] [--cell-size:--spacing(10)]"
         />
         {date && (
           <Button type="button" variant="ghost" size="sm" onClick={() => select(undefined)} className="self-start text-muted-foreground hover:text-ink">
-            Clear date
+            {t.clear}
           </Button>
         )}
       </PopoverContent>

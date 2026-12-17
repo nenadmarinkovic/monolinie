@@ -248,6 +248,7 @@ model Brief {
   goals       String?
   budget      String?
   deadline    DateTime?
+  locale      String      @default("en")
   ipAddress   String?     @map("ip_address")
   expiresAt   DateTime    @map("expires_at")
   confirmedAt DateTime?   @map("confirmed_at")

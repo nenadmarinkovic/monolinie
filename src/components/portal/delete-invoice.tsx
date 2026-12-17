@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
+import { useText } from "@/components/lang-provider";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -17,15 +18,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { deleteInvoice } from "@/lib/invoice-actions";
+import { INVOICES, PORTAL } from "@/text/portal";
 
 export function DeleteInvoice({ invoiceId, number }: { invoiceId: string; number: string }) {
+  const t = useText(INVOICES);
+  const p = useText(PORTAL);
   const [pending, startTransition] = useTransition();
 
   function remove() {
     startTransition(async () => {
       const result = await deleteInvoice(invoiceId).catch(() => ({
         ok: false as const,
-        message: "That didn’t work. Check your connection and try again.",
+        message: t.deleteFailed,
       }));
       if (!result.ok) toast.error(result.message);
     });
@@ -39,7 +43,7 @@ export function DeleteInvoice({ invoiceId, number }: { invoiceId: string; number
           variant="ghost"
           size="icon-sm"
           disabled={pending}
-          aria-label={`Delete invoice ${number}`}
+          aria-label={t.deleteOne(number)}
           className="border-0 text-muted-foreground hover:text-ink"
         >
           <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} aria-hidden className="size-4.25" />
@@ -47,14 +51,14 @@ export function DeleteInvoice({ invoiceId, number }: { invoiceId: string; number
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete this invoice?</AlertDialogTitle>
-          <AlertDialogDescription>“{number}” and its PDF are removed for good, for the client too.</AlertDialogDescription>
+          <AlertDialogTitle>{t.deleteTitle}</AlertDialogTitle>
+          <AlertDialogDescription>{t.deleteDetail(number)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogAction variant="destructive" onClick={remove}>
-            Delete invoice
+            {t.deleteAction}
           </AlertDialogAction>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

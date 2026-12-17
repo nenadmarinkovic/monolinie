@@ -4,9 +4,15 @@ import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { useText } from "@/components/lang-provider"
+import { COMMON } from "@/text/common"
 import { Button } from "@/components/ui/button"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Cancel01Icon } from "@hugeicons/core-free-icons"
+
+function CloseText() {
+  return useText(COMMON).close
+}
 
 function Dialog({
   ...props
@@ -76,7 +82,7 @@ function DialogContent({
               size="icon-sm"
             >
               <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
+              <span className="sr-only"><CloseText /></span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -115,7 +121,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline"><CloseText /></Button>
         </DialogPrimitive.Close>
       )}
     </div>

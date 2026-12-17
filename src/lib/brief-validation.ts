@@ -1,7 +1,8 @@
 import "server-only";
 import { BUDGETS } from "@/lib/briefs";
-import { TYPE } from "@/lib/project-meta";
-import type { ProjectType } from "@/generated/prisma/enums";
+import { getActionText } from "@/lib/lang";
+import { ProjectType } from "@/generated/prisma/enums";
+import { BRIEF } from "@/text/start";
 
 export type ProjectField = "projectName" | "type" | "typeOther" | "summary" | "goals" | "budget" | "deadline" | "preview";
 
@@ -22,10 +23,11 @@ export function formText(form: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function validateProject(
+export async function validateProject(
   form: FormData,
   options: { keepDeadline?: Date | null } = {},
-): { input: ProjectInput; errors: Partial<Record<ProjectField, string>> } {
+): Promise<{ input: ProjectInput; errors: Partial<Record<ProjectField, string>> }> {
+  const t = (await getActionText(BRIEF)).errors;
   const projectName = formText(form, "projectName");
   const type = formText(form, "type");
   const typeOther = type === "OTHER" ? formText(form, "typeOther") : "";
@@ -36,18 +38,18 @@ export function validateProject(
   const deadline = deadlineRaw ? new Date(`${deadlineRaw}T00:00:00Z`) : null;
 
   const errors: Partial<Record<ProjectField, string>> = {};
-  if (!projectName) errors.projectName = "Give the project a working title.";
-  else if (projectName.length > 120) errors.projectName = "Keep the title under 120 characters.";
-  if (!Object.hasOwn(TYPE, type)) errors.type = "Pick what you need.";
-  else if (type === "OTHER" && !typeOther) errors.typeOther = "Describe what you have in mind.";
-  else if (typeOther.length > 120) errors.typeOther = "Keep it under 120 characters.";
-  if (!summary) errors.summary = "Describe what it’s about.";
-  else if (summary.length > 5000) errors.summary = "Keep it under 5,000 characters.";
-  if (goals.length > 5000) errors.goals = "Keep it under 5,000 characters.";
-  if (budget && !(BUDGETS as readonly string[]).includes(budget)) errors.budget = "Pick a budget range.";
+  if (!projectName) errors.projectName = t.projectName;
+  else if (projectName.length > 120) errors.projectName = t.projectNameLong;
+  if (!Object.hasOwn(ProjectType, type)) errors.type = t.type;
+  else if (type === "OTHER" && !typeOther) errors.typeOther = t.typeOther;
+  else if (typeOther.length > 120) errors.typeOther = t.under120;
+  if (!summary) errors.summary = t.summary;
+  else if (summary.length > 5000) errors.summary = t.under5000;
+  if (goals.length > 5000) errors.goals = t.under5000;
+  if (budget && !(BUDGETS as readonly string[]).includes(budget)) errors.budget = t.budget;
   const unchanged = deadline && options.keepDeadline && deadline.getTime() === options.keepDeadline.getTime();
   if (deadline && !unchanged && (Number.isNaN(deadline.getTime()) || deadline.getTime() < Date.now() - 24 * HOUR)) {
-    errors.deadline = "Pick a date in the future.";
+    errors.deadline = t.deadline;
   }
 
   return {

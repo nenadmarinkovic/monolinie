@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
+import { useText } from "@/components/lang-provider";
 import { textareaClass } from "@/components/start/styles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,11 +11,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { markRead, type MessageResult, sendMessage } from "@/lib/message-actions";
 import type { ConversationMessage } from "@/lib/messages";
+import { MESSAGES, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
 const RECENT = 8;
 
 export function Conversation({ projectId, messages, unread }: { projectId: string; messages: ConversationMessage[]; unread: number }) {
+  const t = useText(MESSAGES);
   const show = useSearchParams().get("show") === "messages";
   const card = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -42,16 +45,16 @@ export function Conversation({ projectId, messages, unread }: { projectId: strin
   return (
     <Card ref={card} className="scroll-mt-[calc(var(--head)+1rem)] gap-5 py-6">
       <CardHeader className="px-6">
-        <CardTitle>Messages</CardTitle>
+        <CardTitle>{t.title}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6 px-6">
         {messages.length === 0 ? (
-          <p className="text-[15px] text-muted-foreground">No messages yet. Questions, feedback and decisions can go here.</p>
+          <p className="text-[15px] text-muted-foreground">{t.start}</p>
         ) : (
           <div className="flex flex-col gap-4">
             {hidden > 0 && (
               <Button type="button" variant="secondary" size="sm" className="self-center" onClick={() => setExpanded(true)}>
-                Show {hidden} earlier {hidden === 1 ? "message" : "messages"}
+                {t.earlier(hidden)}
               </Button>
             )}
             <ol className="flex flex-col">
@@ -69,7 +72,7 @@ export function Conversation({ projectId, messages, unread }: { projectId: strin
                     {message.body}
                   </p>
                   <p className={cn("px-1 text-[14px] text-muted-foreground tabular-nums", !message.last && "sr-only")}>
-                    {message.mine ? "You" : message.author} · {message.time}
+                    {message.mine ? t.you : message.author} · {message.time}
                   </p>
                 </li>
               ))}
@@ -84,6 +87,8 @@ export function Conversation({ projectId, messages, unread }: { projectId: strin
 }
 
 function Composer({ projectId }: { projectId: string }) {
+  const t = useText(MESSAGES);
+  const p = useText(PORTAL);
   const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -99,7 +104,7 @@ function Composer({ projectId }: { projectId: string }) {
         const data = new FormData(event.currentTarget);
         startTransition(async () => {
           const result = await sendMessage(projectId, data).catch(
-            (): MessageResult => ({ ok: false, message: "That didn’t send. Check your connection and try again." }),
+            (): MessageResult => ({ ok: false, message: p.notSent }),
           );
           if (!result.ok) return setError(result.message);
           setError(null);
@@ -109,21 +114,21 @@ function Composer({ projectId }: { projectId: string }) {
       className="flex flex-col items-start gap-3"
     >
       <Label htmlFor="message" className="sr-only">
-        Message
+        {t.message}
       </Label>
       <Textarea
         id="message"
         name="message"
         maxLength={5000}
         readOnly={pending}
-        placeholder="Write a message"
+        placeholder={t.write}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "message-error" : undefined}
         className={cn(textareaClass, "field-sizing-content max-h-80 min-h-24 resize-none")}
       />
       {error && <FieldError id="message-error">{error}</FieldError>}
       <Button type="submit" disabled={pending}>
-        {pending ? "Sending…" : "Send message"}
+        {pending ? p.sending : t.send}
       </Button>
     </form>
   );

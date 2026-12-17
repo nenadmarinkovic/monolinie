@@ -1,7 +1,11 @@
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { getText } from "@/lib/lang";
+import { LEGAL } from "@/text/legal";
 
-export function LegalPage({ title, updated, intro, children }: { title: string; updated: string; intro?: React.ReactNode; children: React.ReactNode }) {
+export async function LegalPage({ title, updated, intro, children }: { title: string; updated: string; intro?: React.ReactNode; children: React.ReactNode }) {
+  const t = await getText(LEGAL);
+
   return (
     <>
       <Header />
@@ -9,7 +13,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
         <h1 className="font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
           {title}
         </h1>
-        <p className="mt-4 text-[15px] text-muted-foreground">Last updated {updated}</p>
+        <p className="mt-4 text-[15px] text-muted-foreground">{t.updated} {updated}</p>
         {intro && <div className="mt-8 max-w-[38em] text-[clamp(17px,1.4vw,20px)] leading-normal text-muted-foreground">{intro}</div>}
         <div className="mt-14 max-w-240 max-sm:mt-10">{children}</div>
       </main>

@@ -1,11 +1,12 @@
 import "server-only";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { magicLink, twoFactor } from "better-auth/plugins";
 import { BRIEF_COOKIE, attachBriefToNewUser, isPendingBriefFor } from "@/lib/briefs";
 import { sendMail } from "@/lib/mail";
 import { signInLinkEmail } from "@/lib/auth-emails";
+import { LANG_COOKIE, toLang } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
 
 const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
@@ -48,13 +49,21 @@ export const auth = betterAuth({
       expiresIn: 15 * 60,
       storeToken: "hashed",
       sendMagicLink: async ({ email, url }) => {
-        const user = await prisma.user.findUnique({ where: { email }, select: { name: true } });
+        const user = await prisma.user.findUnique({ where: { email }, select: { name: true, locale: true } });
         if (!user) return;
-        await sendMail({ to: { email, name: user.name }, ...signInLinkEmail(user.name, url) });
+        await sendMail({ to: { email, name: user.name }, ...signInLinkEmail(user.name, url, toLang(user.locale)) });
       },
     }),
     twoFactor({ issuer: "Monolinie", allowPasswordless: true }),
   ],
+  hooks: {
+    after: createAuthMiddleware(async (context) => {
+      const created = context.context.newSession;
+      if (!created || !/^\/(sign-in|callback|magic-link|two-factor)/.test(context.path)) return;
+      const user = await prisma.user.findUnique({ where: { id: created.user.id }, select: { locale: true } });
+      context.setCookie(LANG_COOKIE, toLang(user?.locale), { path: "/", maxAge: 365 * 24 * 60 * 60, sameSite: "lax" });
+    }),
+  },
   databaseHooks: {
     user: {
       create: {

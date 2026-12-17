@@ -1,9 +1,11 @@
-export const NAV_LINKS = [
-  { href: "/#services", label: "Services" },
-  { href: "/#process", label: "Process" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#contact", label: "Contact" },
-];
+import { type Lang, sitePath } from "@/lib/i18n";
+import { COMMON } from "@/text/common";
+
+const SECTIONS = ["services", "process", "pricing", "contact"] as const;
+
+export function navLinks(lang: Lang) {
+  return SECTIONS.map((section) => ({ href: sitePath(lang, `/#${section}`), label: COMMON[lang].nav[section] }));
+}
 
 export const CONTACT_EMAIL = "hello@monolinie.com";
 
@@ -20,7 +22,7 @@ export const STUDIO = {
   street: "Musterstraße 1",
   postcode: "1010",
   city: "Wien",
-  country: "Austria",
+  country: { en: "Austria", de: "Österreich" },
   phone: "+43 1 234 56 78",
 };
 

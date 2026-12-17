@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { QrCode } from "@/components/settings/qr-code";
 import { authClient } from "@/lib/auth-client";
+import { SETTINGS } from "@/text/settings";
 
 type Stage =
   | { name: "idle" }
@@ -19,15 +21,17 @@ function secretFrom(uri: string) {
   return new URL(uri).searchParams.get("secret") ?? "";
 }
 
-function passwordError(error: { code?: string; message?: string }) {
-  return error.code === "INVALID_PASSWORD" ? "That password is incorrect." : (error.message ?? "Something went wrong. Please try again.");
-}
-
 export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassword: boolean }) {
+  const s = useText(SETTINGS);
+  const t = s.twoFactor;
   const router = useRouter();
   const [stage, setStage] = useState<Stage>({ name: "idle" });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  function passwordError(error: { code?: string }) {
+    return error.code === "INVALID_PASSWORD" ? s.wrongPassword : s.failed;
+  }
 
   function reset() {
     setStage({ name: "idle" });
@@ -42,7 +46,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
       const { data, error } = await authClient.twoFactor.enable(body);
       setPending(false);
       if (error) return setError(passwordError(error));
-      if (data.method !== "totp") return setError("Something went wrong. Please try again.");
+      if (data.method !== "totp") return setError(s.failed);
       setStage({ name: "scan", uri: data.totpURI, backupCodes: data.backupCodes });
       return;
     }
@@ -51,7 +55,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
       setPending(false);
       if (error) return setError(passwordError(error));
       reset();
-      toast.success("Two-factor authentication turned off");
+      toast.success(t.off);
       router.refresh();
       return;
     }
@@ -77,13 +81,13 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
     setError(null);
     const { error } = await authClient.twoFactor.verifyTotp({ code });
     setPending(false);
-    if (error) return setError("That code isn’t right. Check your app and try again.");
+    if (error) return setError(t.codeWrong);
     setStage({ name: "codes", backupCodes });
-    toast.success("Two-factor authentication is on");
+    toast.success(t.on);
   }
 
   if (stage.name === "confirm") {
-    const label = { enable: "Continue", disable: "Turn off", codes: "Create new codes" }[stage.action];
+    const label = { enable: t.continue, disable: t.turnOff, codes: t.createCodes }[stage.action];
     return (
       <form
         onSubmit={(e) => {
@@ -93,16 +97,16 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
       >
         <FieldGroup>
           <Field>
-            <FieldLabel htmlFor="two-factor-password">Enter your password to continue</FieldLabel>
+            <FieldLabel htmlFor="two-factor-password">{t.password}</FieldLabel>
             <Input id="two-factor-password" name="password" type="password" required autoComplete="current-password" autoFocus />
           </Field>
           {error && <FieldError>{error}</FieldError>}
           <div className="flex gap-2">
             <Button type="submit" variant={stage.action === "disable" ? "destructive" : "default"} disabled={pending}>
-              {pending ? "Checking…" : label}
+              {pending ? s.checking : label}
             </Button>
             <Button type="button" variant="ghost" onClick={reset}>
-              Cancel
+              {s.cancel}
             </Button>
           </div>
         </FieldGroup>
@@ -117,13 +121,13 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <QrCode value={stage.uri} className="size-40 shrink-0 rounded-lg ring-1 ring-border" />
             <div className="flex flex-col gap-2 text-[15px]">
-              <p>Scan this code with an authenticator app, such as 1Password, Google Authenticator or your phone’s password manager.</p>
-              <p className="text-muted-foreground">Can’t scan it? Enter this key instead:</p>
+              <p>{t.scan}</p>
+              <p className="text-muted-foreground">{t.key}</p>
               <code className="w-fit rounded-md bg-muted px-2 py-1 font-mono text-[14px] break-all select-all">{secretFrom(stage.uri)}</code>
             </div>
           </div>
           <Field>
-            <FieldLabel htmlFor="two-factor-code">Code from the app</FieldLabel>
+            <FieldLabel htmlFor="two-factor-code">{t.code}</FieldLabel>
             <Input
               id="two-factor-code"
               name="code"
@@ -133,15 +137,15 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
               pattern="\s*\d{3}\s*\d{3}\s*"
               className="max-w-40 tracking-[0.2em] tabular-nums"
             />
-            <FieldDescription>Enter the 6-digit code to finish setting up.</FieldDescription>
+            <FieldDescription>{t.codeHint}</FieldDescription>
           </Field>
           {error && <FieldError>{error}</FieldError>}
           <div className="flex gap-2">
             <Button type="submit" disabled={pending}>
-              {pending ? "Checking…" : "Turn on"}
+              {pending ? s.checking : t.turnOn}
             </Button>
             <Button type="button" variant="ghost" onClick={reset}>
-              Cancel
+              {s.cancel}
             </Button>
           </div>
         </FieldGroup>
@@ -153,7 +157,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
     return (
       <div className="flex flex-col gap-5">
         <p className="text-[15px]">
-          Save these backup codes somewhere safe. Each one works once, if you lose access to your authenticator app.
+          {t.save}
         </p>
         <ul className="grid w-fit grid-cols-2 gap-x-8 gap-y-1.5 rounded-lg bg-muted px-5 py-4 font-mono text-[14px] tabular-nums select-all">
           {stage.backupCodes.map((code) => (
@@ -165,10 +169,10 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
             variant="outline"
             onClick={async () => {
               await navigator.clipboard.writeText(stage.backupCodes.join("\n"));
-              toast.success("Backup codes copied");
+              toast.success(t.copied);
             }}
           >
-            Copy codes
+            {t.copy}
           </Button>
           <Button
             onClick={() => {
@@ -176,7 +180,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
               router.refresh();
             }}
           >
-            Done
+            {t.done}
           </Button>
         </div>
       </div>
@@ -189,7 +193,7 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
         {error && <FieldError>{error}</FieldError>}
         <div>
           <Button onClick={() => start("enable")} disabled={pending}>
-            Set up two-factor authentication
+            {t.setUp}
           </Button>
         </div>
       </div>
@@ -200,15 +204,15 @@ export function TwoFactor({ enabled, hasPassword }: { enabled: boolean; hasPassw
     <div className="flex flex-col gap-4">
       <p className="flex items-start gap-2 text-[15px] leading-normal text-pretty">
         <span aria-hidden className="mt-[0.45em] size-2 shrink-0 rounded-full bg-[#76b05c]" />
-        On. Signing in with your password also asks for a code from your authenticator app.
+        {t.active}
       </p>
       {error && <FieldError>{error}</FieldError>}
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => start("codes")} disabled={pending}>
-          New backup codes
+          {t.newCodes}
         </Button>
         <Button variant="destructive" onClick={() => start("disable")} disabled={pending}>
-          Turn off
+          {t.turnOff}
         </Button>
       </div>
     </div>

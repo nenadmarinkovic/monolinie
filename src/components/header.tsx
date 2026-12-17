@@ -4,17 +4,20 @@ import { Logo } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { NAV_LINKS } from "@/lib/nav";
+import { getLang, getText } from "@/lib/lang";
+import { navLinks } from "@/lib/nav";
 import { getCurrentUser } from "@/lib/session";
 import { HomeLink } from "@/components/site/home-link";
 import { SiteMenu } from "@/components/site/site-menu";
 import { StartLink } from "@/components/site/start-link";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
+import { COMMON } from "@/text/common";
 
-function PortalLink() {
+async function PortalLink() {
+  const t = await getText(COMMON);
   return (
     <Link href="/portal" className={NAV_ITEM}>
-      Client portal
+      {t.clientPortal}
     </Link>
   );
 }
@@ -23,14 +26,13 @@ async function Account() {
   const user = await getCurrentUser();
   if (!user) return <PortalLink />;
 
+  const t = await getText(COMMON);
   const firstName = user.name.split(" ")[0] || user.email;
 
   return (
-    <Link href="/portal" className={NAV_ITEM} title={`Signed in as ${user.email}`}>
+    <Link href="/portal" className={NAV_ITEM} title={t.signedInAs(user.email)}>
       <span aria-hidden className="size-2 rounded-full bg-ink" />
-      <span>
-        {firstName}’s portal
-      </span>
+      <span>{t.portalOf(firstName)}</span>
     </Link>
   );
 }
@@ -46,15 +48,17 @@ async function Menu() {
   return <SiteMenu portalName={user ? user.name.split(" ")[0] || user.email : undefined} />;
 }
 
-export function Header() {
+export async function Header() {
+  const lang = await getLang();
+
   return (
     <header className={HEADER_BAR}>
       <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
         <Logo className="size-9" />
       </HomeLink>
-      <nav aria-label="Main" className="hidden lg:block">
+      <nav aria-label={COMMON[lang].main} className="hidden lg:block">
         <ul className="flex items-center gap-1">
-          {NAV_LINKS.map((link) => (
+          {navLinks(lang).map((link) => (
             <li key={link.href}>
               <a href={link.href} className={NAV_ITEM}>
                 {link.label}

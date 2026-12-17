@@ -1,47 +1,39 @@
 import type { InvoiceStatus, MilestoneStatus, ProjectStatus, ProjectType, RequestStatus } from "@/generated/prisma/enums";
+import { DATE_LOCALE, type Lang } from "@/lib/i18n";
+import { LABELS } from "@/text/labels";
 
-export const STATUS: Record<ProjectStatus, { label: string; tone: string }> = {
-  REQUESTED: { label: "Requested", tone: "[--tone:#8b90a0]" },
-  PROPOSAL: { label: "Proposal", tone: "[--tone:#a56bd0]" },
-  ACTIVE: { label: "In progress", tone: "[--tone:#57a33d]" },
-  REVIEW: { label: "In review", tone: "[--tone:#5b84f1]" },
-  COMPLETED: { label: "Completed", tone: "[--tone:var(--ink)]" },
-  PAUSED: { label: "Paused", tone: "[--tone:#e5754f]" },
+export const STATUS_TONE: Record<ProjectStatus, string> = {
+  REQUESTED: "[--tone:#8b90a0]",
+  PROPOSAL: "[--tone:#a56bd0]",
+  ACTIVE: "[--tone:#57a33d]",
+  REVIEW: "[--tone:#5b84f1]",
+  COMPLETED: "[--tone:var(--ink)]",
+  PAUSED: "[--tone:#e5754f]",
 };
 
-export const TYPE: Record<ProjectType, string> = {
-  WEBSITE: "Website",
-  SHOP: "Online shop",
-  PLATFORM: "Platform",
-  AUTOMATION: "Automation & AI",
-  OTHER: "Other",
+export const REQUEST_TONE: Record<RequestStatus, string> = {
+  OPEN: STATUS_TONE.REVIEW,
+  IN_PROGRESS: STATUS_TONE.ACTIVE,
+  DONE: STATUS_TONE.REQUESTED,
 };
 
-export function typeLabel({ type, typeOther }: { type: ProjectType; typeOther: string | null }) {
-  return type === "OTHER" && typeOther ? typeOther : TYPE[type];
+export const INVOICE_TONE: Record<InvoiceStatus, string> = {
+  OPEN: STATUS_TONE.REVIEW,
+  PAID: STATUS_TONE.ACTIVE,
+};
+
+export function typeLabel({ type, typeOther }: { type: ProjectType; typeOther: string | null }, lang: Lang) {
+  return type === "OTHER" && typeOther ? typeOther : LABELS[lang].type[type];
 }
 
-export const MILESTONE: Record<MilestoneStatus, string> = {
-  UPCOMING: "Upcoming",
-  IN_PROGRESS: "In progress",
-  DONE: "Done",
-};
+export function typeOptions(lang: Lang) {
+  return Object.entries(LABELS[lang].type).map(([value, label]) => ({ value, label }));
+}
 
-export const REQUEST: Record<RequestStatus, { label: string; tone: string }> = {
-  OPEN: { label: "Open", tone: STATUS.REVIEW.tone },
-  IN_PROGRESS: { label: "In progress", tone: STATUS.ACTIVE.tone },
-  DONE: { label: "Done", tone: STATUS.REQUESTED.tone },
-};
-
-export const INVOICE: Record<InvoiceStatus, { label: string; tone: string }> = {
-  OPEN: { label: "Open", tone: STATUS.REVIEW.tone },
-  PAID: { label: "Paid", tone: STATUS.ACTIVE.tone },
-};
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
-
-export function formatDate(date: Date | null | undefined) {
-  return date ? dateFormat.format(date) : null;
+export function formatDate(date: Date, lang: Lang): string;
+export function formatDate(date: Date | null | undefined, lang: Lang): string | null;
+export function formatDate(date: Date | null | undefined, lang: Lang) {
+  return date ? new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: "numeric", month: "short", year: "numeric" }).format(date) : null;
 }
 
 export function toDay(date: Date | null) {

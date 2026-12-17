@@ -1,5 +1,9 @@
+"use client";
+
+import { useText } from "@/components/lang-provider";
 import type { InvoiceStatus, ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
-import { INVOICE, REQUEST, STATUS } from "@/lib/project-meta";
+import { INVOICE_TONE, REQUEST_TONE, STATUS_TONE } from "@/lib/project-meta";
+import { LABELS } from "@/text/labels";
 import { cn } from "cn";
 
 export const tagClass =
@@ -19,13 +23,13 @@ function Tag({ label, tone, className }: { label: string; tone: string; classNam
 }
 
 export function StatusBadge({ status, className }: { status: ProjectStatus; className?: string }) {
-  return <Tag {...STATUS[status]} className={className} />;
+  return <Tag label={useText(LABELS).status[status]} tone={STATUS_TONE[status]} className={className} />;
 }
 
 export function RequestBadge({ status, className }: { status: RequestStatus; className?: string }) {
-  return <Tag {...REQUEST[status]} className={className} />;
+  return <Tag label={useText(LABELS).request[status]} tone={REQUEST_TONE[status]} className={className} />;
 }
 
 export function InvoiceBadge({ status, className }: { status: InvoiceStatus; className?: string }) {
-  return <Tag {...INVOICE[status]} className={className} />;
+  return <Tag label={useText(LABELS).invoice[status]} tone={INVOICE_TONE[status]} className={className} />;
 }

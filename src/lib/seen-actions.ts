@@ -14,5 +14,5 @@ export async function markSeen(section: SeenSection, latest: number) {
   const seen = await prisma.seen.findUnique({ where: { userId_section: key } });
   if (seen && seen.seenAt >= seenAt) return;
   await prisma.seen.upsert({ where: { userId_section: key }, create: { ...key, seenAt }, update: { seenAt } });
-  revalidatePath("/(portal)/portal", "layout");
+  revalidatePath("/[lang]/(portal)/portal", "layout");
 }

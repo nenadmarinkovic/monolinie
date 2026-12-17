@@ -5,16 +5,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
+import { useLang } from "@/components/lang-provider";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR, MenuPreferences } from "@/components/menu-items";
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { authClient } from "@/lib/auth-client";
-import { NAV_LINKS } from "@/lib/nav";
+import { sitePath } from "@/lib/i18n";
+import { navLinks } from "@/lib/nav";
+import { COMMON } from "@/text/common";
 import { cn } from "cn";
 
 export function SiteMenu({ portalName }: { portalName?: string }) {
   const router = useRouter();
-  const starting = usePathname() === "/start";
+  const lang = useLang();
+  const t = COMMON[lang];
+  const start = sitePath(lang, "/start");
+  const starting = usePathname() === start;
   const [pending, startTransition] = useTransition();
 
   function signOut() {
@@ -27,7 +33,7 @@ export function SiteMenu({ portalName }: { portalName?: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav lg:hidden")}>
-        Menu
+        {t.menu}
         <HugeiconsIcon
           icon={ArrowDown01Icon}
           size={14}
@@ -36,19 +42,19 @@ export function SiteMenu({ portalName }: { portalName?: string }) {
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className={cn(MENU_CONTENT, "lg:hidden")}>
-        {NAV_LINKS.map((link) => (
+        {navLinks(lang).map((link) => (
           <DropdownMenuItem key={link.href} asChild className={MENU_ITEM}>
             <a href={link.href}>{link.label}</a>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator className={MENU_SEPARATOR} />
         <DropdownMenuItem asChild className={cn(MENU_ITEM, "sm:hidden", starting && "bg-accent font-medium")}>
-          <Link href="/start" aria-current={starting ? "page" : undefined}>
-            Start a project
+          <Link href={start} aria-current={starting ? "page" : undefined}>
+            {t.startProject}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className={MENU_ITEM}>
-          <Link href="/portal">{portalName ? `${portalName}’s portal` : "Client portal"}</Link>
+          <Link href="/portal">{portalName ? t.portalOf(portalName) : t.clientPortal}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator className={MENU_SEPARATOR} />
         <MenuPreferences icons={false} />
@@ -56,7 +62,7 @@ export function SiteMenu({ portalName }: { portalName?: string }) {
           <>
             <DropdownMenuSeparator className={MENU_SEPARATOR} />
             <DropdownMenuItem className={MENU_ITEM} disabled={pending} onSelect={signOut}>
-              Sign out
+              {t.signOut}
             </DropdownMenuItem>
           </>
         )}

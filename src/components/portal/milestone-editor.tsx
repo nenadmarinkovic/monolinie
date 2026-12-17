@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
+import { useLang, useText } from "@/components/lang-provider";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
 import { Grip, SortableList, useSortableItem } from "@/components/portal/sortable";
 import { Field } from "@/components/start/brief-fields";
@@ -27,9 +28,11 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import type { MilestoneStatus } from "@/generated/prisma/enums";
+import { MilestoneStatus } from "@/generated/prisma/enums";
 import { deleteMilestone, type ManageResult, reorderMilestones, saveMilestone, setMilestoneStatus } from "@/lib/manage-actions";
-import { formatDate, MILESTONE, progress } from "@/lib/project-meta";
+import { formatDate, progress } from "@/lib/project-meta";
+import { LABELS } from "@/text/labels";
+import { MILESTONES, PORTAL, PROJECT } from "@/text/portal";
 import { cn } from "cn";
 
 export type EditableMilestone = {
@@ -42,9 +45,10 @@ export type EditableMilestone = {
 
 const ICON_BUTTON = "border-0 text-muted-foreground hover:text-ink";
 
-const OFFLINE = "That didn’t save. Check your connection and try again.";
-
 export function MilestoneEditor({ projectId, milestones }: { projectId: string; milestones: EditableMilestone[] }) {
+  const t = useText(MILESTONES);
+  const p = useText(PORTAL);
+  const { done: doneOf } = useText(PROJECT);
   const [items, setItems] = useState(milestones);
   const [seen, setSeen] = useState(milestones);
   const [editing, setEditing] = useState<string | null>(null);
@@ -60,7 +64,7 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
   function change(next: EditableMilestone[], action: () => Promise<ManageResult>) {
     setItems(next);
     startTransition(async () => {
-      const result = await action().catch((): ManageResult => ({ ok: false, message: OFFLINE }));
+      const result = await action().catch((): ManageResult => ({ ok: false, message: p.offline }));
       if (result.ok) return;
       setItems(milestones);
       toast.error(result.message);
@@ -71,22 +75,22 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
     <Card className="gap-5 py-6">
       <CardHeader className="px-6">
         <CardTitle className="flex items-baseline justify-between gap-4">
-          Milestones
+          {p.milestones}
           {total > 0 && (
             <span className="text-[15px] font-normal text-muted-foreground tabular-nums">
-              {done} of {total} done
+              {doneOf(done, total)}
             </span>
           )}
         </CardTitle>
-        {total > 0 && <Progress value={percent} className="mt-3" aria-label={`${percent}% complete`} />}
+        {total > 0 && <Progress value={percent} className="mt-3" aria-label={p.complete(percent)} />}
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-6">
         {total === 0 && editing !== "new" && (
-          <p className="text-[15px] text-muted-foreground">No milestones yet. Add the first one to show the client what comes next.</p>
+          <p className="text-[15px] text-muted-foreground">{t.empty}</p>
         )}
         <SortableList
           ids={items.map((item) => item.id)}
-          label={(id) => items.find((item) => item.id === id)?.title ?? "Milestone"}
+          label={(id) => items.find((item) => item.id === id)?.title ?? t.one}
           disabled={editing !== null}
           onReorder={(ids) =>
             change(
@@ -134,7 +138,7 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
         ) : (
           <Button variant="secondary" size="sm" className="self-start" disabled={editing !== null} onClick={() => setEditing("new")}>
             <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
-            Add milestone
+            {t.add}
           </Button>
         )}
       </CardContent>
@@ -153,6 +157,9 @@ function MilestoneRow({
   onEdit: () => void;
   onStatus: (status: MilestoneStatus) => void;
 }) {
+  const lang = useLang();
+  const t = MILESTONES[lang];
+  const stages = LABELS[lang].milestone;
   const { setNodeRef, setActivatorNodeRef, style, handle, dragging } = useSortableItem(milestone.id);
 
   return (
@@ -168,7 +175,7 @@ function MilestoneRow({
         ref={setActivatorNodeRef}
         {...handle}
         disabled={locked}
-        aria-label={`Move ${milestone.title}`}
+        aria-label={t.move(milestone.title)}
         className={cn(ICON_BUTTON, "w-6 cursor-grab touch-none active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
       >
         <Grip className="size-4.5" />
@@ -179,17 +186,17 @@ function MilestoneRow({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={`${MILESTONE[milestone.status]}. Change status of ${milestone.title}`}
+            aria-label={t.changeStatus(stages[milestone.status], milestone.title)}
             className={ICON_BUTTON}
           >
             <MilestoneIcon status={milestone.status} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-44 rounded-xl p-1.5">
-          {(Object.keys(MILESTONE) as MilestoneStatus[]).map((status) => (
+          {Object.values(MilestoneStatus).map((status) => (
             <DropdownMenuItem key={status} onSelect={() => status !== milestone.status && onStatus(status)} className="h-9 gap-2.5 rounded-lg px-2">
               <MilestoneIcon status={status} className="size-4.5" />
-              {MILESTONE[status]}
+              {stages[status]}
               {status === milestone.status && <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} aria-hidden className="ml-auto size-4" />}
             </DropdownMenuItem>
           ))}
@@ -201,7 +208,7 @@ function MilestoneRow({
           {milestone.description && <p className="mt-0.5 text-[15px] wrap-anywhere text-muted-foreground">{milestone.description}</p>}
         </div>
         <p className="shrink-0 text-[15px] text-muted-foreground tabular-nums">
-          {milestone.dueDate ? formatDate(new Date(milestone.dueDate)) : "No date"}
+          {milestone.dueDate ? formatDate(new Date(milestone.dueDate), lang) : t.noDate}
         </p>
       </div>
       <Button
@@ -210,7 +217,7 @@ function MilestoneRow({
         size="icon-sm"
         disabled={locked}
         onClick={onEdit}
-        aria-label={`Edit ${milestone.title}`}
+        aria-label={t.editOne(milestone.title)}
         className={ICON_BUTTON}
       >
         <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden className="size-4.25" />
@@ -230,6 +237,8 @@ function MilestoneForm({
   onClose: () => void;
   onDelete?: () => void;
 }) {
+  const t = useText(MILESTONES);
+  const p = useText(PORTAL);
   const [error, setError] = useState<Extract<ManageResult, { ok: false }> | null>(null);
   const [pending, startTransition] = useTransition();
   const message = (field: "title" | "description" | "dueDate") => (error?.field === field ? error.message : undefined);
@@ -241,26 +250,26 @@ function MilestoneForm({
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         startTransition(async () => {
-          const result = await saveMilestone(projectId, milestone?.id ?? null, data).catch((): ManageResult => ({ ok: false, message: OFFLINE }));
+          const result = await saveMilestone(projectId, milestone?.id ?? null, data).catch((): ManageResult => ({ ok: false, message: p.offline }));
           if (result.ok) onClose();
           else setError(result);
         });
       }}
       className="flex flex-col gap-4 rounded-2xl bg-ink/4 p-4"
     >
-      <Field label="Title" name="title" error={message("title")}>
+      <Field label={t.title} name="title" error={message("title")}>
         <Input
           id="title"
           name="title"
           autoFocus
           defaultValue={milestone?.title}
           maxLength={120}
-          placeholder="e.g. Design system and key pages"
+          placeholder={t.example}
           aria-invalid={Boolean(message("title"))}
           className={inputClass}
         />
       </Field>
-      <Field label="Description" name="description" optional error={message("description")}>
+      <Field label={t.description} name="description" optional error={message("description")}>
         <Textarea
           id="description"
           name="description"
@@ -271,7 +280,7 @@ function MilestoneForm({
         />
       </Field>
       <div className="sm:max-w-72">
-        <Field label="Due date" name="dueDate" optional error={message("dueDate")}>
+        <Field label={t.dueDate} name="dueDate" optional error={message("dueDate")}>
           <DateField id="dueDate" name="dueDate" past defaultValue={milestone?.dueDate} invalid={Boolean(message("dueDate"))} />
         </Field>
       </div>
@@ -280,28 +289,28 @@ function MilestoneForm({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={pending}>
-          {pending ? "Saving…" : milestone ? "Save" : "Add"}
+          {pending ? t.saving : milestone ? t.save : t.addShort}
         </Button>
         <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={onClose}>
-          Cancel
+          {p.cancel}
         </Button>
         {onDelete && (
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button type="button" size="sm" variant="destructive" className="ml-auto" disabled={pending}>
-                Delete
+                {t.delete}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this milestone?</AlertDialogTitle>
-                <AlertDialogDescription>“{milestone?.title}” is removed from the project for good.</AlertDialogDescription>
+                <AlertDialogTitle>{t.deleteTitle}</AlertDialogTitle>
+                <AlertDialogDescription>{t.deleteDetail(milestone?.title ?? "")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogAction variant="destructive" onClick={onDelete}>
-                  Delete milestone
+                  {t.deleteAction}
                 </AlertDialogAction>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>

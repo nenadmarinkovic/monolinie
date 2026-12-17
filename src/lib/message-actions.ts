@@ -3,22 +3,26 @@
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { formText } from "@/lib/brief-validation";
+import { toLang } from "@/lib/i18n";
+import { getActionText } from "@/lib/lang";
 import { sendMail } from "@/lib/mail";
 import { newMessageEmail, portalURL } from "@/lib/portal-emails";
 import { prisma } from "@/lib/prisma";
 import { scope } from "@/lib/projects";
 import { type CurrentUser, getCurrentUser } from "@/lib/session";
+import { ACTIONS } from "@/text/portal";
 
 export type MessageResult = { ok: true } | { ok: false; message: string };
 
 export async function sendMessage(projectId: string, form: FormData): Promise<MessageResult> {
+  const t = await getActionText(ACTIONS);
   const user = await getCurrentUser();
-  if (!user) return { ok: false, message: "You’re signed out. Sign in and try again." };
+  if (!user) return { ok: false, message: t.signedOut };
 
   const id = String(projectId);
   const body = formText(form, "message");
-  if (!body) return { ok: false, message: "Write a message first." };
-  if (body.length > 5000) return { ok: false, message: "Keep it under 5,000 characters." };
+  if (!body) return { ok: false, message: t.writeFirst };
+  if (body.length > 5000) return { ok: false, message: t.under5000 };
 
   const message = await prisma.$transaction(async (tx) => {
     const { count } = await tx.project.updateMany({ where: { id, ...scope(user) }, data: { updatedAt: new Date() } });
@@ -31,10 +35,10 @@ export async function sendMessage(projectId: string, form: FormData): Promise<Me
     });
     return created;
   });
-  if (!message) return { ok: false, message: "That project no longer exists. Reload the page and try again." };
+  if (!message) return { ok: false, message: t.projectGone };
 
   after(() => notify(user, id, body, message.createdAt).catch((error) => console.error(error)));
-  revalidatePath("/(portal)/portal", "layout");
+  revalidatePath("/[lang]/(portal)/portal", "layout");
   return { ok: true };
 }
 
@@ -55,24 +59,24 @@ export async function markRead(projectId: string, messageId: string) {
     create: { ...key, readAt: message.createdAt },
     update: { readAt: message.createdAt },
   });
-  revalidatePath("/(portal)/portal", "layout");
+  revalidatePath("/[lang]/(portal)/portal", "layout");
 }
 
 async function notify(author: CurrentUser, projectId: string, body: string, sentAt: Date) {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
-    select: { name: true, client: { select: { id: true, name: true, email: true } } },
+    select: { name: true, client: { select: { id: true, name: true, email: true, locale: true } } },
   });
   if (!project) return;
 
   const recipients =
     author.role === "ADMIN"
       ? [project.client]
-      : await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, name: true, email: true } });
+      : await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, name: true, email: true, locale: true } });
   const url = portalURL(`/portal/projects/${projectId}?show=messages`);
 
   await Promise.all(
-    recipients.map(async ({ id, name, email }) => {
+    recipients.map(async ({ id, name, email, locale }) => {
       const read = await prisma.messageRead.findUnique({ where: { userId_projectId: { userId: id, projectId } } });
       const waiting = await prisma.message.count({
         where: { projectId, authorId: { not: id }, createdAt: { lt: sentAt, ...(read && { gt: read.readAt }) } },
@@ -80,7 +84,7 @@ async function notify(author: CurrentUser, projectId: string, body: string, sent
       if (waiting > 0) return;
       await sendMail({
         to: { email, name },
-        ...newMessageEmail({ name, author: author.name, projectName: project.name, body }, url),
+        ...newMessageEmail({ name, author: author.name, projectName: project.name, body }, url, toLang(locale)),
       });
     }),
   );

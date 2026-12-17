@@ -1,5 +1,7 @@
 import "server-only";
 import { cache } from "react";
+import { DATE_LOCALE, type Lang } from "@/lib/i18n";
+import { getLang } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { scope } from "@/lib/projects";
 import { requireUser } from "@/lib/session";
@@ -57,7 +59,7 @@ export async function getConversation(projectId: string) {
       select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } } },
     }),
   ]);
-  const format = messageTime(user.timeZone);
+  const format = messageTime(user.timeZone, await getLang());
   const messages: ConversationMessage[] = rows.map((row, index) => {
     const next = rows[index + 1];
     return {
@@ -72,8 +74,8 @@ export async function getConversation(projectId: string) {
   return { messages, unread: unread.get(projectId) ?? 0 };
 }
 
-export function messageTime(timeZone: string | null) {
-  const format = new Intl.DateTimeFormat("en-GB", {
+export function messageTime(timeZone: string | null, lang: Lang) {
+  const format = new Intl.DateTimeFormat(DATE_LOCALE[lang], {
     day: "numeric",
     month: "short",
     year: "numeric",

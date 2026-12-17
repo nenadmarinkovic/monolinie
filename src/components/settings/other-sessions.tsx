@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { SETTINGS } from "@/text/settings";
 
 export function OtherSessions() {
+  const t = useText(SETTINGS).devices;
   const [pending, setPending] = useState(false);
 
   async function signOutOthers() {
@@ -13,15 +16,15 @@ export function OtherSessions() {
     const { error } = await authClient.revokeOtherSessions();
     setPending(false);
     if (error) {
-      toast.error(error.message ?? "Couldn’t sign out other devices.");
+      toast.error(t.failed);
       return;
     }
-    toast.success("Signed out of all other devices");
+    toast.success(t.done);
   }
 
   return (
     <Button variant="outline" onClick={signOutOthers} disabled={pending}>
-      {pending ? "Signing out…" : "Sign out other devices"}
+      {pending ? t.pending : t.action}
     </Button>
   );
 }
