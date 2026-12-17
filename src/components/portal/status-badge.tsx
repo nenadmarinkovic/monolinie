@@ -1,5 +1,5 @@
-import type { ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
-import { REQUEST, STATUS } from "@/lib/project-meta";
+import type { InvoiceStatus, ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
+import { INVOICE, REQUEST, STATUS } from "@/lib/project-meta";
 import { cn } from "cn";
 
 export const tagClass =
@@ -24,4 +24,8 @@ export function StatusBadge({ status, className }: { status: ProjectStatus; clas
 
 export function RequestBadge({ status, className }: { status: RequestStatus; className?: string }) {
   return <Tag {...REQUEST[status]} className={className} />;
+}
+
+export function InvoiceBadge({ status, className }: { status: InvoiceStatus; className?: string }) {
+  return <Tag {...INVOICE[status]} className={className} />;
 }

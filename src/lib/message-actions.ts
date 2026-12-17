@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { formText } from "@/lib/brief-validation";
 import { sendMail } from "@/lib/mail";
-import { newMessageEmail } from "@/lib/message-emails";
+import { newMessageEmail, portalURL } from "@/lib/portal-emails";
 import { prisma } from "@/lib/prisma";
 import { scope } from "@/lib/projects";
 import { type CurrentUser, getCurrentUser } from "@/lib/session";
@@ -69,8 +69,7 @@ async function notify(author: CurrentUser, projectId: string, body: string, sent
     author.role === "ADMIN"
       ? [project.client]
       : await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, name: true, email: true } });
-  const baseURL = process.env.BETTER_AUTH_URL || "http://localhost:3000";
-  const url = `${baseURL}/portal/projects/${projectId}?show=messages`;
+  const url = portalURL(`/portal/projects/${projectId}?show=messages`);
 
   await Promise.all(
     recipients.map(async ({ id, name, email }) => {

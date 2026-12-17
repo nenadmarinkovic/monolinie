@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import { DateField } from "@/components/start/date-field";
 import { StatusDot, tagClass } from "@/components/portal/status-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
+import type { InvoiceStatus, ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
+import { setInvoiceStatus } from "@/lib/invoice-actions";
 import { type ManageResult, setProjectStart, setProjectStatus, setRequestStatus } from "@/lib/manage-actions";
-import { REQUEST, STATUS } from "@/lib/project-meta";
+import { INVOICE, REQUEST, STATUS } from "@/lib/project-meta";
 import { cn } from "cn";
 
 const OFFLINE: ManageResult = { ok: false, message: "That didn’t save. Check your connection and try again." };
@@ -90,6 +91,17 @@ export function RequestStatusSelect({ requestId, title, status }: { requestId: s
       options={REQUEST}
       status={status}
       save={(next) => setRequestStatus(requestId, next)}
+    />
+  );
+}
+
+export function InvoiceStatusSelect({ invoiceId, number, status }: { invoiceId: string; number: string; status: InvoiceStatus }) {
+  return (
+    <BadgeSelect
+      label={`Status of invoice ${number}`}
+      options={INVOICE}
+      status={status}
+      save={(next) => setInvoiceStatus(invoiceId, next)}
     />
   );
 }

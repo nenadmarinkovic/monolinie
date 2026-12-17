@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { formText } from "@/lib/brief-validation";
+import { sendMail } from "@/lib/mail";
+import { requestDoneEmail } from "@/lib/portal-emails";
 import { prisma } from "@/lib/prisma";
 import { MILESTONE, parseDay, REQUEST, STATUS } from "@/lib/project-meta";
 import { getCurrentUser } from "@/lib/session";
@@ -77,11 +80,23 @@ export async function setRequestStatus(requestId: string, status: RequestStatus)
   if (!(await isStudio())) return FORBIDDEN;
   if (!Object.hasOwn(REQUEST, status)) return { ok: false, message: "Pick a status from the list." };
   const id = String(requestId);
+  const request = await prisma.request.findUnique({
+    where: { id },
+    select: { title: true, project: { select: { name: true, client: { select: { name: true, email: true } } } } },
+  });
+  if (!request) return MISSING;
+
   const [{ count }] = await prisma.$transaction([
-    prisma.request.updateMany({ where: { id }, data: { status } }),
+    prisma.request.updateMany({ where: { id, status: { not: status } }, data: { status } }),
     prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
   ]);
-  return count ? done() : MISSING;
+  if (count && status === "DONE") {
+    const { name: projectName, client } = request.project;
+    after(() =>
+      sendMail({ to: client, ...requestDoneEmail({ name: client.name, projectName, title: request.title }) }).catch((error) => console.error(error)),
+    );
+  }
+  return done();
 }
 
 export async function deleteMilestone(projectId: string, milestoneId: string): Promise<ManageResult> {

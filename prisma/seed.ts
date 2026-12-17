@@ -15,7 +15,33 @@ async function user(email: string, name: string, password: string, role: "ADMIN"
   return u;
 }
 
+function samplePdf(title: string) {
+  const content = `BT /F1 24 Tf 72 760 Td (${title}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((object, index) => {
+    const offset = pdf.length;
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+    return offset;
+  });
+  const start = pdf.length;
+  const rows = offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${rows}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`;
+  return new TextEncoder().encode(pdf);
+}
+
+function day(n: number) {
+  return new Date(`${days(n).toISOString().slice(0, 10)}T00:00:00Z`);
+}
+
 async function main() {
+  await prisma.invoice.deleteMany();
   await prisma.milestone.deleteMany();
   await prisma.project.deleteMany();
   await prisma.session.deleteMany();
@@ -67,6 +93,12 @@ async function main() {
         create: [
           { userId: studio.id, readAt: days(-2) },
           { userId: lena.id, readAt: days(-2.9) },
+        ],
+      },
+      invoices: {
+        create: [
+          { number: "2026-011", cents: 630000, dueDate: day(-24), status: "PAID", paidAt: days(-27), createdAt: days(-38), file: samplePdf("Invoice 2026-011") },
+          { number: "2026-014", cents: 420000, dueDate: day(9), createdAt: days(-5), file: samplePdf("Invoice 2026-014") },
         ],
       },
     },

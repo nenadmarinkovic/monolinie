@@ -1,7 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { formText } from "@/lib/brief-validation";
+import { sendMail } from "@/lib/mail";
+import { newRequestEmail } from "@/lib/portal-emails";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
 
@@ -29,6 +32,16 @@ export async function createRequest(form: FormData): Promise<RequestResult> {
   });
   if (!saved) return { ok: false, message: "That project no longer exists. Reload the page and try again." };
 
+  after(() => notifyStudio({ projectId, author: user.name, title, description }).catch((error) => console.error(error)));
   revalidatePath("/(portal)/portal", "layout");
   return { ok: true };
+}
+
+async function notifyStudio({ projectId, ...request }: { projectId: string; author: string; title: string; description: string }) {
+  const [project, studio] = await Promise.all([
+    prisma.project.findUnique({ where: { id: projectId }, select: { name: true } }),
+    prisma.user.findMany({ where: { role: "ADMIN" }, select: { name: true, email: true } }),
+  ]);
+  if (!project) return;
+  await Promise.all(studio.map((to) => sendMail({ to, ...newRequestEmail({ ...request, name: to.name, projectName: project.name }) })));
 }
