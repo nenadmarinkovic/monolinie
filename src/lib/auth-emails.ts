@@ -27,6 +27,6 @@ export function signInLinkEmail(name: string, url: string) {
   return { subject, text, html };
 }
 
-function escape(value: string) {
+export function escape(value: string) {
   return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

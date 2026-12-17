@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { type CurrentUser, requireUser } from "@/lib/session";
 
-function scope(user: CurrentUser) {
+export function scope(user: CurrentUser) {
   return user.role === "ADMIN" ? {} : { clientId: user.id };
 }
 

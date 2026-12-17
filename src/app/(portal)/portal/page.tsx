@@ -239,7 +239,7 @@ async function OverviewBody() {
                 <li key={project.id}>
                   <Link
                     href={`/portal/projects/${project.id}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_6.5rem]"
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_7.25rem]"
                   >
                     <span className="min-w-0">
                       <span className="block truncate text-[16px] font-medium @md:text-[17px] transition-opacity group-hover:opacity-70">{project.name}</span>

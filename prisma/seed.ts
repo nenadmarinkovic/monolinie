@@ -23,7 +23,7 @@ async function main() {
   await prisma.verification.deleteMany();
   await prisma.user.deleteMany();
 
-  await user("admin@monolinie.local", "Nenad Marinković", "monolinie", "ADMIN");
+  const studio = await user("admin@monolinie.local", "Nenad Marinković", "monolinie", "ADMIN");
   const lena = await user("lena@atelier-hofer.test", "Lena Hofer", "password123", "CLIENT", "Atelier Hofer");
   const tom = await user("tom@nordlicht.test", "Tom Berger", "password123", "CLIENT", "Nordlicht Coffee");
 
@@ -54,6 +54,19 @@ async function main() {
           { title: "Show the year next to each project", createdAt: days(-1) },
           { title: "Larger images on the archive page", status: "IN_PROGRESS", createdAt: days(-4), description: "The thumbnails feel small on a wide screen." },
           { title: "Replace the portrait on the studio page", status: "DONE", createdAt: days(-12) },
+        ],
+      },
+      messages: {
+        create: [
+          { authorId: studio.id, createdAt: days(-3), body: "The archive page is on the preview now. Filters work by year, type and place." },
+          { authorId: lena.id, createdAt: days(-2.9), body: "Looks great. Could the filters stay visible while scrolling?" },
+          { authorId: studio.id, createdAt: days(-2), body: "Yes, they stick to the top now. Have a look when you have a minute." },
+        ],
+      },
+      reads: {
+        create: [
+          { userId: studio.id, readAt: days(-2) },
+          { userId: lena.id, readAt: days(-2.9) },
         ],
       },
     },

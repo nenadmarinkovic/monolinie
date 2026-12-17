@@ -15,9 +15,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MENU_CONTENT, MENU_ITEM, MENU_SEPARATOR, MenuPreferences } from "@/components/menu-items";
 import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
+import { Badge } from "@/components/ui/badge";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
 import { cn } from "cn";
+
+const MESSAGES = "/portal/messages";
 
 const ORDER = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
 
@@ -44,7 +47,16 @@ function firstName(user: PortalUser) {
   return user.name.split(" ")[0] || user.email;
 }
 
-export function PortalNav({ user }: { user: PortalUser }) {
+function Unread({ count, className }: { count: number; className?: string }) {
+  return (
+    <Badge className={cn("min-w-5 px-1.5 tabular-nums", className)}>
+      {count > 99 ? "99+" : count}
+      <span className="sr-only"> new</span>
+    </Badge>
+  );
+}
+
+export function PortalNav({ user, unread }: { user: PortalUser; unread: number }) {
   const pathname = usePathname();
   const current = PORTAL_NAV.find((item) => isCurrent(item.href, pathname));
   const settings = isCurrent("/portal/settings", pathname);
@@ -56,6 +68,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
             <span className="truncate">{current?.label ?? "Menu"}</span>
+            {unread > 0 && <Unread count={unread} />}
             <HugeiconsIcon
               icon={ArrowDown01Icon}
               size={14}
@@ -71,6 +84,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
                   <Link href={item.href} aria-current={active ? "page" : undefined}>
                     <HugeiconsIcon icon={item.icon} size={18} strokeWidth={1.8} className={active ? "text-foreground" : "text-muted-foreground"} />
                     {item.label}
+                    {item.href === MESSAGES && unread > 0 && <Unread count={unread} className="ml-auto" />}
                   </Link>
                 </DropdownMenuItem>
               );
@@ -121,6 +135,7 @@ export function PortalNav({ user }: { user: PortalUser }) {
                 >
                   {active && <NavPill />}
                   {item.label}
+                  {item.href === MESSAGES && unread > 0 && <Unread count={unread} />}
                 </Link>
               </li>
             );

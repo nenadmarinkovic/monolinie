@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
+import { Conversation } from "@/components/portal/conversation";
 import { type Detail, DetailList } from "@/components/portal/detail-list";
 import { MilestoneEditor } from "@/components/portal/milestone-editor";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
@@ -15,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { canEditProject, formatDate, MILESTONE, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
+import { getConversation } from "@/lib/messages";
 import { getProject } from "@/lib/projects";
 import { cn } from "cn";
 
@@ -161,6 +163,10 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
           </Card>
         )}
 
+        <Suspense fallback={<Skeleton className="h-76 rounded-[20px]" />}>
+          <Messages projectId={project.id} />
+        </Suspense>
+
         <Card className="gap-5 py-6">
           <CardHeader className="px-6">
             <CardTitle>Brief</CardTitle>
@@ -185,6 +191,11 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
       </div>
     </PortalPage>
   );
+}
+
+async function Messages({ projectId }: { projectId: string }) {
+  const { messages, unread } = await getConversation(projectId);
+  return <Conversation projectId={projectId} messages={messages} unread={unread} />;
 }
 
 function ProjectSkeleton() {

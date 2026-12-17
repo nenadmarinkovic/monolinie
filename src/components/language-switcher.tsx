@@ -41,9 +41,10 @@ export function LanguageSwitcher() {
       <Button
         type="button"
         variant="ghost"
+        size="icon"
         onClick={toggle}
         aria-label={`Switch to ${next.label}`}
-        className="h-9 min-w-9 border-0 px-3 pt-px text-[14px] leading-none tracking-[0.04em] uppercase hover:bg-ink/7 focus-visible:ring-3 focus-visible:ring-ink/25"
+        className="size-9 border-0 pt-px text-[14px] leading-none tracking-[0.04em] uppercase hover:bg-ink/7 focus-visible:ring-3 focus-visible:ring-ink/25"
       >
         {current.code}
       </Button>

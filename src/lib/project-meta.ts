@@ -1,12 +1,12 @@
 import type { MilestoneStatus, ProjectStatus, ProjectType, RequestStatus } from "@/generated/prisma/enums";
 
-export const STATUS: Record<ProjectStatus, { label: string; className: string }> = {
-  REQUESTED: { label: "Requested", className: "bg-muted text-muted-foreground" },
-  PROPOSAL: { label: "Proposal", className: "bg-[#c291e0]/18 text-[#6b3d8a] dark:text-[#d9bbef]" },
-  ACTIVE: { label: "In progress", className: "bg-[#76b05c]/18 text-[#2f6a1c] dark:text-[#a6d68f]" },
-  REVIEW: { label: "In review", className: "bg-[#8faeff]/20 text-[#2d4fb0] dark:text-[#b8cbff]" },
-  COMPLETED: { label: "Completed", className: "bg-foreground/8 text-foreground" },
-  PAUSED: { label: "Paused", className: "bg-[#f0957a]/18 text-[#a2462b] dark:text-[#f6b8a5]" },
+export const STATUS: Record<ProjectStatus, { label: string; tone: string }> = {
+  REQUESTED: { label: "Requested", tone: "[--tone:#8b90a0]" },
+  PROPOSAL: { label: "Proposal", tone: "[--tone:#a56bd0]" },
+  ACTIVE: { label: "In progress", tone: "[--tone:#57a33d]" },
+  REVIEW: { label: "In review", tone: "[--tone:#5b84f1]" },
+  COMPLETED: { label: "Completed", tone: "[--tone:var(--ink)]" },
+  PAUSED: { label: "Paused", tone: "[--tone:#e5754f]" },
 };
 
 export const TYPE: Record<ProjectType, string> = {
@@ -27,10 +27,10 @@ export const MILESTONE: Record<MilestoneStatus, string> = {
   DONE: "Done",
 };
 
-export const REQUEST: Record<RequestStatus, { label: string; className: string }> = {
-  OPEN: { label: "Open", className: STATUS.REVIEW.className },
-  IN_PROGRESS: { label: "In progress", className: STATUS.ACTIVE.className },
-  DONE: { label: "Done", className: STATUS.REQUESTED.className },
+export const REQUEST: Record<RequestStatus, { label: string; tone: string }> = {
+  OPEN: { label: "Open", tone: STATUS.REVIEW.tone },
+  IN_PROGRESS: { label: "In progress", tone: STATUS.ACTIVE.tone },
+  DONE: { label: "Done", tone: STATUS.REQUESTED.tone },
 };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });

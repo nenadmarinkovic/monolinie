@@ -8,6 +8,7 @@ import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getUnread } from "@/lib/messages";
 import { requireUser } from "@/lib/session";
 
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
@@ -21,6 +22,7 @@ export default function PortalLayout({ children }: LayoutProps<"/portal">) {
 async function PortalShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const account = { name: user.name, email: user.email };
+  const unread = [...(await getUnread()).values()].reduce((sum, count) => sum + count, 0);
 
   return (
     <div className="flex min-h-svh flex-col bg-ground">
@@ -28,7 +30,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
         <Link href="/portal" aria-label="Client portal" className={HEADER_LOGO}>
           <Logo className="size-9" />
         </Link>
-        <PortalNav user={account} />
+        <PortalNav user={account} unread={unread} />
         <div className="ml-auto flex items-center gap-1 max-lg:hidden">
           <PortalAccountLinks user={account} />
           <LanguageSwitcher />
