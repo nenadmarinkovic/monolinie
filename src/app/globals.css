@@ -359,6 +359,10 @@
   background-color: color-mix(in oklab, var(--page) 78%, transparent);
 }
 
+.sky ~ main :is(.surface-card, .bg-tile) {
+  background-color: rgb(255 255 255 / 0.62);
+}
+
 .dark .sky ~ main :is(.surface-card, .bg-tile) {
   background-color: rgb(110 160 240 / 0.065);
 }
