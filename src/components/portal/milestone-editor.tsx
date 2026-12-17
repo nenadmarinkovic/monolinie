@@ -9,10 +9,24 @@ import { Grip, SortableList, useSortableItem } from "@/components/portal/sortabl
 import { Field } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
 import { inputClass, textareaClass } from "@/components/start/styles";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Textarea } from "@/components/ui/textarea";
 import type { MilestoneStatus } from "@/generated/prisma/enums";
 import { deleteMilestone, type ManageResult, reorderMilestones, saveMilestone, setMilestoneStatus } from "@/lib/manage-actions";
 import { formatDate, MILESTONE, progress } from "@/lib/project-meta";
@@ -26,8 +40,7 @@ export type EditableMilestone = {
   dueDate: string | null;
 };
 
-const ICON_BUTTON =
-  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors outline-none hover:bg-ink/6 hover:text-ink focus-visible:ring-3 focus-visible:ring-ink/25 disabled:pointer-events-none disabled:opacity-40";
+const ICON_BUTTON = "border-0 text-muted-foreground hover:text-ink";
 
 const OFFLINE = "That didn’t save. Check your connection and try again.";
 
@@ -148,19 +161,29 @@ function MilestoneRow({
       style={style}
       className={cn("flex items-start gap-2 rounded-xl py-2 pr-2 pl-1", dragging && "bg-card shadow-[0_8px_30px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--hair)]")}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon-sm"
         ref={setActivatorNodeRef}
         {...handle}
         disabled={locked}
         aria-label={`Move ${milestone.title}`}
-        className={cn(ICON_BUTTON, "w-6 cursor-grab touch-none active:cursor-grabbing")}
+        className={cn(ICON_BUTTON, "w-6 cursor-grab touch-none active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
       >
         <Grip className="size-4.5" />
-      </button>
+      </Button>
       <DropdownMenu>
-        <DropdownMenuTrigger aria-label={`${MILESTONE[milestone.status]}. Change status of ${milestone.title}`} className={ICON_BUTTON}>
-          <MilestoneIcon status={milestone.status} />
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`${MILESTONE[milestone.status]}. Change status of ${milestone.title}`}
+            className={ICON_BUTTON}
+          >
+            <MilestoneIcon status={milestone.status} />
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-44 rounded-xl p-1.5">
           {(Object.keys(MILESTONE) as MilestoneStatus[]).map((status) => (
@@ -181,9 +204,17 @@ function MilestoneRow({
           {milestone.dueDate ? formatDate(new Date(milestone.dueDate)) : "No date"}
         </p>
       </div>
-      <button type="button" disabled={locked} onClick={onEdit} aria-label={`Edit ${milestone.title}`} className={ICON_BUTTON}>
-        <HugeiconsIcon icon={PencilEdit02Icon} size={17} strokeWidth={1.8} aria-hidden />
-      </button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        disabled={locked}
+        onClick={onEdit}
+        aria-label={`Edit ${milestone.title}`}
+        className={ICON_BUTTON}
+      >
+        <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden className="size-4.25" />
+      </Button>
     </li>
   );
 }
@@ -200,7 +231,6 @@ function MilestoneForm({
   onDelete?: () => void;
 }) {
   const [error, setError] = useState<Extract<ManageResult, { ok: false }> | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
   const message = (field: "title" | "description" | "dueDate") => (error?.field === field ? error.message : undefined);
 
@@ -219,7 +249,7 @@ function MilestoneForm({
       className="flex flex-col gap-4 rounded-2xl bg-ink/4 p-4"
     >
       <Field label="Title" name="title" error={message("title")}>
-        <input
+        <Input
           id="title"
           name="title"
           autoFocus
@@ -231,7 +261,7 @@ function MilestoneForm({
         />
       </Field>
       <Field label="Description" name="description" optional error={message("description")}>
-        <textarea
+        <Textarea
           id="description"
           name="description"
           defaultValue={milestone?.description ?? undefined}
@@ -246,9 +276,7 @@ function MilestoneForm({
         </Field>
       </div>
       {error && !error.field && (
-        <p role="alert" className="text-[15px] text-danger">
-          {error.message}
-        </p>
+        <FieldError>{error.message}</FieldError>
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={pending}>
@@ -258,17 +286,25 @@ function MilestoneForm({
           Cancel
         </Button>
         {onDelete && (
-          <Button
-            type="button"
-            size="sm"
-            variant="destructive"
-            className="ml-auto"
-            disabled={pending}
-            onClick={() => (confirming ? onDelete() : setConfirming(true))}
-            onBlur={() => setConfirming(false)}
-          >
-            {confirming ? "Click again to delete" : "Delete"}
-          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button type="button" size="sm" variant="destructive" className="ml-auto" disabled={pending}>
+                Delete
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this milestone?</AlertDialogTitle>
+                <AlertDialogDescription>“{milestone?.title}” is removed from the project for good.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogAction variant="destructive" onClick={onDelete}>
+                  Delete milestone
+                </AlertDialogAction>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         )}
       </div>
     </form>

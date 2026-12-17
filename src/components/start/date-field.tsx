@@ -64,21 +64,22 @@ export function DateField({
     <Popover open={open} onOpenChange={toggle}>
       <input type="hidden" name={name} value={date ? toValue(date) : ""} />
       <PopoverTrigger asChild>
-        <button
+        <Button
           id={id}
           type="button"
+          variant="outline"
           data-invalid={invalid || undefined}
           aria-label={label && `${label}: ${date ? display.format(date) : placeholder}`}
           className={cn(
             inputClass,
-            "flex cursor-pointer items-center justify-between text-left data-invalid:shadow-[inset_0_0_0_1px_var(--danger)]",
+            "justify-between text-left font-normal data-invalid:border-danger",
             !date && "text-muted-foreground/70",
             className,
           )}
         >
           {date ? display.format(date) : placeholder}
-          <HugeiconsIcon icon={Calendar03Icon} size={18} strokeWidth={1.6} aria-hidden className="text-muted-foreground" />
-        </button>
+          <HugeiconsIcon icon={Calendar03Icon} strokeWidth={1.6} aria-hidden className="size-4.5 text-muted-foreground" />
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={8} className="w-auto rounded-2xl p-3">
         <Calendar

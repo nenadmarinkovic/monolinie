@@ -3,8 +3,12 @@
 import { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
-import { ChoiceCard } from "@/components/choice-card";
+import { ChoiceCard, RADIO_COVER } from "@/components/choice-card";
 import { labelClass, textareaClass } from "@/components/start/styles";
+import { Field as UiField, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from "@/components/ui/textarea";
 import { TYPE_DETAILS } from "@/lib/project-types";
 
 export function TypeTiles({
@@ -26,24 +30,26 @@ export function TypeTiles({
 
   return (
     <div className="@container">
-      <div role="radiogroup" aria-label="Type of project" className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
+      <RadioGroup
+        name="type"
+        aria-label="Type of project"
+        value={selected}
+        onValueChange={(value) => {
+          onClearError?.("type");
+          setSelected(value);
+          onSelect?.(value);
+        }}
+        className="grid-cols-1 gap-3 @xl:grid-cols-2"
+      >
         {types.map((type) => {
           const details = TYPE_DETAILS[type.value];
           const other = type.value === "OTHER";
           return (
             <ChoiceCard
               key={type.value}
-              name="type"
               value={type.value}
-              defaultChecked={defaultValue === type.value}
-              onChange={() => {
-                onClearError?.("type");
-                setSelected(type.value);
-                onSelect?.(type.value);
-              }}
-              onClick={(e) => {
+              onClick={() => {
                 if (!other || selected !== "OTHER") return;
-                e.currentTarget.checked = false;
                 setSelected(null);
                 onClearError?.("typeOther");
               }}
@@ -55,7 +61,7 @@ export function TypeTiles({
             />
           );
         })}
-      </div>
+      </RadioGroup>
       <Message message={errors.type} />
       {selected === "OTHER" && (
         <div className="mt-6 animate-in fade-in-0 slide-in-from-top-1 duration-300">
@@ -65,14 +71,14 @@ export function TypeTiles({
             error={errors.typeOther}
             hint="A few words are enough, e.g. a newsletter tool or a kiosk app."
           >
-            <textarea
+            <Textarea
               id="typeOther"
               name="typeOther"
               defaultValue={defaultOther ?? undefined}
               autoFocus={defaultValue !== "OTHER"}
               maxLength={120}
               aria-invalid={Boolean(errors.typeOther)}
-              className={`${textareaClass} min-h-24`}
+              className={textareaClass}
             />
           </Field>
         </div>
@@ -84,27 +90,21 @@ export function TypeTiles({
 export function BudgetPills({ budgets, defaultValue, error }: { budgets: readonly string[]; defaultValue?: string | null; error?: string }) {
   const initial = defaultValue && budgets.includes(defaultValue) ? defaultValue : "";
   return (
-    <div role="radiogroup" aria-labelledby="budget-label" className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <span id="budget-label" className={labelClass}>
         Budget
       </span>
-      <div className="flex flex-wrap gap-2">
+      <RadioGroup name="budget" aria-labelledby="budget-label" defaultValue={initial} className="flex flex-wrap gap-2">
         {[{ value: "", label: "Not sure yet" }, ...budgets.map((b) => ({ value: b, label: b }))].map((option) => (
-          <label
+          <Label
             key={option.value}
-            className="relative inline-flex h-12 cursor-pointer items-center rounded-full bg-tile px-5.5 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--hair)] transition-[background-color,color,box-shadow,scale] duration-200 ease-out select-none hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-97 has-checked:bg-ink/6 has-checked:font-medium has-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:active:scale-100"
+            className="relative inline-flex h-12 cursor-pointer items-center rounded-full bg-tile px-5.5 text-[15px] leading-normal font-normal text-ink shadow-[inset_0_0_0_1px_var(--hair)] transition-[background-color,color,box-shadow,scale] duration-200 ease-out select-none hover:shadow-[inset_0_0_0_1px_var(--ink)] active:scale-97 has-data-checked:bg-ink/6 has-data-checked:font-medium has-data-checked:shadow-[inset_0_0_0_1.5px_var(--ink)] has-focus-visible:ring-3 has-focus-visible:ring-ink/25 motion-reduce:active:scale-100"
           >
-            <input
-              type="radio"
-              name="budget"
-              value={option.value}
-              defaultChecked={option.value === initial}
-              className="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none"
-            />
+            <RadioGroupItem value={option.value} className={RADIO_COVER} />
             {option.label}
-          </label>
+          </Label>
         ))}
-      </div>
+      </RadioGroup>
       <Message message={error} />
     </div>
   );
@@ -112,11 +112,7 @@ export function BudgetPills({ budgets, defaultValue, error }: { budgets: readonl
 
 export function Message({ message }: { message?: string }) {
   if (!message) return null;
-  return (
-    <p role="alert" className="mt-3 text-[14px] text-danger">
-      {message}
-    </p>
-  );
+  return <FieldError className="mt-3 text-[14px]">{message}</FieldError>;
 }
 
 export function Field({
@@ -135,20 +131,18 @@ export function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={name} className={labelClass}>
+    <UiField>
+      <FieldLabel htmlFor={name} className={labelClass}>
         {label}
-        {optional && <span className="text-muted-foreground/60"> · optional</span>}
-      </label>
+        {optional && <span className="text-muted-foreground/60">· optional</span>}
+      </FieldLabel>
       {children}
       {error ? (
-        <p role="alert" className="text-[14px] text-danger">
-          {error}
-        </p>
+        <FieldError className="text-[14px]">{error}</FieldError>
       ) : (
-        hint && <p className="text-[14px] text-muted-foreground/80">{hint}</p>
+        hint && <FieldDescription className="mt-0 text-[14px] text-muted-foreground/80">{hint}</FieldDescription>
       )}
-    </div>
+    </UiField>
   );
 }
 

@@ -7,18 +7,17 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { GoogleMark } from "@/components/google-mark";
 import { MicrosoftMark } from "@/components/microsoft-mark";
+import { buttonClass, inputClass, labelClass } from "@/components/start/styles";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldSeparator } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { CONTACT_EMAIL } from "@/lib/nav";
 
-const input =
-  "h-12 w-full rounded-xl bg-tile px-4 text-[16px] text-ink shadow-[inset_0_0_0_1px_var(--hair)] outline-none transition-shadow placeholder:text-muted-foreground/70 focus:shadow-[inset_0_0_0_1px_var(--ink)] aria-invalid:shadow-[inset_0_0_0_1px_var(--danger)]";
-
-const button =
-  "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full text-[15px] font-medium outline-none transition-[background-color,opacity,scale] duration-200 ease-out select-none focus-visible:ring-3 focus-visible:ring-ink/25 active:scale-99 disabled:cursor-default disabled:opacity-60 motion-reduce:active:scale-100";
-
-const secondary = `${button} bg-tile text-ink shadow-[inset_0_0_0_1px_var(--hair)] hover:bg-ink/4`;
-const primary = `${button} bg-ink text-ground hover:bg-ink/88`;
-const textButton = "cursor-pointer text-[15px] text-ink underline-offset-4 outline-none transition-colors hover:text-muted-foreground focus-visible:underline disabled:opacity-60";
+const full = `${buttonClass} w-full`;
+const outline = `${full} border`;
+const textButton = "h-auto border-0 px-0 text-[15px] font-normal underline-offset-4 focus-visible:underline focus-visible:ring-0";
 
 function safeNext(raw: string | null) {
   return raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/portal";
@@ -127,9 +126,9 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
           </p>
           <p className="mt-3 text-[14px] leading-normal text-muted-foreground">Nothing there after a minute? Check your spam folder.</p>
         </div>
-        <button type="button" onClick={() => setStep("credentials")} className={secondary}>
+        <Button type="button" onClick={() => setStep("credentials")} variant="outline" size="lg" className={outline}>
           Back to sign in
-        </button>
+        </Button>
       </div>
     );
   }
@@ -137,58 +136,63 @@ export function LoginForm({ google, microsoft }: { google: boolean; microsoft: b
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <button type="button" onClick={() => social("google", google)} className={secondary}>
+        <Button type="button" onClick={() => social("google", google)} variant="outline" size="lg" className={outline}>
           <GoogleMark />
           Continue with Google
-        </button>
-        <button type="button" onClick={() => social("microsoft", microsoft)} className={secondary}>
+        </Button>
+        <Button type="button" onClick={() => social("microsoft", microsoft)} variant="outline" size="lg" className={outline}>
           <MicrosoftMark />
           Continue with Microsoft
-        </button>
+        </Button>
       </div>
-      <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
-        <span className="h-px flex-1 bg-hair" />
-        or with your email
-        <span className="h-px flex-1 bg-hair" />
-      </div>
+      <FieldSeparator className="my-0 text-[13px] *:data-[slot=field-separator-content]:px-3">or with your email</FieldSeparator>
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <label className="flex flex-col gap-2">
-          <span className="text-[14px] text-muted-foreground">Email</span>
-          <input
+        <Field>
+          <FieldLabel htmlFor="email" className={labelClass}>
+            Email
+          </FieldLabel>
+          <Input
+            id="email"
             ref={emailRef}
             name="email"
             type="email"
             required
             autoComplete="email"
             aria-invalid={message?.kind === "error"}
-            className={input}
+            className={inputClass}
           />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className="text-[14px] text-muted-foreground">Password</span>
-          <input
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="password" className={labelClass}>
+            Password
+          </FieldLabel>
+          <Input
+            id="password"
             name="password"
             type="password"
             required
             autoComplete="current-password"
             aria-invalid={message?.kind === "error"}
-            className={input}
+            className={inputClass}
           />
-        </label>
-        {message && (
-          <p role="alert" className={`text-[14px] ${message.kind === "error" ? "text-danger" : "text-muted-foreground"}`}>
-            {message.text}
-          </p>
-        )}
-        <button type="submit" disabled={pending !== null} className={`${primary} mt-2`}>
+        </Field>
+        {message &&
+          (message.kind === "error" ? (
+            <FieldError className="text-[14px]">{message.text}</FieldError>
+          ) : (
+            <FieldDescription role="status" className="mt-0 text-[14px]">
+              {message.text}
+            </FieldDescription>
+          ))}
+        <Button type="submit" disabled={pending !== null} size="lg" className={`${full} mt-2`}>
           {pending === "password" ? "Signing in…" : "Sign in"}
-        </button>
+        </Button>
         <p className="text-center text-[14px] leading-normal text-muted-foreground">
           Forgot your password, or never set one?
           <br />
-          <button type="button" onClick={sendLink} disabled={pending !== null} className={textButton}>
+          <Button type="button" onClick={sendLink} disabled={pending !== null} variant="link" className={textButton}>
             {pending === "link" ? "Sending…" : "Email me a sign-in link"}
-          </button>
+          </Button>
         </p>
       </form>
       <div className="mt-4 border-t border-hair pt-8 text-center">
@@ -253,9 +257,12 @@ function TwoFactorStep({ next, onBack }: { next: string; onBack: () => void }) {
           ? "Enter the 6-digit code from your authenticator app."
           : "Enter one of the backup codes you saved when you set up two-factor authentication."}
       </p>
-      <label className="flex flex-col gap-2">
-        <span className="text-[14px] text-muted-foreground">{mode === "totp" ? "Code" : "Backup code"}</span>
-        <input
+      <Field>
+        <FieldLabel htmlFor="code" className={labelClass}>
+          {mode === "totp" ? "Code" : "Backup code"}
+        </FieldLabel>
+        <Input
+          id="code"
           key={mode}
           name="code"
           required
@@ -264,35 +271,36 @@ function TwoFactorStep({ next, onBack }: { next: string; onBack: () => void }) {
           inputMode={mode === "totp" ? "numeric" : "text"}
           pattern={mode === "totp" ? "\\s*\\d{3}\\s*\\d{3}\\s*" : undefined}
           aria-invalid={Boolean(error)}
-          className={`${input} ${mode === "totp" ? "text-center tracking-[0.3em] tabular-nums" : ""}`}
+          className={`${inputClass} ${mode === "totp" ? "text-center tracking-[0.3em] tabular-nums" : ""}`}
         />
-      </label>
-      <label className="flex items-center gap-2.5 text-[15px]">
-        <input type="checkbox" checked={trustDevice} onChange={(e) => setTrustDevice(e.target.checked)} className="size-4 accent-ink" />
-        Don’t ask again on this device for 30 days
-      </label>
+      </Field>
+      <Field orientation="horizontal" className="gap-2.5">
+        <Checkbox id="trust-device" checked={trustDevice} onCheckedChange={(checked) => setTrustDevice(checked === true)} />
+        <FieldLabel htmlFor="trust-device" className="leading-normal font-normal">
+          Don’t ask again on this device for 30 days
+        </FieldLabel>
+      </Field>
       {error && (
-        <p role="alert" className="text-[14px] text-danger">
-          {error}
-        </p>
+        <FieldError className="text-[14px]">{error}</FieldError>
       )}
-      <button type="submit" disabled={pending} className={`${primary} mt-2`}>
+      <Button type="submit" disabled={pending} size="lg" className={`${full} mt-2`}>
         {pending ? "Checking…" : "Verify"}
-      </button>
+      </Button>
       <div className="flex justify-between gap-4">
-        <button type="button" onClick={onBack} className={textButton}>
+        <Button type="button" onClick={onBack} variant="link" className={textButton}>
           Back
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => {
             setMode(mode === "totp" ? "backup" : "totp");
             setError(null);
           }}
+          variant="link"
           className={textButton}
         >
           {mode === "totp" ? "Use a backup code" : "Use your authenticator app"}
-        </button>
+        </Button>
       </div>
     </form>
   );

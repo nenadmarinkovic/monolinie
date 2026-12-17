@@ -102,7 +102,7 @@ export function StartDate({ projectId, day }: { projectId: string; day: string |
       label="Start date"
       placeholder="Not yet"
       defaultValue={day}
-      className="-mx-2.5 h-9 w-[calc(100%+1.25rem)] rounded-[10px] bg-transparent px-2.5 text-[15px] shadow-none transition-colors hover:bg-muted focus:shadow-none focus-visible:ring-4 focus-visible:ring-foreground/8 data-[state=open]:bg-muted"
+      className="-mx-2.5 h-9 w-[calc(100%+1.25rem)] rounded-[10px] border-0 bg-transparent px-2.5 text-[15px] hover:bg-muted focus-visible:ring-4 md:text-[15px] focus-visible:ring-foreground/8 data-[state=open]:bg-muted"
       onChange={(next) =>
         startTransition(async () => {
           const result = await setProjectStart(projectId, next).catch(() => OFFLINE);

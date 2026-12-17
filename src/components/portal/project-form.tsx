@@ -6,7 +6,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
-import { buttonClass, inputClass, quietButtonClass, textareaClass } from "@/components/start/styles";
+import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { Textarea } from "@/components/ui/textarea";
 import type { ProjectField } from "@/lib/brief-validation";
 import { PREVIEW_DOMAIN } from "@/lib/project-meta";
 import { createProject, type ProjectFormState, updateProject } from "@/lib/project-actions";
@@ -145,6 +150,7 @@ export function ProjectForm({
   }
 
   const current = STEPS[step];
+  const actionClass = project ? `${buttonClass} max-sm:px-4` : buttonClass;
 
   return (
     <form
@@ -176,7 +182,7 @@ export function ProjectForm({
       <Step active={step === 1}>
         <div className="flex flex-col gap-6">
           <Field label="Working title" name="projectName" error={errors.projectName}>
-            <input
+            <Input
               id="projectName"
               name="projectName"
               defaultValue={project?.name}
@@ -188,7 +194,7 @@ export function ProjectForm({
             />
           </Field>
           <Field label="What is it, and who is it for?" name="summary" error={errors.summary} hint="What should it do, and what exists today?">
-            <textarea
+            <Textarea
               id="summary"
               name="summary"
               defaultValue={project?.summary}
@@ -199,13 +205,13 @@ export function ProjectForm({
             />
           </Field>
           <Field label="Goals" name="goals" optional error={errors.goals} hint="One per line: what should be true when it’s done?">
-            <textarea
+            <Textarea
               id="goals"
               name="goals"
               defaultValue={project?.goals ?? undefined}
               maxLength={5000}
               aria-invalid={Boolean(errors.goals)}
-              className={`${textareaClass} min-h-28`}
+              className={textareaClass}
             />
           </Field>
         </div>
@@ -228,8 +234,8 @@ export function ProjectForm({
           {project && admin && (
             <div className="max-w-105">
               <Field label="Preview address" name="preview" optional error={errors.preview} hint="The client sees it as a button on the project page.">
-                <div className="relative">
-                  <input
+                <InputGroup className="h-12 rounded-xl has-[[data-slot=input-group-control]:focus-visible]:border-ink has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot][aria-invalid=true]]:ring-0">
+                  <InputGroupInput
                     id="preview"
                     name="preview"
                     defaultValue={project.preview ?? undefined}
@@ -239,12 +245,12 @@ export function ProjectForm({
                     spellCheck={false}
                     placeholder="my-project"
                     aria-invalid={Boolean(errors.preview)}
-                    className={`${inputClass} pr-36`}
+                    className="h-full px-3.75 text-[16px] md:text-[16px]"
                   />
-                  <span aria-hidden className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-[15px] text-muted-foreground">
-                    .{PREVIEW_DOMAIN}
-                  </span>
-                </div>
+                  <InputGroupAddon align="inline-end" aria-hidden>
+                    <InputGroupText>.{PREVIEW_DOMAIN}</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
               </Field>
             </div>
           )}
@@ -252,46 +258,42 @@ export function ProjectForm({
       </Step>
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="mt-8 text-[15px] text-danger">
-          {state.message}
-        </p>
+        <FieldError className="mt-8">{state.message}</FieldError>
       )}
 
       <div className="mt-10 flex items-center justify-between gap-4">
         {step > 0 ? (
-          <button type="button" onClick={() => go(step - 1)} className={quietButtonClass}>
+          <Button type="button" size="lg" variant="secondary" onClick={() => go(step - 1)} className={actionClass}>
             <HugeiconsIcon
               icon={ArrowLeft02Icon}
-              size={18}
               strokeWidth={1.8}
               aria-hidden
-              className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/quiet:-translate-x-0.5 motion-reduce:transition-none"
+              className="size-4.5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/button:-translate-x-0.5 motion-reduce:transition-none"
             />
             Back
-          </button>
+          </Button>
         ) : (
-          <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"} className={quietButtonClass}>
-            Cancel
-          </Link>
+          <Button size="lg" variant="secondary" className={actionClass} asChild>
+            <Link href={project ? `/portal/projects/${project.id}` : "/portal/projects"}>Cancel</Link>
+          </Button>
         )}
         <div className="flex items-center gap-2">
           {project && step < last && (
-            <button type="button" onClick={next} className={quietButtonClass}>
+            <Button type="button" size="lg" variant="secondary" onClick={next} className={actionClass}>
               Next
-            </button>
+            </Button>
           )}
-          <button type="submit" disabled={pending} className={`group/next ${buttonClass} bg-ink text-ground hover:bg-ink/88`}>
+          <Button type="submit" size="lg" disabled={pending} className={actionClass}>
             {project ? (pending ? "Saving…" : "Save changes") : step === last ? (pending ? "Sending…" : "Send brief") : "Next"}
             {!project && !pending && (
               <HugeiconsIcon
                 icon={ArrowRight02Icon}
-                size={18}
                 strokeWidth={1.8}
                 aria-hidden
-                className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/next:translate-x-1 motion-reduce:transition-none"
+                className="size-4.5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/button:translate-x-1 motion-reduce:transition-none"
               />
             )}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

@@ -9,6 +9,7 @@ import { MilestoneIcon } from "@/components/portal/milestone-icon";
 import { PortalPage } from "@/components/portal/page-header";
 import { StartDate, StatusSelect } from "@/components/portal/project-controls";
 import { StatusBadge } from "@/components/portal/status-badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -90,12 +91,10 @@ async function Project({ params }: { params: PageProps<"/portal/projects/[id]">[
     >
       <div className="flex flex-col gap-6">
         {project.status === "REQUESTED" && user.role === "CLIENT" && (
-          <div role="status" className="surface-soft px-6 py-5 text-[16px] leading-relaxed">
-            <p className="font-medium">Your brief has arrived.</p>
-            <p className="mt-1 text-muted-foreground">
-              You’ll get a reply with questions or a first proposal.
-            </p>
-          </div>
+          <Alert role="status">
+            <AlertTitle>Your brief has arrived.</AlertTitle>
+            <AlertDescription>You’ll get a reply with questions or a first proposal.</AlertDescription>
+          </Alert>
         )}
 
         {admin ? (

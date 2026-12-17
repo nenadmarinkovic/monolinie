@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ExistingAccountForm, ProfileForm } from "@/components/start/welcome-forms";
 import { buttonClass } from "@/components/start/styles";
+import { Button } from "@/components/ui/button";
 import { redirect } from "next/navigation";
 import { hasGoogle } from "@/lib/auth";
 import { findBrief } from "@/lib/briefs";
@@ -44,9 +45,9 @@ async function Welcome({
         <p className={lead}>
           Confirmation links work for 7 days and only once. Send your brief again and you’ll get a fresh link by email.
         </p>
-        <Link href="/start" className={`${buttonClass} mt-10 bg-ink text-ground hover:bg-ink/88`}>
-          Start your project
-        </Link>
+        <Button size="lg" className={`${buttonClass} mt-10`} asChild>
+          <Link href="/start">Start your project</Link>
+        </Button>
       </>
     );
   }
@@ -59,12 +60,9 @@ async function Welcome({
       <>
         <h1 className={title}>Already confirmed</h1>
         <p className={lead}>{result.brief.projectName} is waiting for you in the client portal.</p>
-        <Link
-          href={`/login?next=${encodeURIComponent(next)}`}
-          className={`${buttonClass} mt-10 bg-ink text-ground hover:bg-ink/88`}
-        >
-          Go to the portal
-        </Link>
+        <Button size="lg" className={`${buttonClass} mt-10`} asChild>
+          <Link href={`/login?next=${encodeURIComponent(next)}`}>Go to the portal</Link>
+        </Button>
       </>
     );
   }

@@ -7,8 +7,11 @@ import { toast } from "sonner";
 import { Field } from "@/components/start/brief-fields";
 import { inputClass, textareaClass } from "@/components/start/styles";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { createRequest, type RequestField, type RequestResult } from "@/lib/request-actions";
 import { cn } from "cn";
 
@@ -26,7 +29,9 @@ export function NewRequest({ projects }: { projects: Projects }) {
         </Button>
       </DialogTrigger>
       <DialogContent aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
-        <DialogTitle>New request</DialogTitle>
+        <DialogHeader>
+          <DialogTitle>New request</DialogTitle>
+        </DialogHeader>
         <RequestForm projects={projects} onSent={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
@@ -68,7 +73,7 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
       ) : (
         <Field label="Project" name="projectId" error={message("projectId")}>
           <Select name="projectId" onValueChange={() => clearError("projectId")}>
-            <SelectTrigger id="projectId" aria-invalid={Boolean(message("projectId"))} className={cn(inputClass, "border-0")}>
+            <SelectTrigger id="projectId" aria-invalid={Boolean(message("projectId"))} className={inputClass}>
               <SelectValue placeholder="Pick a project" />
             </SelectTrigger>
             <SelectContent>
@@ -82,7 +87,7 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
         </Field>
       )}
       <Field label="What needs to change?" name="title" error={message("title")}>
-        <input
+        <Input
           id="title"
           name="title"
           maxLength={120}
@@ -92,7 +97,7 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
         />
       </Field>
       <Field label="Details" name="description" optional error={message("description")} hint="For a fix, add the page and what you expected to happen.">
-        <textarea
+        <Textarea
           id="description"
           name="description"
           maxLength={5000}
@@ -101,11 +106,9 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
         />
       </Field>
       {error && !error.field && (
-        <p role="alert" className="text-[15px] text-danger">
-          {error.message}
-        </p>
+        <FieldError>{error.message}</FieldError>
       )}
-      <div className="flex flex-wrap gap-2">
+      <DialogFooter>
         <Button type="submit" disabled={pending}>
           {pending ? "Sending…" : "Send request"}
         </Button>
@@ -114,7 +117,7 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
             Cancel
           </Button>
         </DialogClose>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

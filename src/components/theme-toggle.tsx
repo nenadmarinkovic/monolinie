@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Hint } from "@/components/hint";
+import { Button } from "@/components/ui/button";
 
 const noSubscribe = () => () => {};
 
@@ -19,11 +20,13 @@ export function ThemeToggle() {
 
   return (
     <Hint label={label}>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         onClick={() => setTheme(dark ? "light" : "dark")}
         aria-label={label}
-        className="inline-flex size-9 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full text-ink outline-none transition-[background-color,color,scale] duration-200 ease-out select-none [-webkit-tap-highlight-color:transparent] hover:bg-ink/7 hover:text-ink focus-visible:ring-3 focus-visible:ring-ink/25 active:scale-97 active:duration-75 motion-reduce:active:scale-100"
+        className="size-9 border-0 hover:bg-ink/7 focus-visible:ring-3 focus-visible:ring-ink/25"
       >
         <svg
           viewBox="0 0 24 24"
@@ -34,7 +37,7 @@ export function ThemeToggle() {
           <path d="M12 2a10 10 0 0 0 0 20z" fill="#000" />
           <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
         </svg>
-      </button>
+      </Button>
     </Hint>
   );
 }

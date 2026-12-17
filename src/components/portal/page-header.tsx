@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { cn } from "cn";
 
 export function PortalPage({
@@ -22,17 +24,23 @@ export function PortalPage({
     <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
       <aside className="flex min-w-0 flex-col gap-8 lg:sticky lg:top-[calc(var(--head)+1.5rem)]">
         <div className="flex flex-col gap-4">
-          <div className="flex gap-2 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-            {parent && (
-              <>
-                <Link href={parent.href} className="rounded-sm transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ink/25">
-                  {parent.label}
-                </Link>
-                <span aria-hidden>/</span>
-              </>
-            )}
-            <h1 className={cn(parent && "text-ink")}>{title}</h1>
-          </div>
+          <Breadcrumb>
+            <BreadcrumbList>
+              {parent && (
+                <>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link href={parent.href}>{parent.label}</Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator>/</BreadcrumbSeparator>
+                </>
+              )}
+              <BreadcrumbItem aria-current="page">
+                <h1 className={cn(parent && "text-ink")}>{title}</h1>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
           {description && (
             <div className="max-w-[26ch] text-[1.625rem] leading-tight tracking-[-0.02em] text-pretty sm:max-lg:text-[2rem] sm:max-lg:leading-[1.2] min-[1400px]:text-[1.75rem]">
               {description}
@@ -53,8 +61,8 @@ export function PortalPage({
 
 export function EmptyState({ children }: { children: React.ReactNode }) {
   return (
-    <div className="surface-soft flex min-h-48 items-center justify-center px-6 text-center text-[16px] text-muted-foreground">
-      {children}
-    </div>
+    <Empty className="min-h-48 px-6 py-0">
+      <EmptyDescription>{children}</EmptyDescription>
+    </Empty>
   );
 }

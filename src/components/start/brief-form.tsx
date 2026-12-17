@@ -6,8 +6,13 @@ import { ArrowLeft02Icon, ArrowRight02Icon, CheckmarkCircle02Icon, CircleIcon, M
 import { type BriefField, type BriefState, submitBrief } from "@/lib/brief-actions";
 import { BudgetPills, Field, Step, StepHeading, StepNav, TypeTiles } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
-import { buttonClass, inputClass, quietButtonClass, textareaClass } from "@/components/start/styles";
+import { buttonClass, inputClass, textareaClass } from "@/components/start/styles";
 import { BODY } from "@/components/site/styles";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { CONTACT_EMAIL } from "@/lib/nav";
 
 const initialState: BriefState = { status: "idle" };
@@ -178,9 +183,7 @@ export function BriefForm({ types, budgets }: Props) {
                   <p className={`flex items-center gap-2.5 text-[18px] leading-7 font-medium ${item.status === "upcoming" ? "text-muted-foreground" : ""}`}>
                     {item.title}
                     {item.status === "current" && (
-                      <span className="inline-flex h-5.5 shrink-0 items-center rounded-full bg-ink px-2.5 text-[12px] leading-none font-medium tracking-[0.01em] text-ground">
-                        Now
-                      </span>
+                      <Badge className="h-5.5 px-2.5 text-[12px] leading-none tracking-[0.01em]">Now</Badge>
                     )}
                   </p>
                   <p className="mt-0.5 text-[16px] leading-normal text-pretty text-muted-foreground">{item.detail}</p>
@@ -234,7 +237,7 @@ export function BriefForm({ types, budgets }: Props) {
       <Step active={step === 1}>
         <div className="flex flex-col gap-6">
           <Field label="Working title" name="projectName" error={errors.projectName}>
-            <input
+            <Input
               id="projectName"
               name="projectName"
               required
@@ -245,7 +248,7 @@ export function BriefForm({ types, budgets }: Props) {
             />
           </Field>
           <Field label="What is it, and who is it for?" name="summary" error={errors.summary} hint="What should it do, and what exists today?">
-            <textarea
+            <Textarea
               id="summary"
               name="summary"
               required
@@ -255,12 +258,12 @@ export function BriefForm({ types, budgets }: Props) {
             />
           </Field>
           <Field label="Goals" name="goals" optional error={errors.goals} hint="One per line: what should be true when it’s done?">
-            <textarea
+            <Textarea
               id="goals"
               name="goals"
               maxLength={5000}
               aria-invalid={Boolean(errors.goals)}
-              className={`${textareaClass} min-h-28`}
+              className={textareaClass}
             />
           </Field>
         </div>
@@ -281,10 +284,10 @@ export function BriefForm({ types, budgets }: Props) {
         <div className="flex flex-col gap-10">
           <div className="grid grid-cols-2 gap-x-5 gap-y-6 max-sm:grid-cols-1">
             <Field label="Name" name="name" error={errors.name}>
-              <input id="name" name="name" required autoComplete="name" aria-invalid={Boolean(errors.name)} className={inputClass} />
+              <Input id="name" name="name" required autoComplete="name" aria-invalid={Boolean(errors.name)} className={inputClass} />
             </Field>
             <Field label="Email" name="email" error={errors.email}>
-              <input
+              <Input
                 id="email"
                 name="email"
                 type="email"
@@ -296,7 +299,7 @@ export function BriefForm({ types, budgets }: Props) {
             </Field>
             <div className="col-span-full">
               <Field label="Company" name="company" optional error={errors.company}>
-                <input id="company" name="company" autoComplete="organization" aria-invalid={Boolean(errors.company)} className={inputClass} />
+                <Input id="company" name="company" autoComplete="organization" aria-invalid={Boolean(errors.company)} className={inputClass} />
               </Field>
             </div>
           </div>
@@ -313,14 +316,15 @@ export function BriefForm({ types, budgets }: Props) {
               <div key={row.label} className="flex items-baseline gap-4 py-3">
                 <dt className="w-20 shrink-0 text-[14px] text-muted-foreground">{row.label}</dt>
                 <dd className={`min-w-0 flex-1 text-[15px] ${row.multiline ? "line-clamp-2 leading-snug" : "truncate"}`}>{row.value}</dd>
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   onClick={() => go(row.step)}
                   aria-label={`Edit ${row.label.toLowerCase()}`}
-                  className="shrink-0 cursor-pointer text-[14px] text-muted-foreground underline-offset-4 outline-none transition-colors hover:text-ink focus-visible:underline"
+                  className="h-auto border-0 px-0 text-[14px] font-normal text-muted-foreground underline-offset-4 hover:text-ink focus-visible:underline focus-visible:ring-0"
                 >
                   Edit
-                </button>
+                </Button>
               </div>
             ))}
           </dl>
@@ -330,46 +334,40 @@ export function BriefForm({ types, budgets }: Props) {
       <input name="website" hidden tabIndex={-1} autoComplete="off" aria-hidden />
 
       {state.status === "error" && state.message && (
-        <p role="alert" className="mt-8 text-[15px] text-danger">
-          {state.message}
-        </p>
+        <FieldError className="mt-8">{state.message}</FieldError>
       )}
 
       <div className="mt-[clamp(40px,4.6vw,64px)] flex items-center justify-between gap-4">
         {step > 0 ? (
-          <button
+          <Button
             type="button"
+            size="lg"
+            variant="secondary"
             onClick={() => go(step - 1)}
-            className={`${quietButtonClass} h-14 px-7.5 text-[16px]`}
+            className={`${buttonClass} h-14 px-7.5 text-[16px]`}
           >
             <HugeiconsIcon
               icon={ArrowLeft02Icon}
-              size={18}
               strokeWidth={1.8}
               aria-hidden
-              className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/quiet:-translate-x-0.5 motion-reduce:transition-none"
+              className="size-4.5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/button:-translate-x-0.5 motion-reduce:transition-none"
             />
             Back
-          </button>
+          </Button>
         ) : (
           <span />
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className={`group/next ${buttonClass} h-14 px-7.5 text-[16px] bg-ink text-ground hover:bg-ink/88`}
-        >
+        <Button type="submit" size="lg" disabled={pending} className={`${buttonClass} h-14 px-7.5 text-[16px]`}>
           {step === STEPS.length - 1 ? (pending ? "Sending…" : "Send brief") : step === 2 ? "Continue" : "Next"}
           {!pending && (
             <HugeiconsIcon
               icon={ArrowRight02Icon}
-              size={20}
               strokeWidth={1.8}
               aria-hidden
-              className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/next:translate-x-1 motion-reduce:transition-none"
+              className="size-5 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/button:translate-x-1 motion-reduce:transition-none"
             />
           )}
-        </button>
+        </Button>
       </div>
     </form>
   );

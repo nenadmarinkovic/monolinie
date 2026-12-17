@@ -4,6 +4,9 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { useFormStatus } from "react-dom";
 import { addToExistingAccount, createProfile, prepareGoogleSignUp, type ProfileState } from "@/lib/brief-actions";
 import { GoogleMark } from "@/components/google-mark";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel, FieldSeparator } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { buttonClass, inputClass, labelClass } from "@/components/start/styles";
 
@@ -67,15 +70,10 @@ export function ProfileForm({
   if (state.status === "created") {
     return signInError ? (
       <div className="flex flex-col gap-6">
-        <p role="alert" className="text-[15px] text-danger">
-          {signInError}
-        </p>
-        <a
-          href={`/login?next=${encodeURIComponent(`/portal/projects/${state.projectId}`)}`}
-          className={`${buttonClass} w-full bg-ink text-ground hover:bg-ink/88`}
-        >
-          Sign in
-        </a>
+        <FieldError>{signInError}</FieldError>
+        <Button size="lg" className={`${buttonClass} w-full`} asChild>
+          <a href={`/login?next=${encodeURIComponent(`/portal/projects/${state.projectId}`)}`}>Sign in</a>
+        </Button>
       </div>
     ) : (
       <p role="status" className="text-[15px] text-muted-foreground">
@@ -97,45 +95,48 @@ export function ProfileForm({
     <div className="flex flex-col gap-6">
       {google && (
         <>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="lg"
             onClick={continueWithGoogle}
             disabled={googlePending}
-            className={`${buttonClass} w-full bg-tile text-ink shadow-[inset_0_0_0_1px_var(--hair)] hover:bg-ink/4`}
+            className={`${buttonClass} w-full border`}
           >
             <GoogleMark />
             {googlePending ? "Opening Google…" : "Continue with Google"}
-          </button>
+          </Button>
           {googleMessage && (
-            <p role="alert" className="-mt-2 text-[14px] text-danger">
-              {googleMessage}
-            </p>
+            <FieldError className="-mt-2 text-[14px]">{googleMessage}</FieldError>
           )}
-          <div className="flex items-center gap-3 text-[13px] text-muted-foreground">
-            <span className="h-px flex-1 bg-hair" />
-            or set a password
-            <span className="h-px flex-1 bg-hair" />
-          </div>
+          <FieldSeparator className="my-0 text-[13px] *:data-[slot=field-separator-content]:px-3">or set a password</FieldSeparator>
         </>
       )}
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
-        <label className="flex flex-col gap-2">
-          <span className={labelClass}>Email</span>
-          <input value={email} disabled className={`${inputClass} text-muted-foreground`} />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={labelClass}>Name</span>
-          <input name="name" defaultValue={name} required autoComplete="name" className={inputClass} />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={labelClass}>
+        <Field>
+          <FieldLabel htmlFor="email" className={labelClass}>
+            Email
+          </FieldLabel>
+          <Input id="email" value={email} disabled className={`${inputClass} text-muted-foreground`} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="name" className={labelClass}>
+            Name
+          </FieldLabel>
+          <Input id="name" name="name" defaultValue={name} required autoComplete="name" className={inputClass} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="company" className={labelClass}>
             Company <span className="text-muted-foreground/60">· optional</span>
-          </span>
-          <input name="company" defaultValue={company ?? ""} autoComplete="organization" className={inputClass} />
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={labelClass}>Password</span>
-          <input
+          </FieldLabel>
+          <Input id="company" name="company" defaultValue={company ?? ""} autoComplete="organization" className={inputClass} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="password" className={labelClass}>
+            Password
+          </FieldLabel>
+          <Input
+            id="password"
             name="password"
             type="password"
             required
@@ -144,11 +145,14 @@ export function ProfileForm({
             aria-invalid={Boolean(error)}
             className={inputClass}
           />
-          <span className="text-[13px] text-muted-foreground">At least 8 characters.</span>
-        </label>
-        <label className="flex flex-col gap-2">
-          <span className={labelClass}>Confirm password</span>
-          <input
+          <FieldDescription className="mt-0 text-[13px]">At least 8 characters.</FieldDescription>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="confirm" className={labelClass}>
+            Confirm password
+          </FieldLabel>
+          <Input
+            id="confirm"
             name="confirm"
             type="password"
             required
@@ -157,15 +161,13 @@ export function ProfileForm({
             aria-invalid={Boolean(error)}
             className={inputClass}
           />
-        </label>
+        </Field>
         {error && (
-          <p role="alert" className="text-[14px] text-danger">
-            {error}
-          </p>
+          <FieldError className="text-[14px]">{error}</FieldError>
         )}
-        <button type="submit" disabled={pending} className={`${buttonClass} mt-2 w-full bg-ink text-ground hover:bg-ink/88`}>
+        <Button type="submit" size="lg" disabled={pending} className={`${buttonClass} mt-2 w-full`}>
           {pending ? "Creating your profile…" : "Create profile and open project"}
-        </button>
+        </Button>
       </form>
     </div>
   );
@@ -182,8 +184,8 @@ export function ExistingAccountForm({ token }: { token: string }) {
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className={`${buttonClass} w-full bg-ink text-ground hover:bg-ink/88`}>
+    <Button type="submit" size="lg" disabled={pending} className={`${buttonClass} w-full`}>
       {pending ? "Adding…" : "Add project to my portal"}
-    </button>
+    </Button>
   );
 }
