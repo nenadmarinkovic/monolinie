@@ -34,27 +34,31 @@ export default async function Home() {
       <StructuredData />
       <Header />
       <main>
-        <section className="flex min-h-[calc(100dvh-var(--head))] flex-col px-edge pt-[clamp(56px,8.3vw,120px)] pb-16">
-          <h1 className="font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] text-balance max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
-            {t.claim}{" "}
-            <span className="mt-[.28em] block text-muted-foreground">
-              {t.turn}
-            </span>
-          </h1>
-          <div className="mt-[clamp(36px,4.2vw,60px)] flex flex-wrap items-center gap-3 max-sm:gap-2.5">
-            <Link href={sitePath(lang, "/start")} className={`group/cta ${BUTTON} bg-ink text-ground`}>
-              {COMMON[lang].startYourProject}
-              <HugeiconsIcon
-                icon={ArrowRight02Icon}
-                size={20}
-                strokeWidth={1.8}
-                aria-hidden
-                className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/cta:translate-x-1 motion-reduce:transition-none"
-              />
-            </Link>
-            <Link href="/portal" className={`${BUTTON} bg-tile text-ink border border-hair hover:border-input`}>
-              {t.portal}
-            </Link>
+        <section className="min-h-[calc(100dvh-var(--head))] px-edge">
+          <div className="flex h-[calc(50dvh-var(--head))] min-h-55 items-center">
+            <div className="relative w-full">
+              <h1 className="font-serif text-[clamp(34px,3.75vw,54px)] leading-[1.24] font-normal tracking-[-0.02em] text-balance max-sm:text-[clamp(27px,7.8vw,34px)] max-sm:leading-[1.2]">
+                {t.claim}{" "}
+                <span className="mt-[.28em] block text-muted-foreground">
+                  {t.turn}
+                </span>
+              </h1>
+              <div className="absolute inset-x-0 top-full mt-[clamp(32px,3.4vw,52px)] flex flex-wrap items-center gap-3 max-sm:gap-2.5">
+                <Link href={sitePath(lang, "/start")} className={`group/cta ${BUTTON} bg-ink text-ground`}>
+                  {COMMON[lang].startYourProject}
+                  <HugeiconsIcon
+                    icon={ArrowRight02Icon}
+                    size={20}
+                    strokeWidth={1.8}
+                    aria-hidden
+                    className="transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)] group-hover/cta:translate-x-1 motion-reduce:transition-none"
+                  />
+                </Link>
+                <Link href="/portal" className={`${BUTTON} bg-tile text-ink border border-hair hover:border-input`}>
+                  {t.portal}
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
         <ServicesSection />

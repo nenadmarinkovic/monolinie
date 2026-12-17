@@ -12,7 +12,7 @@ export async function StartCta() {
   const { title, text } = HOME[lang].cta;
 
   return (
-    <section className="px-edge pb-[clamp(64px,8.3vw,120px)]">
+    <section className="px-edge pb-(--space)">
       <Link
         href={sitePath(lang, "/start")}
         className="group/cta flex flex-wrap items-end justify-between gap-8 surface-card p-[clamp(28px,4vw,56px)] transition-[translate,box-shadow] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:shadow-[inset_0_0_0_1px_var(--hair-strong)] focus-visible:ring-3 focus-visible:ring-ink/25 focus-visible:outline-none motion-reduce:hover:translate-y-0"

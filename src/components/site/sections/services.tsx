@@ -5,7 +5,7 @@ import { SERVICES } from "@/text/home";
 import { LABELS, TYPE_TEXT } from "@/text/labels";
 import { SectionIntro } from "@/components/site/section-intro";
 import { WorkingTogether } from "@/components/site/working-together";
-import { BLOCK, BODY, TITLE } from "@/components/site/styles";
+import { BLOCK, BODY, SECTION, TITLE } from "@/components/site/styles";
 
 const TYPES = ["WEBSITE", "SHOP", "PLATFORM", "AUTOMATION"] as const;
 
@@ -14,7 +14,7 @@ export async function ServicesSection() {
   const t = SERVICES[lang];
 
   return (
-    <section id="services" className="scroll-mt-(--head)">
+    <section id="services" className={SECTION}>
       <SectionIntro eyebrow={t.eyebrow} title={t.title}>
         {t.intro}
       </SectionIntro>

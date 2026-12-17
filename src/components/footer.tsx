@@ -36,7 +36,7 @@ export async function Footer() {
   ];
 
   return (
-    <footer className="bg-night px-edge pt-[clamp(64px,8.3vw,120px)] pb-8 text-white">
+    <footer className="bg-night px-edge pt-(--space) pb-8 text-white">
       <div className="grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] gap-y-16 max-md:grid-cols-1 max-sm:gap-y-12">
         <div className="col-span-7 max-md:col-span-full">
           <Logo className="size-12 max-sm:size-10" />

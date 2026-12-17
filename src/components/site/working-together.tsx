@@ -1,4 +1,4 @@
-import { ASIDE, BLOCK, BODY, GRID, MAIN, TITLE } from "@/components/site/styles";
+import { ASIDE, BODY, GRID, MAIN, NEXT_BLOCK, TITLE } from "@/components/site/styles";
 import { getText } from "@/lib/lang";
 import { TOGETHER } from "@/text/home";
 
@@ -6,7 +6,7 @@ export async function WorkingTogether() {
   const t = await getText(TOGETHER);
 
   return (
-    <div className={`${BLOCK} ${GRID} gap-y-14`}>
+    <div className={`${NEXT_BLOCK} ${GRID} gap-y-14`}>
       <div className={`${ASIDE} max-lg:col-span-full`}>
         <h3 className="font-serif text-[clamp(30px,3.1vw,46px)] leading-[1.1] tracking-[-0.02em] text-balance">{t.title}</h3>
         <p className={`mt-5 max-w-[26em] text-pretty max-lg:max-w-[38em] ${BODY}`}>{t.text}</p>

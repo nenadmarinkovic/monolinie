@@ -2,13 +2,13 @@ import { CONTACT_EMAIL, PHONE_HREF, STUDIO } from "@/lib/nav";
 import { getText } from "@/lib/lang";
 import { CONTACT } from "@/text/home";
 import { SectionIntro } from "@/components/site/section-intro";
-import { ASIDE, BLOCK, GRID, ITEM, LABEL } from "@/components/site/styles";
+import { ASIDE, BLOCK, GRID, ITEM, LABEL, SECTION } from "@/components/site/styles";
 
 export async function ContactSection() {
   const t = await getText(CONTACT);
 
   return (
-    <section id="contact" className="scroll-mt-(--head)">
+    <section id="contact" className={SECTION}>
       <SectionIntro eyebrow={t.eyebrow} title={t.title}>
         {t.intro}
       </SectionIntro>

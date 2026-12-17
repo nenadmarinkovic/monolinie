@@ -8,7 +8,11 @@ export const BODY = "text-[clamp(16px,1.2vw,17px)] leading-relaxed text-muted-fo
 
 export const INDEX = "text-[13px] text-muted-foreground tabular-nums";
 
-export const BLOCK = "px-edge pb-[clamp(72px,9vw,128px)]";
+export const SECTION = "scroll-mt-(--head) py-(--space)";
+
+export const BLOCK = "px-edge";
+
+export const NEXT_BLOCK = `${BLOCK} pt-(--space)`;
 
 export const GRID = "grid grid-cols-12 gap-x-[clamp(12px,2.22vw,32px)] max-md:grid-cols-1";
 

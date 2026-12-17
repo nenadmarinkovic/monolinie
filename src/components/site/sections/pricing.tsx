@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Faq } from "@/components/site/faq";
 import { SectionIntro } from "@/components/site/section-intro";
-import { ASIDE, BLOCK, GRID, MAIN, TITLE } from "@/components/site/styles";
+import { ASIDE, BLOCK, GRID, MAIN, NEXT_BLOCK, SECTION, TITLE } from "@/components/site/styles";
 import type { ProjectType } from "@/generated/prisma/enums";
 import { sitePath } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
@@ -15,7 +15,7 @@ export async function PricingSection() {
   const t = PRICING[lang];
 
   return (
-    <section id="pricing" className="scroll-mt-(--head)">
+    <section id="pricing" className={SECTION}>
       <SectionIntro eyebrow={t.eyebrow} title={t.title}>
         {t.intro}
       </SectionIntro>
@@ -56,7 +56,7 @@ export async function PricingSection() {
         </ul>
       </div>
 
-      <div className={BLOCK}>
+      <div className={NEXT_BLOCK}>
         <div className={`${GRID} gap-y-8`}>
           <h3 className={`${ASIDE} ${TITLE}`}>{t.questionsTitle}</h3>
           <div className={`${MAIN} -mt-3`}>
