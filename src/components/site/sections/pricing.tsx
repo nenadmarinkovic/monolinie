@@ -26,17 +26,13 @@ export async function PricingSection() {
             return (
               <li
                 key={plan.type}
-                className="row-span-4 grid grid-rows-subgrid gap-y-0 p-[clamp(28px,3.1vw,48px)] surface-card"
+                className="row-span-3 grid grid-rows-subgrid gap-y-0 p-[clamp(28px,3.1vw,48px)] surface-card"
               >
                 <div>
                   <h3 className="font-serif text-[clamp(24px,1.9vw,28px)] leading-[1.2] tracking-[-0.015em]">{LABELS[lang].type[plan.type as ProjectType]}</h3>
                   <p className="mt-3 max-w-[30em] text-[16px] leading-relaxed text-pretty text-muted-foreground">{plan.text}</p>
                 </div>
-                <p className="mt-[clamp(36px,3.6vw,56px)]">
-                  <span className="block text-[14px] text-muted-foreground">{t.from}</span>
-                  <span className="mt-3 block font-serif text-[clamp(44px,4vw,60px)] leading-none tracking-[-0.03em] tabular-nums">{plan.price}</span>
-                </p>
-                <ul className="mt-[clamp(32px,3.2vw,48px)] flex flex-col gap-3.5 border-t border-hair pt-[clamp(28px,2.6vw,36px)] text-[16px] leading-normal">
+                <ul className="mt-[clamp(145px,13vw,197px)] flex flex-col gap-3.5 text-[16px] leading-normal">
                   {plan.features.map((feature) => (
                     <li key={feature}>{feature}</li>
                   ))}

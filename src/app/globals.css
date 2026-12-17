@@ -278,3 +278,61 @@
     animation: none;
   }
 }
+
+@keyframes draw-path {
+  from {
+    stroke-dashoffset: -1.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo-start path {
+    stroke-dasharray: 1 1.1;
+    animation: draw-path 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.1s both;
+  }
+
+  @media (hover: hover) {
+    .logo:hover path,
+    a:hover > .logo path {
+      stroke-dasharray: 1 1.1;
+      animation: draw-path 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+    }
+  }
+}
+
+.scene {
+  --scene-plain: color-mix(in srgb, var(--ink) 7%, var(--ground));
+  --scene-design: #fbe1e7;
+  --scene-build: #dde7d8;
+  --scene-live: #4d0f1e;
+  --scene-card: var(--tile);
+  --scene-field: var(--ground);
+  --scene-page: #ffffff;
+  --scene-float: #ffffff;
+  --scene-text: #15161a;
+  --scene-mute: #85878f;
+  --scene-line: #ececef;
+  --scene-chip: #f1f1f3;
+  --scene-dash: #b9bcc4;
+  --scene-track: #17392c;
+}
+
+.dark .scene {
+  --scene-plain: #151b2b;
+  --scene-design: #3a1622;
+  --scene-build: #1a3026;
+  --scene-live: #4d0f1e;
+  --scene-card: #222a3e;
+  --scene-field: #171d2d;
+  --scene-page: #15161a;
+  --scene-float: #26282f;
+  --scene-text: #f4f2ef;
+  --scene-mute: #9b9da6;
+  --scene-line: #34363e;
+  --scene-chip: #26282f;
+  --scene-dash: #4c4f59;
+  --scene-track: #cfe3d3;
+}

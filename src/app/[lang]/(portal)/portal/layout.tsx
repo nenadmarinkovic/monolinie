@@ -36,7 +36,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
       <AutoRefresh />
       <header className={HEADER_BAR}>
         <Link href="/portal" aria-label={t.clientPortal} className={HEADER_LOGO}>
-          <Logo className="size-9" />
+          <Logo start className="size-9" />
         </Link>
         <PortalNav user={account} counts={counts} />
         <div className="ml-auto flex items-center gap-1 max-lg:hidden">

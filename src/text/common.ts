@@ -2,7 +2,7 @@ import { text } from "@/lib/i18n";
 
 export const COMMON = text(
   {
-    description: "Websites, online shops, learning platforms and custom software, designed and built in Vienna. Fixed price before work starts. Websites from €4,800.",
+    description: "Websites, online shops, learning platforms and custom software, designed and built in Vienna. Fixed price before work starts.",
     nav: { services: "Services", process: "Process", pricing: "Pricing", contact: "Contact" },
     main: "Main",
     footer: "Footer",
@@ -30,7 +30,7 @@ export const COMMON = text(
     based: "Based in Vienna, working worldwide.",
   },
   {
-    description: "Websites, Onlineshops, Lernplattformen und individuelle Software aus Wien. Fixpreis vor dem Start vereinbart. Websites ab € 4.800.",
+    description: "Websites, Onlineshops, Lernplattformen und individuelle Software aus Wien. Fixpreis vor dem Start vereinbart.",
     nav: { services: "Leistungen", process: "Ablauf", pricing: "Preise", contact: "Kontakt" },
     main: "Hauptmenü",
     footer: "Fußzeile",

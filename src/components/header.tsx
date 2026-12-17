@@ -54,7 +54,7 @@ export async function Header() {
   return (
     <header className={HEADER_BAR}>
       <HomeLink aria-label="Monolinie" className={HEADER_LOGO}>
-        <Logo className="size-9" />
+        <Logo start className="size-9" />
       </HomeLink>
       <nav aria-label={COMMON[lang].main} className="hidden lg:block">
         <ul className="flex items-center gap-1">

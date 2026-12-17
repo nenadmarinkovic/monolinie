@@ -28,30 +28,6 @@ export const SERVICES = text(
       PLATFORM: ["Learning platforms", "Client portals", "Dashboards", "Internal tools"],
       AUTOMATION: ["AI integration", "Forms into PDFs", "Connected tools", "Less manual work"],
     },
-    together: "Working together",
-    previewHost: "your-project.monolinie.com",
-    principles: [
-      {
-        title: "Always a live preview",
-        text: "Your project gets its own address, like your-\u2060project.monolinie.com. Open it any time, see the latest version and comment on it.",
-      },
-      {
-        title: "Small and direct",
-        text: "You work directly with the person who designs and builds your project. No account managers in between.",
-      },
-      {
-        title: "Built to last",
-        text: "Clean code and reliable technologies like Next.js, TypeScript and Postgres, so your software doesn’t become a problem in two years.",
-      },
-      {
-        title: "Open the whole way",
-        text: "Progress, decisions and invoices live in your client portal. You always know where things stand.",
-      },
-      {
-        title: "Hosted in the European Union",
-        text: "Your software runs on Hetzner cloud servers in Germany or Finland. Prefer to host it elsewhere? That works too.",
-      },
-    ],
   },
   {
     eyebrow: "Leistungen",
@@ -63,15 +39,38 @@ export const SERVICES = text(
       PLATFORM: ["Lernplattformen", "Kundenportale", "Dashboards", "Interne Tools"],
       AUTOMATION: ["KI-Integration", "Formulare zu PDFs", "Verbundene Tools", "Weniger Handarbeit"],
     },
-    together: "Die Zusammenarbeit",
-    previewHost: "ihr-projekt.monolinie.com",
-    principles: [
+  },
+);
+
+export const TOGETHER = text(
+  {
+    title: "Watch it take shape.",
+    text: "Your project gets its own address, where the latest version is always online. Progress, messages and invoices are in your client portal, so you never have to ask where things stand.",
+    facts: [
       {
-        title: "Immer eine Live-Vorschau",
-        text: "Ihr Projekt bekommt eine eigene Adresse, zum Beispiel ihr-\u2060projekt.monolinie.com. Dort sehen Sie jederzeit den aktuellen Stand und können ihn kommentieren.",
+        title: "One person, start to finish",
+        text: "You work directly with the person who designs and builds your project. No account managers in between.",
       },
       {
-        title: "Klein und direkt",
+        title: "Built to last",
+        text: "Clean code and reliable technologies like Next.js, TypeScript and Postgres, so your software doesn’t become a problem in two years.",
+      },
+      {
+        title: "Hosted in the European Union",
+        text: "Your software runs on Hetzner cloud servers in Germany or Finland. Prefer to host it elsewhere? That works too.",
+      },
+      {
+        title: "Yours to keep",
+        text: "The code, the content and the accounts belong to you. You’re not tied to anyone, and any developer can carry on from there.",
+      },
+    ],
+  },
+  {
+    title: "Sehen Sie zu, wie es entsteht.",
+    text: "Ihr Projekt bekommt eine eigene Adresse, unter der immer der aktuelle Stand online ist. Fortschritt, Nachrichten und Rechnungen finden Sie im Kundenportal. So müssen Sie nie nachfragen, wie es steht.",
+    facts: [
+      {
+        title: "Eine Person, von Anfang bis Ende",
         text: "Sie arbeiten direkt mit der Person, die Ihr Projekt gestaltet und entwickelt. Niemand steht dazwischen.",
       },
       {
@@ -79,12 +78,12 @@ export const SERVICES = text(
         text: "Sauberer Code und bewährte Technologien wie Next.js, TypeScript und Postgres, damit Ihre Software nicht in zwei Jahren zum Problem wird.",
       },
       {
-        title: "Durchgehend offen",
-        text: "Fortschritt, Entscheidungen und Rechnungen finden Sie im Kundenportal. So wissen Sie immer, wo Ihr Projekt steht.",
-      },
-      {
         title: "Gehostet in der Europäischen Union",
         text: "Ihre Software läuft auf Cloud-Servern von Hetzner in Deutschland oder Finnland. Sie möchten sie lieber woanders hosten? Auch das geht.",
+      },
+      {
+        title: "Alles gehört Ihnen",
+        text: "Code, Inhalte und Zugänge gehören Ihnen. Sie sind an niemanden gebunden, und andere können jederzeit daran weiterarbeiten.",
       },
     ],
   },
@@ -93,75 +92,129 @@ export const SERVICES = text(
 export const PROCESS = text(
   {
     eyebrow: "Process",
-    title: "Six steps, from brief to launch.",
+    title: "Five steps, from brief to launch.",
     intro: "The same for a small website and a large platform, and you follow every one of them in your client portal.",
+    scene: {
+      about: "What is it about?",
+      name: "Bloom flower shop",
+      send: "Send brief",
+      sent: "Sent",
+      typed: ["A website for my flower shop, ", "with bouquets to order online."],
+      opened: "Project space is open",
+      proposal: "Proposal",
+      active: "In progress",
+      weeks: ["Week 1–2", "Week 3–4", "Week 5", "Week 6"],
+      fixed: "Fixed price",
+      price: "€3,500",
+      approve: "Approve",
+      approved: "Approved",
+      comment: ["Could it be", "more colourful?"],
+      preview: "your-project.monolinie.com",
+      milestones: ["Pages", "Shop", "Orders", "Testing"],
+      address: "your-flower-shop.com",
+      shop: "Bloom",
+      links: ["Bouquets", "Weekly", "Journal"],
+      headline: ["Fresh flowers,", "every day."],
+      intro: ["Seasonal bouquets, tied by hand", "and delivered today."],
+      order: "Order now",
+      browse: "All bouquets",
+      popular: "Popular this week",
+      products: ["Daisies", "Tulips", "Violets", "Poppies"],
+      prices: ["€24", "€32", "€18", "€28"],
+      cart: "Cart",
+      total: "Total",
+      checkout: "Check out",
+      ordered: "Ordered",
+    },
     stages: [
       {
         title: "Brief",
         time: "Day 1",
-        text: "You describe what you have in mind, in a few lines or a few pages. Your project space opens in the client portal straight away.",
+        text: "Describe what you have in mind. A few lines are enough. Your project space opens straight away.",
       },
       {
         title: "Proposal",
         time: "Within a week",
-        text: "After a few questions, you get a proposal with scope, milestones, timeline and a fixed price. Nothing starts until you approve it.",
+        text: "You get a scope, a timeline and a fixed price. Nothing starts until you approve it.",
       },
       {
         title: "Design",
         time: "1–4 weeks",
-        text: "Structure and look take shape with your input, with clickable prototypes you can try on your own phone and laptop.",
+        text: "Structure and look take shape with your input. Try clickable prototypes on your own phone.",
       },
       {
         title: "Build",
         time: "2–12 weeks",
-        text: "The work is split into milestones. Each one goes live on your-\u2060project.monolinie.com, so you see real progress every week, not just at the end.",
+        text: "The work moves from milestone to milestone. Every week you see real progress in your preview.",
       },
       {
         title: "Launch",
         time: "1 week",
-        text: "Testing, moving your content, setting up hosting and going live. You get a walkthrough and documentation for your team.",
-      },
-      {
-        title: "Care",
-        time: "Ongoing",
-        text: "Updates, backups, monitoring and small improvements on a monthly plan, so your software stays fast and secure.",
+        text: "Testing, content, hosting and going live, with a walkthrough for your team. Monthly care afterwards, if you want it.",
       },
     ],
   },
   {
     eyebrow: "Ablauf",
-    title: "Sechs Schritte, von der Idee bis zum Start.",
+    title: "Fünf Schritte, von der Idee bis zum Start.",
     intro: "Für eine kleine Website genauso wie für eine große Plattform. Jeden Schritt verfolgen Sie im Kundenportal.",
+    scene: {
+      about: "Worum geht es?",
+      name: "Blumenladen Blüte",
+      send: "Briefing senden",
+      sent: "Gesendet",
+      typed: ["Eine Website für mein ", "Blumengeschäft, mit Bestellung."],
+      opened: "Projektbereich ist offen",
+      proposal: "Angebot",
+      active: "In Arbeit",
+      weeks: ["Woche 1–2", "Woche 3–4", "Woche 5", "Woche 6"],
+      fixed: "Fixpreis",
+      price: "€ 3.500",
+      approve: "Zustimmen",
+      approved: "Zugestimmt",
+      comment: ["Geht es etwas", "bunter?"],
+      preview: "ihr-projekt.monolinie.com",
+      milestones: ["Seiten", "Shop", "Bestellungen", "Tests"],
+      address: "ihr-blumengeschaeft.at",
+      shop: "Blüte",
+      links: ["Sträuße", "Abo", "Magazin"],
+      headline: ["Frische Blumen,", "jeden Tag."],
+      intro: ["Saisonale Sträuße, von Hand", "gebunden und heute geliefert."],
+      order: "Bestellen",
+      browse: "Alle Sträuße",
+      popular: "Beliebt diese Woche",
+      products: ["Margeriten", "Tulpen", "Veilchen", "Mohn"],
+      prices: ["€ 24", "€ 32", "€ 18", "€ 28"],
+      cart: "Warenkorb",
+      total: "Gesamt",
+      checkout: "Zur Kasse",
+      ordered: "Bestellt",
+    },
     stages: [
       {
         title: "Briefing",
         time: "Tag 1",
-        text: "Sie beschreiben, was Sie vorhaben, in ein paar Zeilen oder auf ein paar Seiten. Ihr Projektbereich im Kundenportal öffnet sich sofort.",
+        text: "Beschreiben Sie, was Sie vorhaben. Ein paar Zeilen genügen. Ihr Projektbereich öffnet sich sofort.",
       },
       {
         title: "Angebot",
         time: "Innerhalb einer Woche",
-        text: "Nach ein paar Fragen erhalten Sie ein Angebot mit Umfang, Meilensteinen, Zeitplan und Fixpreis. Erst wenn Sie zustimmen, geht es los.",
+        text: "Sie erhalten Umfang, Zeitplan und einen Fixpreis. Erst wenn Sie zustimmen, geht es los.",
       },
       {
         title: "Design",
         time: "1–4 Wochen",
-        text: "Struktur und Aussehen entstehen gemeinsam mit Ihnen, mit klickbaren Prototypen, die Sie am eigenen Handy und Laptop ausprobieren.",
+        text: "Struktur und Aussehen entstehen gemeinsam mit Ihnen. Klickbare Prototypen testen Sie am eigenen Handy.",
       },
       {
         title: "Umsetzung",
         time: "2–12 Wochen",
-        text: "Die Arbeit ist in Meilensteine aufgeteilt. Jeder geht auf ihr-\u2060projekt.monolinie.com online. So sehen Sie jede Woche echten Fortschritt, nicht erst am Ende.",
+        text: "Es geht von Meilenstein zu Meilenstein. Jede Woche sehen Sie echten Fortschritt in Ihrer Vorschau.",
       },
       {
         title: "Start",
         time: "1 Woche",
-        text: "Testen, Inhalte übernehmen, Hosting einrichten und online gehen. Dazu gibt es eine Einführung und eine Dokumentation für Ihr Team.",
-      },
-      {
-        title: "Betreuung",
-        time: "Laufend",
-        text: "Updates, Backups, Überwachung und kleine Verbesserungen zum monatlichen Preis, damit Ihre Software schnell und sicher bleibt.",
+        text: "Testen, Inhalte, Hosting und online gehen, mit einer Einführung für Ihr Team. Danach auf Wunsch monatliche Betreuung.",
       },
     ],
   },
@@ -197,7 +250,7 @@ export const PRICING = text(
     questionsTitle: "Questions",
     questions: [
       {
-        q: "Why “from”?",
+        q: "What does a project cost?",
         a: "Every project is different. After your brief you get a fixed price for the agreed scope, so you know the total before anything starts.",
       },
       {
@@ -267,7 +320,7 @@ export const PRICING = text(
     questionsTitle: "Fragen",
     questions: [
       {
-        q: "Warum „ab“?",
+        q: "Was kostet ein Projekt?",
         a: "Jedes Projekt ist anders. Nach Ihrem Briefing erhalten Sie einen Fixpreis für den vereinbarten Umfang. So kennen Sie die Gesamtkosten, bevor es losgeht.",
       },
       {
