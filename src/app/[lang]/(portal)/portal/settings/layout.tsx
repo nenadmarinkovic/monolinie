@@ -14,9 +14,9 @@ export default async function SettingsLayout({ children }: LayoutProps<"/[lang]/
       parent={{ href: "/portal/settings", label: t.title }}
       description={t.description}
       aside={<SettingsNav />}
-      asideLeft
+      split
     >
-      <PageTransition className="max-w-xl">{children}</PageTransition>
+      <PageTransition>{children}</PageTransition>
     </PortalPage>
   );
 }

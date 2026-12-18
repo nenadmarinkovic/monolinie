@@ -7,6 +7,7 @@ import { DeleteInvoice } from "@/components/portal/delete-invoice";
 import { CopyValue, PaymentMissing, ReportPayment } from "@/components/portal/invoice-payment";
 import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewInvoice } from "@/components/portal/new-invoice";
+import { NextSteps } from "@/components/portal/next-steps";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { InvoiceStatusSelect } from "@/components/portal/project-controls";
 import { InvoiceBadge } from "@/components/portal/status-badge";
@@ -35,6 +36,7 @@ export default async function InvoicesPage() {
       asideFirst
       title={t.title}
       description={t.description}
+      descriptionClassName="max-w-[24ch] text-balance"
       actions={
         <Suspense>
           <StudioAction />
@@ -130,8 +132,8 @@ async function Invoices() {
 
 async function InvoiceSide() {
   const [{ user, invoices }, lang] = await Promise.all([getInvoices(), getLang()]);
-  if (invoices.length === 0) return null;
   const t = INVOICES[lang];
+  if (invoices.length === 0) return <NextSteps steps={user.role === "ADMIN" ? t.studioSteps : t.steps} />;
   const sum = (list: typeof invoices) => list.reduce((total, invoice) => total + invoice.cents, 0);
   const open = invoices.filter((invoice) => invoice.status === "OPEN");
   const overdue = open.filter((invoice) => invoice.overdue);

@@ -224,7 +224,7 @@ function RowBody({
         data-grip
         {...handle}
         aria-label={t.move(milestone.title)}
-        className={cn(ICON_BUTTON, "cursor-grab touch-none hover:bg-foreground/[0.06] active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
+        className={cn(ICON_BUTTON, "cursor-grab touch-none hover:bg-foreground/[0.06] active:cursor-grabbing active:scale-100")}
       >
         <Grip className="size-4.5" />
       </Button>

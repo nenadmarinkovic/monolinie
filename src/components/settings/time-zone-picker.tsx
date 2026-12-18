@@ -167,7 +167,7 @@ export function TimeZonePicker({ id, value, onChange }: { id: string; value: str
         <button
           type="button"
           onClick={() => onChange(suggestion.id)}
-          className="inline-flex cursor-pointer items-center gap-2 self-start rounded-sm text-[14px] text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          className="inline-flex cursor-pointer items-center gap-2 self-start rounded-sm text-[14px] text-muted-foreground transition-[color,scale] duration-200 outline-none active:scale-97 active:duration-75 motion-reduce:active:scale-100 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
         >
           <HugeiconsIcon icon={Location01Icon} strokeWidth={1.8} aria-hidden className="size-4" />
           {t.useDevice}: <span className="text-foreground">{suggestion.city}</span>

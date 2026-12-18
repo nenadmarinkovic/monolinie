@@ -69,31 +69,34 @@ export function PortalPage({
 
   const content = narrow ? <div className="max-w-210">{children}</div> : children;
 
+  const body =
+    aside && asideLeft ? (
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:gap-x-10">
+        <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>
+        <div className="min-w-0">{content}</div>
+      </div>
+    ) : aside ? (
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,22rem)] xl:gap-x-10">
+        {asideFirst && <aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">{aside}</aside>}
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">{content}</div>
+        {!asideFirst && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
+      </div>
+    ) : (
+      content
+    );
+
   return (
     <div className="flex flex-col gap-10 sm:gap-12">
       <header className="flex flex-col gap-x-10 gap-y-5 md:flex-row md:items-start md:justify-between">
         <div className="flex min-w-0 flex-col gap-4">
           {crumbs}
           {description && (
-            <div className={cn("max-w-[30ch] text-[1.75rem] leading-tight tracking-[-0.02em] text-pretty sm:text-[2rem]", descriptionClassName)}>{description}</div>
+            <div className={cn("max-w-[30ch] text-[1.75rem] leading-tight tracking-[-0.02em] text-pretty sm:text-[2rem] md:min-h-[2lh]", descriptionClassName)}>{description}</div>
           )}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </header>
-      {aside && asideLeft ? (
-        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:gap-x-10">
-          <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>
-          <div className="min-w-0">{content}</div>
-        </div>
-      ) : aside ? (
-        <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,22rem)] xl:gap-x-10">
-          {asideFirst && <aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">{aside}</aside>}
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">{content}</div>
-          {!asideFirst && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}
-        </div>
-      ) : (
-        content
-      )}
+      {body}
     </div>
   );
 }

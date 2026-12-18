@@ -5,6 +5,7 @@ import { FilterHorizontalIcon, Task01Icon } from "@hugeicons/core-free-icons";
 import { AttachedFiles } from "@/components/portal/attached-files";
 import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewRequest } from "@/components/portal/new-request";
+import { NextSteps } from "@/components/portal/next-steps";
 import { RequestFilters } from "@/components/portal/request-filters";
 import { RequestMenu } from "@/components/portal/request-menu";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
@@ -48,17 +49,16 @@ export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <PortalPage
-      asideFirst
       title={t.title}
+      aside={
+        <Suspense fallback={<SideSkeleton />}>
+          <RequestSide />
+        </Suspense>
+      }
       description={t.description}
       actions={
         <Suspense>
           <ClientAction searchParams={searchParams} />
-        </Suspense>
-      }
-      aside={
-        <Suspense fallback={<FilterSkeleton />}>
-          <FilterPanel searchParams={searchParams} />
         </Suspense>
       }
     >
@@ -76,27 +76,62 @@ async function ClientAction({ searchParams }: { searchParams: Search }) {
   return user.role === "CLIENT" && open.length > 0 ? <NewRequest projects={only.length ? only : open} /> : null;
 }
 
-async function FilterPanel({ searchParams }: { searchParams: Search }) {
-  const [{ projects, requests }, lang, wanted, { status, priority }] = await Promise.all([getRequests(), getLang(), chosen(searchParams), filters(searchParams)]);
-  if (requests.length === 0) return null;
-  const current = projects.some((project) => project.id === wanted) ? wanted : null;
-  const value = { project: current, status, priority };
+async function RequestSide() {
+  const [{ user, requests }, lang] = await Promise.all([getRequests(), getLang()]);
+  const t = REQUESTS[lang];
+  const labels = LABELS[lang].request;
+  const steps = <NextSteps heading={t.howItWorks} steps={user.role === "ADMIN" ? t.studioSteps : t.steps} />;
+  if (requests.length === 0) return steps;
+  const count = (status: (typeof REQUEST_ORDER)[number]) => requests.filter((request) => request.status === status).length;
+  const high = requests.filter((request) => request.status !== "DONE" && request.priority === "HIGH").length;
+
   return (
     <>
-      <div className="lg:hidden">
-        <RequestFilters projects={projects} current={value} />
-      </div>
-      <section aria-labelledby="request-filters" className="flex flex-col gap-3 max-lg:hidden">
-        <h2 id="request-filters" className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-          {REQUESTS[lang].filterLabel}
+      <section aria-labelledby="requests-summary" className="flex flex-col gap-3">
+        <h2 id="requests-summary" className="flex min-h-8 items-center text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+          {t.summary}
         </h2>
-        <Card className="gap-0 py-6">
-          <CardContent className="px-6 sm:px-7">
-            <RequestFilters stacked projects={projects} current={value} />
+        <Card size="sm" className="py-5">
+          <CardContent className="flex flex-col gap-4 px-5">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[14px] text-muted-foreground">{t.toDo}</span>
+              <span className="font-serif text-[26px] leading-none tracking-[-0.01em] tabular-nums">{count("OPEN") + count("IN_PROGRESS")}</span>
+            </div>
+            <dl className="flex flex-col gap-2 text-[14px]">
+              {REQUEST_ORDER.map((status) => (
+                <div key={status} className="flex items-baseline justify-between gap-4">
+                  <dt className="text-muted-foreground">{labels[status]}</dt>
+                  <dd className="tabular-nums">{count(status)}</dd>
+                </div>
+              ))}
+              {high > 0 && (
+                <div className="flex items-baseline justify-between gap-4 text-destructive">
+                  <dt>{t.highOpen}</dt>
+                  <dd className="tabular-nums">{high}</dd>
+                </div>
+              )}
+            </dl>
           </CardContent>
         </Card>
       </section>
+      {steps}
     </>
+  );
+}
+
+function SideSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-3">
+      <div className="flex min-h-8 items-center">
+        <Skeleton className="h-3 w-20 rounded-full" />
+      </div>
+      <div className="surface-card flex flex-col gap-4 rounded-[20px] px-5 py-5">
+        <Skeleton className="h-7 w-10 rounded-full" />
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-3 w-full rounded-full" />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -120,10 +155,12 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   const labels = LABELS[lang].request;
 
   const filtered = Boolean(current || status || priority);
+  const bar = <RequestFilters projects={projects} current={{ project: current, status, priority }} />;
 
   if (requests.length === 0) {
     return (
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        {all.length > 0 && <div className="flex min-h-8 items-center justify-end">{bar}</div>}
         <EmptyState icon={filtered ? FilterHorizontalIcon : Task01Icon}>
           {filtered ? t.noMatch : admin ? t.empty : projects.length === 0 ? t.emptyNoProject : projects.some((item) => acceptsRequests(item.status)) ? t.empty : t.emptyNotYet}
         </EmptyState>
@@ -138,12 +175,15 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   return (
     <div className="flex flex-col gap-10">
       <ReadKinds kinds={REQUEST_KINDS} when={fresh.size > 0} />
-      {groups.map(({ status, items }) => (
+      {groups.map(({ status, items }, index) => (
         <section key={status} aria-labelledby={`requests-${status}`} className="flex flex-col gap-3">
-          <h2 id={`requests-${status}`} className="flex items-center gap-2 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-            {labels[status]}
-            <span className="tabular-nums">{items.length}</span>
-          </h2>
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 id={`requests-${status}`} className="flex items-center gap-2 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+              {labels[status]}
+              <span className="tabular-nums">{items.length}</span>
+            </h2>
+            {index === 0 && bar}
+          </div>
           <ul className="flex flex-col gap-3">
             {items.map((request) => {
               return (
@@ -220,7 +260,14 @@ function RequestsSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-10">
       <div className="flex flex-col gap-3">
-        <Skeleton className="h-3 w-20 rounded-full" />
+        <div className="flex min-h-8 items-center justify-between">
+          <Skeleton className="h-3 w-20 rounded-full" />
+          <div className="flex gap-2">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-8 w-24 rounded-full" />
+            ))}
+          </div>
+        </div>
         <RequestCardSkeleton priority />
         <RequestCardSkeleton />
         <RequestCardSkeleton />
@@ -229,15 +276,3 @@ function RequestsSkeleton() {
   );
 }
 
-function FilterSkeleton() {
-  return (
-    <div aria-hidden className="flex flex-col gap-3 max-lg:hidden">
-      <Skeleton className="h-3 w-16 rounded-full" />
-      <div className="surface-card flex flex-col gap-2 rounded-[20px] px-7 py-6">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-10 w-full rounded-full" />
-        ))}
-      </div>
-    </div>
-  );
-}

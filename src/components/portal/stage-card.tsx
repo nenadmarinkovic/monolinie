@@ -107,7 +107,7 @@ export function StageCard({
             );
           })}
         </ol>
-        {children && <div className="border-t border-border pt-6">{children}</div>}
+        {children && <div className="pt-4">{children}</div>}
       </CardContent>
     </Card>
   );

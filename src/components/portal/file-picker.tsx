@@ -159,7 +159,7 @@ export function AttachButton({ add, disabled, compact, drop }: Uploads & { disab
           type="button"
           disabled={disabled}
           onClick={() => input.current?.click()}
-          className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-dashed border-(--hair-strong) px-4 py-3.5 text-left transition-colors outline-none hover:border-foreground/30 hover:bg-foreground/[0.025] focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+          className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-dashed border-(--hair-strong) px-4 py-3.5 text-left transition-[background-color,border-color,scale] duration-200 outline-none active:scale-99 active:duration-75 motion-reduce:active:scale-100 hover:border-foreground/30 hover:bg-foreground/[0.025] focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
         >
           <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:text-foreground">
             <HugeiconsIcon icon={CloudUploadIcon} strokeWidth={1.8} className="size-5" />

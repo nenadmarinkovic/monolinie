@@ -37,6 +37,7 @@ export default async function OverviewPage() {
   return (
     <PortalPage
       title={t.title}
+      descriptionClassName="max-w-[40ch]"
       description={
         <Suspense fallback={<StatementSkeleton />}>
           <Statement />
@@ -148,7 +149,7 @@ async function OverviewSide() {
               {t.recent}
               <Link
                 href="/portal/projects"
-                className="group inline-flex items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
+                className="group inline-flex items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 hover:text-foreground active:scale-97 active:duration-75 motion-reduce:active:scale-100"
               >
                 {t.all}
                 <HugeiconsIcon

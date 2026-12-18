@@ -26,7 +26,7 @@ export function ReadAll({ label }: { label: string }) {
       type="button"
       disabled={pending}
       onClick={() => startTransition(() => readAllNotifications().catch(() => {}))}
-      className="cursor-pointer rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
+      className="cursor-pointer rounded-sm text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 outline-none active:scale-97 active:duration-75 motion-reduce:active:scale-100 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-50"
     >
       {label}
     </button>

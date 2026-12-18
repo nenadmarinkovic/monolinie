@@ -127,7 +127,7 @@ async function Thread({ projectId, title, open }: { projectId: string; title: st
       action={
         <Link
           href={`/portal/projects/${projectId}`}
-          className="group inline-flex shrink-0 items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
+          className="group inline-flex shrink-0 items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 hover:text-foreground active:scale-97 active:duration-75 motion-reduce:active:scale-100"
         >
           {open}
           <HugeiconsIcon

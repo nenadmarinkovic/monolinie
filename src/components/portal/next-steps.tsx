@@ -19,19 +19,19 @@ function Steps({ steps }: { steps: readonly Step[] }) {
   );
 }
 
-export async function NextSteps({ steps, children }: { steps: readonly Step[]; children?: React.ReactNode }) {
+export async function NextSteps({ steps, heading: title, children }: { steps: readonly Step[]; heading?: string; children?: React.ReactNode }) {
   const t = await getText(PORTAL);
   const heading = "text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase";
   return (
     <>
       <div className="flex flex-col gap-5 max-lg:hidden">
-        <h2 className={heading}>{t.whatNext}</h2>
+        <h2 className={heading}>{title ?? t.whatNext}</h2>
         <Steps steps={steps} />
         {children}
       </div>
       <details className="group rounded-[20px] bg-tile px-5 py-4 shadow-[inset_0_0_0_1px_var(--hair)] lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 select-none [&::-webkit-details-marker]:hidden">
-          <span className={heading}>{t.whatNext}</span>
+          <span className={heading}>{title ?? t.whatNext}</span>
           <HugeiconsIcon
             icon={ArrowDown01Icon}
             size={16}

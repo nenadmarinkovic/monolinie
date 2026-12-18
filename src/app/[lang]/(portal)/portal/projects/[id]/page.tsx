@@ -324,7 +324,7 @@ function CardLink({ href, children }: { href: string; children: React.ReactNode 
   return (
     <Link
       href={href}
-      className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+      className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring active:scale-97 active:duration-75 motion-reduce:active:scale-100"
     >
       {children}
       <HugeiconsIcon
@@ -572,7 +572,7 @@ async function Requests({
           <span>{t.title}</span>
           <Link
             href={`/portal/requests?project=${project.id}`}
-            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring active:scale-97 active:duration-75 motion-reduce:active:scale-100"
           >
             {t.all}
             <HugeiconsIcon
