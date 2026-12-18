@@ -59,7 +59,7 @@ export function RequestMenu({ request }: { request: Editable }) {
           <DropdownMenuItem
             variant="destructive"
             onSelect={() => setDeleting(true)}
-            className="[--color-destructive:var(--delete-text)]"
+            className="[--danger:var(--delete)]"
           >
             <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} aria-hidden />
             {t.deleteShort}

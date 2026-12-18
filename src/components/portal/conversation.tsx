@@ -193,7 +193,7 @@ function MessageMenu({ messageId, offset }: { messageId: string; offset: boolean
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)} className="[--color-destructive:var(--delete-text)]">
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)} className="[--danger:var(--delete)]">
             <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} aria-hidden />
             {t.delete}
           </DropdownMenuItem>

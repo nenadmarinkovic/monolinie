@@ -155,16 +155,17 @@ function AlertDialogAction({
 }: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
   Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   return (
-    <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Action
-        data-slot="alert-dialog-action"
-        className={cn(
-          variant === "destructive" &&
-            "bg-(--delete) text-(--delete-ink) hover:bg-(--delete-hover) focus-visible:ring-(--delete-text)/30",
-          className
-        )}
-        {...props}
-      />
+    <Button
+      variant={variant}
+      size={size}
+      className={cn(
+        variant === "destructive" &&
+          "bg-(--delete) text-(--delete-ink) hover:bg-(--delete-hover) focus-visible:ring-(--delete-text)/30 dark:bg-(--delete) dark:hover:bg-(--delete-hover)",
+        className
+      )}
+      asChild
+    >
+      <AlertDialogPrimitive.Action data-slot="alert-dialog-action" {...props} />
     </Button>
   )
 }

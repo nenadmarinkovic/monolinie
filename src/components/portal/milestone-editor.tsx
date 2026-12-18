@@ -269,7 +269,7 @@ function RowBody({
             <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden />
             {t.edit}
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)} className="[--color-destructive:var(--delete-text)]">
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)} className="[--danger:var(--delete)]">
             <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} aria-hidden />
             {t.delete}
           </DropdownMenuItem>

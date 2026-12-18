@@ -147,10 +147,10 @@
   --hair-strong: rgba(255, 255, 255, 0.14);
   --focus: rgba(238, 240, 245, 0.3);
   --danger: #f0957a;
-  --delete: #e5484d;
-  --delete-hover: #ec5d62;
+  --delete: #d23a40;
+  --delete-hover: #dc454b;
   --delete-ink: #ffffff;
-  --delete-text: #ff6b70;
+  --delete-text: #ff7a7e;
 }
 
 @layer base {
