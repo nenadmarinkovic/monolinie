@@ -33,7 +33,7 @@ function done(): ManageResult {
   return { ok: true };
 }
 
-export async function setProjectStatus(projectId: string, status: ProjectStatus): Promise<ManageResult> {
+export async function setProjectStatus(projectId: string, status: ProjectStatus, reason?: string): Promise<ManageResult> {
   if (!(await isStudio())) return fail("studioOnly");
   if (!Object.hasOwn(ProjectStatus, status)) return fail("pickStatus");
   const id = String(projectId);
@@ -51,14 +51,20 @@ export async function setProjectStatus(projectId: string, status: ProjectStatus)
   const now = new Date();
   const { count } = await prisma.project.updateMany({
     where: { id, status: { not: status } },
-    data: { status, statusAt: now, ...(status === "PROPOSAL" && { proposalAt: now }) },
+    data: {
+      status,
+      statusAt: now,
+      statusNote: status === "PAUSED" ? (typeof reason === "string" && reason.trim().slice(0, 500)) || null : null,
+      ...(status === "PROPOSAL" && { proposalAt: now }),
+    },
   });
   if (!count) return done();
-  await tell(clientIds(id), { projectId: id, kind: "STATUS", status });
+  const note = status === "PAUSED" && typeof reason === "string" ? reason.trim().slice(0, 500) || null : null;
+  await tell(clientIds(id), { projectId: id, kind: "STATUS", status, subject: note });
   const stage = emailStage(before.status, status);
   if (stage) {
     const { locale, ...to } = before.client;
-    const quote = stage === "REVIEW" ? (before.milestones[0]?.title ?? "") : stage === "PROPOSAL" ? (before.proposal ?? "") : "";
+    const quote = stage === "REVIEW" ? (before.milestones[0]?.title ?? "") : stage === "PROPOSAL" ? (before.proposal ?? "") : stage === "PAUSED" ? (note ?? "") : "";
     after(() =>
       sendMail({ to, ...stageEmail({ name: to.name, projectName: before.name, projectId: id, quote }, stage, toLang(locale)) }).catch((error) =>
         console.error(error),
@@ -69,7 +75,7 @@ export async function setProjectStatus(projectId: string, status: ProjectStatus)
 }
 
 function emailStage(from: ProjectStatus, to: ProjectStatus): Stage | null {
-  if (to === "PROPOSAL" || to === "REVIEW" || to === "COMPLETED") return to;
+  if (to === "PROPOSAL" || to === "REVIEW" || to === "COMPLETED" || to === "PAUSED") return to;
   if (to === "ACTIVE" && (from === "REQUESTED" || from === "PROPOSAL")) return "ACTIVE";
   return null;
 }

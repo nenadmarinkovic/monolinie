@@ -31,6 +31,10 @@ export async function clientIds(projectId: string, db: Db = prisma) {
   return project ? [project.clientId] : [];
 }
 
+export function otherSide(user: { role: "CLIENT" | "ADMIN" }, projectId: string, db: Db = prisma) {
+  return user.role === "ADMIN" ? clientIds(projectId, db) : studioIds(db);
+}
+
 export async function notify(to: string[], event: Event, db: Db = prisma) {
   const { projectId, kind, targetId = null, subject = null, status = null } = event;
   const actor = event.actor ? first(event.actor) : null;

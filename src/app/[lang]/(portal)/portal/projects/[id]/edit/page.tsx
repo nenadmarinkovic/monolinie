@@ -57,8 +57,8 @@ async function EditForm({
         summary: project.summary,
         goals: project.goals,
         budget: project.budget,
-        deadline: project.deadline
-          ? project.deadline.toISOString().slice(0, 10)
+        deadline: project.wish
+          ? project.wish.toISOString().slice(0, 10)
           : null,
         preview: user.role === "ADMIN" ? project.preview : null,
       }}

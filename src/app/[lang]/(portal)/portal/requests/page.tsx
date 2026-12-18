@@ -17,6 +17,7 @@ import { REQUEST_KINDS } from "@/lib/notification-text";
 import { getRequests } from "@/lib/projects";
 import { LABELS } from "@/text/labels";
 import { PORTAL, PROJECT_REQUESTS, REQUESTS } from "@/text/portal";
+import { cn } from "cn";
 
 const REQUEST_ORDER = ["OPEN", "IN_PROGRESS", "DONE"] as const;
 
@@ -24,7 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(REQUESTS)).title} · Monolinie` };
 }
 
-export default async function RequestsPage() {
+type Search = PageProps<"/[lang]/portal/requests">["searchParams"];
+
+async function chosen(searchParams: Search) {
+  const { project } = await searchParams;
+  return typeof project === "string" ? project : null;
+}
+
+export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/portal/requests">) {
   const t = await getText(REQUESTS);
 
   return (
@@ -33,32 +41,67 @@ export default async function RequestsPage() {
       description={t.description}
       actions={
         <Suspense>
-          <ClientAction />
+          <ClientAction searchParams={searchParams} />
         </Suspense>
       }
     >
       <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
-        <Requests />
+        <Requests searchParams={searchParams} />
       </Suspense>
     </PortalPage>
   );
 }
 
-async function ClientAction() {
-  const { user, projects } = await getRequests();
-  return user.role === "CLIENT" && projects.length > 0 ? <NewRequest projects={projects} /> : null;
+async function ClientAction({ searchParams }: { searchParams: Search }) {
+  const [{ user, projects }, project] = await Promise.all([getRequests(), chosen(searchParams)]);
+  const only = projects.filter((item) => item.id === project);
+  return user.role === "CLIENT" && projects.length > 0 ? <NewRequest projects={only.length ? only : projects} /> : null;
 }
 
-async function Requests() {
-  const [{ user, projects, requests }, notices, lang] = await Promise.all([getRequests(), getNotices(), getLang()]);
+function Filter({ projects, current, label }: { projects: { id: string; name: string }[]; current: string | null; label: { all: string; nav: string } }) {
+  if (projects.length < 2) return null;
+  const items = [{ id: null, name: label.all }, ...projects];
+  return (
+    <nav aria-label={label.nav} className="-mx-1 flex flex-wrap gap-1.5">
+      {items.map((item) => {
+        const active = item.id === current;
+        return (
+          <Link
+            key={item.id ?? "all"}
+            href={item.id ? `/portal/requests?project=${item.id}` : "/portal/requests"}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "inline-flex h-9 max-w-full items-center rounded-full px-4 text-[15px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
+              active ? "bg-ink/7 font-medium text-foreground" : "text-muted-foreground hover:bg-ink/4 hover:text-foreground",
+            )}
+          >
+            <span className="truncate">{item.name}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+async function Requests({ searchParams }: { searchParams: Search }) {
+  const [{ user, projects, requests: all }, notices, lang, wanted] = await Promise.all([getRequests(), getNotices(), getLang(), chosen(searchParams)]);
+  const current = projects.some((project) => project.id === wanted) ? wanted : null;
+  const requests = current ? all.filter((request) => request.project.id === current) : all;
   const admin = user.role === "ADMIN";
   const fresh = new Set(notices.filter((notice) => REQUEST_KINDS.includes(notice.kind)).map((notice) => notice.targetId));
   const t = REQUESTS[lang];
   const p = PORTAL[lang];
   const labels = LABELS[lang].request;
 
+  const filter = <Filter projects={projects} current={current} label={{ all: t.allProjects, nav: t.filter }} />;
+
   if (requests.length === 0) {
-    return <EmptyState>{admin || projects.length > 0 ? t.empty : t.emptyNoProject}</EmptyState>;
+    return (
+      <div className="flex flex-col gap-6">
+        {filter}
+        <EmptyState>{admin || projects.length > 0 ? t.empty : t.emptyNoProject}</EmptyState>
+      </div>
+    );
   }
 
   const groups = REQUEST_ORDER.map((status) => ({ status, items: requests.filter((request) => request.status === status) })).filter(
@@ -67,6 +110,7 @@ async function Requests() {
 
   return (
     <div className="flex flex-col gap-10">
+      {filter}
       <ReadKinds kinds={REQUEST_KINDS} when={fresh.size > 0} />
       {groups.map(({ status, items }) => (
         <section key={status} aria-labelledby={`requests-${status}`} className="flex flex-col gap-3">

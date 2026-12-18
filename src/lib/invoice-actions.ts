@@ -129,3 +129,14 @@ export async function reportPayment(invoiceId: string): Promise<ManageResult> {
   });
   return done();
 }
+
+export async function paymentMissing(invoiceId: string): Promise<ManageResult> {
+  const t = await getActionText(ACTIONS);
+  if (!(await isStudio())) return { ok: false, message: t.studioOnly };
+  const id = String(invoiceId);
+  const { count } = await prisma.invoice.updateMany({ where: { id, status: "OPEN", reportedAt: { not: null } }, data: { reportedAt: null } });
+  if (!count) return done();
+  const invoice = await prisma.invoice.findUnique({ where: { id }, select: { number: true, projectId: true } });
+  if (invoice) await tell(clientIds(invoice.projectId), { projectId: invoice.projectId, kind: "PAYMENT_MISSING", targetId: id, subject: invoice.number });
+  return done();
+}

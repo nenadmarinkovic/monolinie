@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { DeleteInvoice } from "@/components/portal/delete-invoice";
-import { CopyValue, ReportPayment } from "@/components/portal/invoice-payment";
+import { CopyValue, PaymentMissing, ReportPayment } from "@/components/portal/invoice-payment";
 import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewInvoice } from "@/components/portal/new-invoice";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
@@ -105,6 +105,7 @@ async function Invoices() {
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {!admin && status === "OPEN" && !reportedAt && <ReportPayment invoiceId={id} number={number} />}
+                  {admin && status === "OPEN" && reportedAt && <PaymentMissing invoiceId={id} number={number} />}
                   {admin ? <InvoiceStatusSelect invoiceId={id} number={number} status={status} /> : <InvoiceBadge status={status} />}
                   <Button variant="outline" size="sm" asChild>
                     <a href={`/portal/invoices/${id}`} target="_blank" rel="noopener" aria-label={t.open(number)}>

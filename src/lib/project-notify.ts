@@ -23,7 +23,7 @@ async function send(projectId: string) {
         type: true,
         typeOther: true,
         budget: true,
-        deadline: true,
+        wish: true,
         client: { select: { name: true, company: true } },
       },
     }),
@@ -39,7 +39,7 @@ async function send(projectId: string) {
       const facts = [
         typeLabel(project, lang),
         project.budget && (BUDGET_LABELS[lang][project.budget] ?? project.budget),
-        project.deadline && EMAILS[lang].brief.launch(formatDate(project.deadline, lang)),
+        project.wish && EMAILS[lang].brief.launch(formatDate(project.wish, lang)),
       ];
       const brief = {
         name: to.name,

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PORTAL, PROJECT, PROJECT_REQUESTS } from "@/text/portal";
+import { PORTAL, PROJECT, PROJECT_REQUESTS, PROJECT_STATUS } from "@/text/portal";
 import { cn } from "cn";
 
 function BadgeSelect<T extends string>({
@@ -82,22 +82,10 @@ function BadgeSelect<T extends string>({
   );
 }
 
-export function StatusSelect({ projectId, status }: { projectId: string; status: ProjectStatus }) {
-  const t = useText(PORTAL);
-  return (
-    <BadgeSelect
-      label={t.status}
-      labels={useText(LABELS).status}
-      tones={STATUS_TONE}
-      status={status}
-      save={(next) => setProjectStatus(projectId, next)}
-    />
-  );
-}
+type NoteCopy = { title: string; detail: string; label: string; hint: string; action: string };
 
-export function RequestStatusSelect({ requestId, title, status }: { requestId: string; title: string; status: RequestStatus }) {
+function useNote(id: string, copy: NoteCopy, submit: (note: string) => Promise<ManageResult>) {
   const t = useText(PORTAL);
-  const r = useText(PROJECT_REQUESTS);
   const [ask, setAsk] = useState<((result: ManageResult) => void) | null>(null);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -109,6 +97,77 @@ export function RequestStatusSelect({ requestId, title, status }: { requestId: s
     setSending(false);
   }
 
+  const open = () => new Promise<ManageResult>((resolve) => setTimeout(() => setAsk(() => resolve)));
+
+  const dialog = (
+    <Dialog open={ask !== null} onOpenChange={(next) => !next && !sending && close({ ok: false, message: "" })}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{copy.title}</DialogTitle>
+          <DialogDescription>{copy.detail}</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            setSending(true);
+            close(await submit(note).catch((): ManageResult => ({ ok: false, message: t.offline })));
+          }}
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2">
+            <Label htmlFor={`note-${id}`} className={labelClass}>
+              {copy.label}
+            </Label>
+            <Textarea
+              id={`note-${id}`}
+              value={note}
+              maxLength={2000}
+              placeholder={copy.hint}
+              onChange={(event) => setNote(event.target.value)}
+              className={cn(textareaClass, "min-h-28")}
+            />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="secondary" disabled={sending}>
+                {t.cancel}
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={sending}>
+              {copy.action}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+
+  return [open, dialog] as const;
+}
+
+export function StatusSelect({ projectId, status }: { projectId: string; status: ProjectStatus }) {
+  const t = useText(PORTAL);
+  const s = useText(PROJECT_STATUS);
+  const [ask, dialog] = useNote(projectId, s.pause, (note) => setProjectStatus(projectId, "PAUSED", note));
+  return (
+    <>
+      <BadgeSelect
+        label={t.status}
+        labels={useText(LABELS).status}
+        tones={STATUS_TONE}
+        status={status}
+        save={(next) => (next === "PAUSED" ? ask() : setProjectStatus(projectId, next))}
+      />
+      {dialog}
+    </>
+  );
+}
+
+export function RequestStatusSelect({ requestId, title, status }: { requestId: string; title: string; status: RequestStatus }) {
+  const t = useText(PORTAL);
+  const r = useText(PROJECT_REQUESTS);
+  const copy = { title: r.markDoneTitle(title), detail: r.markDoneDetail, label: r.replyLabel, hint: r.replyHint, action: r.markDone };
+  const [ask, dialog] = useNote(requestId, copy, (note) => setRequestStatus(requestId, "DONE", note));
   return (
     <>
       <BadgeSelect
@@ -116,51 +175,9 @@ export function RequestStatusSelect({ requestId, title, status }: { requestId: s
         labels={useText(LABELS).request}
         tones={REQUEST_TONE}
         status={status}
-        save={(next) =>
-          next === "DONE" ? new Promise<ManageResult>((resolve) => setAsk(() => resolve)) : setRequestStatus(requestId, next)
-        }
+        save={(next) => (next === "DONE" ? ask() : setRequestStatus(requestId, next))}
       />
-      <Dialog open={ask !== null} onOpenChange={(open) => !open && !sending && close({ ok: false, message: "" })}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{r.markDoneTitle(title)}</DialogTitle>
-            <DialogDescription>{r.markDoneDetail}</DialogDescription>
-          </DialogHeader>
-          <form
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setSending(true);
-              const result = await setRequestStatus(requestId, "DONE", note).catch((): ManageResult => ({ ok: false, message: t.offline }));
-              close(result);
-            }}
-            className="flex flex-col gap-5"
-          >
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`reply-${requestId}`} className={labelClass}>
-                {r.replyLabel}
-              </Label>
-              <Textarea
-                id={`reply-${requestId}`}
-                value={note}
-                maxLength={2000}
-                placeholder={r.replyHint}
-                onChange={(event) => setNote(event.target.value)}
-                className={cn(textareaClass, "min-h-28")}
-              />
-            </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <Button type="button" variant="secondary" disabled={sending}>
-                  {t.cancel}
-                </Button>
-              </DialogClose>
-              <Button type="submit" disabled={sending}>
-                {r.markDone}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {dialog}
     </>
   );
 }

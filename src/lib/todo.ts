@@ -23,6 +23,7 @@ export const getTodo = cache(async () => {
         name: true,
         status: true,
         statusAt: true,
+        declinedAt: true,
         createdAt: true,
         client,
         milestones: { where: { status: "IN_PROGRESS" }, orderBy: { position: "asc" }, take: 1, select: { title: true } },

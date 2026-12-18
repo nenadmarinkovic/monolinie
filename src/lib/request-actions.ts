@@ -9,7 +9,7 @@ import { toLang } from "@/lib/i18n";
 import { getActionText } from "@/lib/lang";
 import { sendMail } from "@/lib/mail";
 import { newRequestEmail } from "@/lib/portal-emails";
-import { studioIds, tell } from "@/lib/notifications";
+import { otherSide, studioIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { deleteFile } from "@/lib/storage";
@@ -78,20 +78,24 @@ export async function updateRequest(requestId: string, form: FormData): Promise<
   if (tooManyFiles(files)) return { ok: false, message: t.tooManyFiles(MAX_FILES) };
 
   const saved = await prisma.$transaction(async (tx) => {
-    const request = await tx.request.findFirst({ where: editable(id, user), select: { files: { select: { id: true, position: true } } } });
+    const request = await tx.request.findFirst({
+      where: editable(id, user),
+      select: { projectId: true, files: { select: { id: true, position: true } } },
+    });
     if (!request) return null;
     const gone = request.files.filter((file) => removed.has(file.id)).map((file) => file.id);
     if (request.files.length - gone.length + files.length > MAX_FILES) return "tooMany" as const;
     await tx.request.update({ where: { id }, data: { title, description: description || null, priority: priorityOf(form) } });
     if (gone.length) await tx.attachment.deleteMany({ where: { id: { in: gone }, requestId: id } });
     await attachFiles(tx, files, user.id, { requestId: id }, Math.max(-1, ...request.files.map((file) => file.position)) + 1);
-    return gone;
+    return { gone, projectId: request.projectId };
   }).catch(filesGone);
   if (saved === "filesGone") return { ok: false, message: t.filesGone };
   if (saved === "tooMany") return { ok: false, message: t.tooManyFiles(MAX_FILES) };
   if (!saved) return { ok: false, message: t.missing };
 
-  after(() => Promise.all(saved.map((file) => deleteFile(file))).catch((error) => console.error(error)));
+  await tell(otherSide(user, saved.projectId), { projectId: saved.projectId, kind: "REQUEST_EDITED", targetId: id, subject: title, actor: user.name });
+  after(() => Promise.all(saved.gone.map((file) => deleteFile(file))).catch((error) => console.error(error)));
   revalidatePath("/[lang]/(portal)/portal", "layout");
   return { ok: true };
 }
@@ -102,14 +106,17 @@ export async function deleteRequest(requestId: string): Promise<RequestResult> {
   if (!user) return { ok: false, message: t.signedOut };
 
   const id = String(requestId);
-  const files = await prisma.$transaction(async (tx) => {
-    const request = await tx.request.findFirst({ where: editable(id, user), select: { files: { select: { id: true } } } });
+  const removed = await prisma.$transaction(async (tx) => {
+    const request = await tx.request.findFirst({ where: editable(id, user), select: { title: true, projectId: true, files: { select: { id: true } } } });
     if (!request) return null;
-    await tx.notification.deleteMany({ where: { targetId: id, kind: { in: ["REQUEST_NEW", "REQUEST_DONE"] } } });
+    await tx.notification.deleteMany({ where: { targetId: id, kind: { in: ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE", "REQUEST_EDITED"] } } });
     await tx.request.delete({ where: { id } });
-    return request.files;
+    return request;
   });
-  if (!files) return { ok: false, message: t.missing };
+  if (!removed) return { ok: false, message: t.missing };
+  const files = removed.files;
+
+  await tell(otherSide(user, removed.projectId), { projectId: removed.projectId, kind: "REQUEST_DELETED", subject: removed.title, actor: user.name });
 
   after(() => Promise.all(files.map((file) => deleteFile(file.id))).catch((error) => console.error(error)));
   revalidatePath("/[lang]/(portal)/portal", "layout");

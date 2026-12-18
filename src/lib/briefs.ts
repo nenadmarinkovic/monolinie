@@ -60,7 +60,7 @@ export function projectData(brief: NonNullable<Awaited<ReturnType<typeof claimBr
     type: brief.type,
     typeOther: brief.typeOther,
     budget: brief.budget,
-    deadline: brief.deadline,
+    wish: brief.deadline,
     clientId,
   };
 }

@@ -17,7 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { reportPayment } from "@/lib/invoice-actions";
+import { paymentMissing, reportPayment } from "@/lib/invoice-actions";
 import type { ManageResult } from "@/lib/manage-actions";
 import { INVOICES, PORTAL } from "@/text/portal";
 
@@ -71,6 +71,41 @@ export function ReportPayment({ invoiceId, number }: { invoiceId: string; number
             }
           >
             {t.reportAction}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+export function PaymentMissing({ invoiceId, number }: { invoiceId: string; number: string }) {
+  const t = useText(INVOICES);
+  const p = useText(PORTAL);
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost" size="sm" disabled={pending}>
+          {t.notReceived}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t.notReceivedTitle(number)}</AlertDialogTitle>
+          <AlertDialogDescription>{t.notReceivedDetail}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() =>
+              startTransition(async () => {
+                const result = await paymentMissing(invoiceId).catch((): ManageResult => ({ ok: false, message: p.notSent }));
+                if (!result.ok) toast.error(result.message);
+              })
+            }
+          >
+            {t.notReceivedAction}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

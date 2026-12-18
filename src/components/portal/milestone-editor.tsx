@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Delete02Icon, MoreHorizontalIcon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import { useLang, useText } from "@/components/lang-provider";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
@@ -19,7 +19,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -107,18 +106,7 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
             {items.map((item) =>
               editing === item.id ? (
                 <li key={item.id} className="px-3 py-2">
-                  <MilestoneForm
-                    projectId={projectId}
-                    milestone={item}
-                    onClose={() => setEditing(null)}
-                    onDelete={() => {
-                      setEditing(null);
-                      change(
-                        items.filter((other) => other.id !== item.id),
-                        () => deleteMilestone(projectId, item.id),
-                      );
-                    }}
-                  />
+                  <MilestoneForm projectId={projectId} milestone={item} onClose={() => setEditing(null)} />
                 </li>
               ) : (
                 <MilestoneRow
@@ -126,6 +114,12 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
                   milestone={item}
                   locked={editing !== null}
                   onEdit={() => setEditing(item.id)}
+                  onDelete={() =>
+                    change(
+                      items.filter((other) => other.id !== item.id),
+                      () => deleteMilestone(projectId, item.id),
+                    )
+                  }
                   onStatus={(status) =>
                     change(
                       items.map((other) => (other.id === item.id ? { ...other, status } : other)),
@@ -154,11 +148,13 @@ function MilestoneRow({
   milestone,
   locked,
   onEdit,
+  onDelete,
   onStatus,
 }: {
   milestone: EditableMilestone;
   locked: boolean;
   onEdit: () => void;
+  onDelete: () => void;
   onStatus: (status: MilestoneStatus) => void;
 }) {
   const { setNodeRef, setActivatorNodeRef, style, handle, dragging } = useSortableItem(milestone.id);
@@ -173,6 +169,7 @@ function MilestoneRow({
         milestone={milestone}
         locked={locked}
         onEdit={onEdit}
+        onDelete={onDelete}
         onStatus={onStatus}
         handleRef={setActivatorNodeRef}
         handle={handle}
@@ -185,7 +182,7 @@ function MilestoneRow({
 function MilestoneLifted({ milestone }: { milestone: EditableMilestone }) {
   return (
     <div inert className="drag-lift cursor-grabbing rounded-xl bg-card">
-      <RowBody milestone={milestone} locked={false} onEdit={() => {}} onStatus={() => {}} />
+      <RowBody milestone={milestone} locked={false} onEdit={() => {}} onDelete={() => {}} onStatus={() => {}} />
     </div>
   );
 }
@@ -194,6 +191,7 @@ function RowBody({
   milestone,
   locked,
   onEdit,
+  onDelete,
   onStatus,
   handleRef,
   handle,
@@ -202,6 +200,7 @@ function RowBody({
   milestone: EditableMilestone;
   locked: boolean;
   onEdit: () => void;
+  onDelete: () => void;
   onStatus: (status: MilestoneStatus) => void;
   handleRef?: (node: HTMLElement | null) => void;
   handle?: ReturnType<typeof useSortableItem>["handle"];
@@ -210,6 +209,8 @@ function RowBody({
   const lang = useLang();
   const t = MILESTONES[lang];
   const stages = LABELS[lang].milestone;
+  const p = PORTAL[lang];
+  const [deleting, setDeleting] = useState(false);
 
   return (
     <div className={cn("flex origin-left items-start gap-2 py-2 pr-2 pl-1 transition-[scale] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] has-[[data-grip]:active]:scale-[0.985] has-[[data-grip]:active]:duration-100 motion-reduce:transition-none motion-reduce:has-[[data-grip]:active]:scale-100", className)}>
@@ -257,17 +258,37 @@ function RowBody({
           {milestone.dueDate ? formatDate(new Date(milestone.dueDate), lang) : t.noDate}
         </p>
       </div>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        disabled={locked}
-        onClick={onEdit}
-        aria-label={t.editOne(milestone.title)}
-        className={ICON_BUTTON}
-      >
-        <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden className="size-4.25" />
-      </Button>
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="icon-sm" disabled={locked} aria-label={t.actions(milestone.title)} className={ICON_BUTTON}>
+            <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.8} aria-hidden className="size-4.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuItem onSelect={onEdit}>
+            <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden />
+            {t.edit}
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onSelect={() => setDeleting(true)} className="[--color-destructive:var(--delete-text)]">
+            <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} aria-hidden />
+            {t.delete}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <AlertDialog open={deleting} onOpenChange={setDeleting}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t.deleteTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{t.deleteDetail(milestone.title)}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={onDelete}>
+              {t.deleteAction}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
@@ -276,12 +297,10 @@ function MilestoneForm({
   projectId,
   milestone,
   onClose,
-  onDelete,
 }: {
   projectId: string;
   milestone?: EditableMilestone;
   onClose: () => void;
-  onDelete?: () => void;
 }) {
   const t = useText(MILESTONES);
   const p = useText(PORTAL);
@@ -340,27 +359,6 @@ function MilestoneForm({
         <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={onClose}>
           {p.cancel}
         </Button>
-        {onDelete && (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button type="button" size="sm" variant="destructive" className="ml-auto" disabled={pending}>
-                {t.delete}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t.deleteTitle}</AlertDialogTitle>
-                <AlertDialogDescription>{t.deleteDetail(milestone?.title ?? "")}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
-                <AlertDialogAction variant="destructive" onClick={onDelete}>
-                  {t.deleteAction}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        )}
       </div>
     </form>
   );

@@ -7,6 +7,7 @@ import { formText, type ProjectField, validateProject } from "@/lib/brief-valida
 import { getActionText } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { canEditProject, CLIENT_REASONS, type DeleteReason, STUDIO_REASONS } from "@/lib/project-meta";
+import { otherSide, tell } from "@/lib/notifications";
 import { notifyNewProject } from "@/lib/project-notify";
 import { toLang } from "@/lib/i18n";
 import { sendMail } from "@/lib/mail";
@@ -47,7 +48,7 @@ export async function createProject(_: ProjectFormState, form: FormData): Promis
       summary: input.summary,
       goals: input.goals,
       budget: input.budget,
-      deadline: input.deadline,
+      wish: input.deadline,
       status: "REQUESTED",
       clientId: user.id,
     },
@@ -61,7 +62,7 @@ export async function createProject(_: ProjectFormState, form: FormData): Promis
 export async function updateProject(id: string, _: ProjectFormState, form: FormData): Promise<ProjectFormState> {
   const t = await getActionText(ACTIONS);
   const user = await requireUser();
-  const project = await prisma.project.findUnique({ where: { id }, select: { clientId: true, status: true, deadline: true } });
+  const project = await prisma.project.findUnique({ where: { id }, select: { clientId: true, status: true, wish: true } });
   if (!project || (user.role !== "ADMIN" && project.clientId !== user.id)) {
     return { status: "error", message: t.notYours, errors: {} };
   }
@@ -73,7 +74,7 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
     };
   }
 
-  const { input, errors } = await validateProject(form, { keepDeadline: project.deadline });
+  const { input, errors } = await validateProject(form, { keepDeadline: project.wish });
   const admin = user.role === "ADMIN";
   const preview = admin ? formText(form, "preview").toLowerCase() : "";
   if (preview) {
@@ -94,10 +95,12 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
       summary: input.summary,
       goals: input.goals,
       budget: input.budget,
-      deadline: input.deadline,
+      wish: input.deadline,
       ...(admin && { preview: preview || null }),
     },
   });
+  await tell(otherSide(user, id), { projectId: id, kind: "BRIEF_EDITED", actor: user.name });
+  revalidatePath("/[lang]/(portal)/portal", "layout");
 
   redirect(`/portal/projects/${id}`);
 }

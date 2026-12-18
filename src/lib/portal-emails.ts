@@ -74,7 +74,7 @@ export function projectDeletedEmail({ name, author, projectName, reason }: Clien
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: reason || t.none, url: portalURL("/portal/projects") });
 }
 
-export type Stage = "PROPOSAL" | "REVIEW" | "ACTIVE" | "COMPLETED";
+export type Stage = "PROPOSAL" | "REVIEW" | "ACTIVE" | "COMPLETED" | "PAUSED" | "UPDATED";
 
 export function stageEmail({ name, projectName, projectId, quote }: { name: string; projectName: string; projectId: string; quote: string }, stage: Stage, lang: Lang) {
   const t = EMAILS[lang].stage[stage];
@@ -83,6 +83,11 @@ export function stageEmail({ name, projectName, projectId, quote }: { name: stri
 
 export function acceptedEmail({ name, author, projectName, projectId, quote }: Client & { projectId: string; quote: string }, lang: Lang) {
   const t = EMAILS[lang].accepted;
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, url: portalURL(`/portal/projects/${projectId}`) });
+}
+
+export function declinedEmail({ name, author, projectName, projectId, quote }: Client & { projectId: string; quote: string }, lang: Lang) {
+  const t = EMAILS[lang].declined;
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, url: portalURL(`/portal/projects/${projectId}`) });
 }
 

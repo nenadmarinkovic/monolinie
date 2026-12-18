@@ -307,7 +307,13 @@ async function Todo() {
     const href = `/portal/projects/${project.id}`;
     const since = project.statusAt ? t.since(status[project.status], formatDate(project.statusAt, lang)) : status[project.status];
     if (admin && project.status === "REQUESTED") {
-      items.push({ key: project.id, href, title: t.briefTitle(project.name), detail: `${who(project.client)} · ${formatDate(project.createdAt, lang)}`, go: t.go.open });
+      items.push({
+        key: project.id,
+        href,
+        title: project.declinedAt ? t.reviseTitle(project.name) : t.briefTitle(project.name),
+        detail: `${who(project.client)} · ${formatDate(project.declinedAt ?? project.createdAt, lang)}`,
+        go: t.go.open,
+      });
     } else if (admin) {
       waiting.push({ key: project.id, href, title: project.name, detail: `${since} · ${who(project.client)}`, go: t.go.open });
     } else if (project.status === "REVIEW") {

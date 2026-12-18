@@ -9,7 +9,7 @@ import { useText } from "@/components/lang-provider";
 import { Field } from "@/components/start/brief-fields";
 import { DateField } from "@/components/start/date-field";
 import { StatusDot } from "@/components/portal/status-badge";
-import { inputClass, textareaClass } from "@/components/start/styles";
+import { inputClass, labelClass, textareaClass } from "@/components/start/styles";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,12 +22,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { STATUS_TONE } from "@/lib/project-meta";
-import { acceptProposal, type ProposalField, type ProposalResult, saveProposal } from "@/lib/proposal-actions";
+import { acceptProposal, declineProposal, type ProposalField, type ProposalResult, saveProposal } from "@/lib/proposal-actions";
 import { INVOICES, PORTAL, PROPOSAL } from "@/text/portal";
 import { cn } from "cn";
 
@@ -113,9 +115,63 @@ export function ProposalPanel({ projectId, sent, ...terms }: Terms & { projectId
               <HugeiconsIcon icon={ArrowRight02Icon} strokeWidth={1.8} data-icon="inline-end" />
             </Link>
           </Button>
+          <Decline projectId={projectId} />
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function Decline({ projectId }: { projectId: string }) {
+  const t = useText(PROPOSAL);
+  const p = useText(PORTAL);
+  const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" className="text-muted-foreground hover:text-foreground sm:ml-auto">
+          {t.decline}
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t.declineTitle}</DialogTitle>
+          <DialogDescription>{t.declineDetail}</DialogDescription>
+        </DialogHeader>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            startTransition(async () => {
+              const result = await declineProposal(projectId, data).catch((): ProposalResult => ({ ok: false, message: p.notSent }));
+              if (!result.ok) return void toast.error(result.message);
+              setOpen(false);
+              toast.success(t.declined);
+            });
+          }}
+          className="flex flex-col gap-5"
+        >
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="decline-note" className={labelClass}>
+              {t.declineLabel}
+            </Label>
+            <Textarea id="decline-note" name="note" maxLength={5000} placeholder={t.declineHint} className={cn(textareaClass, "min-h-28")} />
+          </div>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button type="button" variant="secondary" disabled={pending}>
+                {p.cancel}
+              </Button>
+            </DialogClose>
+            <Button type="submit" disabled={pending}>
+              {pending ? p.sending : t.declineAction}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

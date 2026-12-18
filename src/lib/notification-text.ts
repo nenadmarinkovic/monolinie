@@ -3,9 +3,9 @@ import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { LABELS } from "@/text/labels";
 import { ACTIVITY, NOTIFICATIONS } from "@/text/portal";
 
-export const PROJECT_KINDS: NotificationKind[] = ["STATUS", "MILESTONE", "BRIEF", "APPROVED", "CHANGES", "ACCEPTED"];
-export const REQUEST_KINDS: NotificationKind[] = ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE"];
-export const INVOICE_KINDS: NotificationKind[] = ["INVOICE", "PAYMENT"];
+export const PROJECT_KINDS: NotificationKind[] = ["STATUS", "MILESTONE", "BRIEF", "APPROVED", "CHANGES", "ACCEPTED", "DECLINED", "PROPOSAL_UPDATED", "BRIEF_EDITED"];
+export const REQUEST_KINDS: NotificationKind[] = ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE", "REQUEST_EDITED", "REQUEST_DELETED"];
+export const INVOICE_KINDS: NotificationKind[] = ["INVOICE", "PAYMENT", "PAYMENT_MISSING"];
 
 type NoticeText = { kind: NotificationKind; subject: string | null; status: string | null; actor: string | null; count: number };
 type NoticeLink = { kind: NotificationKind; project: { id: string } };
@@ -19,6 +19,7 @@ export function sentence(item: NoticeText, lang: Lang) {
       if (item.status === "REVIEW") return t.review;
       if (item.status === "PROPOSAL") return t.proposal;
       if (item.status === "COMPLETED") return t.completed;
+      if (item.status === "PAUSED") return t.paused(item.subject);
       return t.status(LABELS[lang].status[item.status as ProjectStatus] ?? item.status ?? "");
     case "MILESTONE":
       return item.status === "DONE" ? t.done(subject) : t.started(subject);
@@ -36,6 +37,18 @@ export function sentence(item: NoticeText, lang: Lang) {
       return t.payment(actor, subject);
     case "ACCEPTED":
       return t.accepted(actor);
+    case "DECLINED":
+      return t.declined(actor);
+    case "PROPOSAL_UPDATED":
+      return t.proposalUpdated(item.subject);
+    case "BRIEF_EDITED":
+      return t.briefEdited(actor);
+    case "REQUEST_EDITED":
+      return t.requestEdited(actor, subject);
+    case "REQUEST_DELETED":
+      return t.requestDeleted(actor, subject);
+    case "PAYMENT_MISSING":
+      return t.paymentMissing(subject);
     case "BRIEF":
       return t.brief(actor);
     case "APPROVED":
@@ -81,6 +94,7 @@ export function activitySentence(item: Omit<NoticeText, "count">, lang: Lang) {
       if (item.status === "REVIEW") return t.review;
       if (item.status === "PROPOSAL") return t.proposal;
       if (item.status === "COMPLETED") return t.completed;
+      if (item.status === "PAUSED") return t.paused(item.subject);
       return t.status(LABELS[lang].status[item.status as ProjectStatus] ?? item.status ?? "");
     case "MILESTONE":
       return item.status === "DONE" ? t.done(subject) : t.started(subject);
@@ -104,5 +118,17 @@ export function activitySentence(item: Omit<NoticeText, "count">, lang: Lang) {
       return t.changes(actor);
     case "ACCEPTED":
       return t.accepted(actor);
+    case "DECLINED":
+      return t.declined(actor);
+    case "PROPOSAL_UPDATED":
+      return t.proposalUpdated(item.subject);
+    case "BRIEF_EDITED":
+      return t.briefEdited(actor);
+    case "REQUEST_EDITED":
+      return t.requestEdited(actor, subject);
+    case "REQUEST_DELETED":
+      return t.requestDeleted(actor, subject);
+    case "PAYMENT_MISSING":
+      return t.paymentMissing(subject);
   }
 }

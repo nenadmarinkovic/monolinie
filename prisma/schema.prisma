@@ -117,6 +117,9 @@ model Project {
   proposal   String?
   proposalAt DateTime?     @map("proposal_at")
   acceptedAt DateTime?     @map("accepted_at")
+  declinedAt DateTime?     @map("declined_at")
+  statusNote String?       @map("status_note")
+  wish       DateTime?
   startDate  DateTime?     @map("start_date")
   deadline   DateTime?
   preview    String?       @unique
@@ -331,6 +334,12 @@ enum NotificationKind {
   APPROVED
   CHANGES
   ACCEPTED
+  DECLINED
+  PROPOSAL_UPDATED
+  BRIEF_EDITED
+  REQUEST_EDITED
+  REQUEST_DELETED
+  PAYMENT_MISSING
 }
 
 model Notification {
