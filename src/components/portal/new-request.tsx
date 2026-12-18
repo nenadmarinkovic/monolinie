@@ -28,14 +28,14 @@ export type Editable = { id: string; title: string; description: string | null; 
 
 const PRIORITIES = ["LOW", "NORMAL", "HIGH"] as const;
 
-export function NewRequest({ projects }: { projects: Projects }) {
+export function NewRequest({ projects, variant, size }: { projects: Projects } & Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
   const t = useText(REQUESTS);
   const [open, setOpen] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button variant={variant} size={size}>
           <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
           {t.new}
         </Button>

@@ -104,22 +104,26 @@ enum ProjectType {
 }
 
 model Project {
-  id        String        @id @default(uuid())
-  name      String
-  summary   String
-  goals     String?
-  type      ProjectType   @default(WEBSITE)
-  typeOther String?       @map("type_other")
-  status    ProjectStatus @default(REQUESTED)
-  statusAt  DateTime?     @map("status_at")
-  budget    String?
-  startDate DateTime?     @map("start_date")
-  deadline  DateTime?
-  preview   String?       @unique
-  clientId  String        @map("client_id")
-  client    User          @relation(fields: [clientId], references: [id], onDelete: Restrict)
-  createdAt DateTime      @default(now()) @map("created_at")
-  updatedAt DateTime      @updatedAt @map("updated_at")
+  id         String        @id @default(uuid())
+  name       String
+  summary    String
+  goals      String?
+  type       ProjectType   @default(WEBSITE)
+  typeOther  String?       @map("type_other")
+  status     ProjectStatus @default(REQUESTED)
+  statusAt   DateTime?     @map("status_at")
+  budget     String?
+  price      Int?
+  proposal   String?
+  proposalAt DateTime?     @map("proposal_at")
+  acceptedAt DateTime?     @map("accepted_at")
+  startDate  DateTime?     @map("start_date")
+  deadline   DateTime?
+  preview    String?       @unique
+  clientId   String        @map("client_id")
+  client     User          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
 
   milestones Milestone[]
   requests   Request[]
@@ -129,6 +133,7 @@ model Project {
   brief      Brief?
 
   notifications Notification[]
+  activity      Activity[]
 
   @@index([clientId])
   @@map("project")
@@ -176,6 +181,7 @@ model Request {
   description String?
   status      RequestStatus   @default(OPEN)
   priority    RequestPriority @default(NORMAL)
+  reply       String?
   doneAt      DateTime?       @map("done_at")
   createdAt   DateTime        @default(now()) @map("created_at")
   updatedAt   DateTime        @updatedAt @map("updated_at")
@@ -253,17 +259,19 @@ enum InvoiceStatus {
 }
 
 model Invoice {
-  id        String        @id @default(uuid())
-  projectId String        @map("project_id")
-  project   Project       @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  number    String        @unique
-  cents     Int
-  dueDate   DateTime      @map("due_date")
-  status    InvoiceStatus @default(OPEN)
-  paidAt    DateTime?     @map("paid_at")
-  file      Bytes
-  createdAt DateTime      @default(now()) @map("created_at")
-  updatedAt DateTime      @updatedAt @map("updated_at")
+  id          String        @id @default(uuid())
+  projectId   String        @map("project_id")
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  number      String        @unique
+  cents       Int
+  dueDate     DateTime      @map("due_date")
+  status      InvoiceStatus @default(OPEN)
+  paidAt      DateTime?     @map("paid_at")
+  description String?
+  reportedAt  DateTime?     @map("reported_at")
+  file        Bytes
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
 
   @@index([projectId])
   @@map("invoice")
@@ -316,10 +324,13 @@ enum NotificationKind {
   MESSAGE
   REQUEST_NEW
   REQUEST_DONE
+  REQUEST_STARTED
   INVOICE
+  PAYMENT
   BRIEF
   APPROVED
   CHANGES
+  ACCEPTED
 }
 
 model Notification {
@@ -340,4 +351,18 @@ model Notification {
   @@index([userId, createdAt])
   @@index([userId, projectId, kind])
   @@map("notification")
+}
+
+model Activity {
+  id        String           @id @default(uuid())
+  projectId String           @map("project_id")
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  subject   String?
+  status    String?
+  actor     String?
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([projectId, createdAt])
+  @@map("activity")
 }

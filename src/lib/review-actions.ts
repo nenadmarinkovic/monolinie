@@ -8,13 +8,14 @@ import { notifyMessage } from "@/lib/message-notify";
 import { studioIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/session";
-import { ACTIONS, REVIEW } from "@/text/portal";
+import { ACTIONS, PROJECT_REQUESTS, REVIEW } from "@/text/portal";
 
 export type ReviewResult = { ok: true } | { ok: false; message: string };
 
 export async function answerReview(projectId: string, form: FormData): Promise<ReviewResult> {
   const t = await getActionText(ACTIONS);
   const r = await getActionText(REVIEW);
+  const q = await getActionText(PROJECT_REQUESTS);
   const user = await getCurrentUser();
   if (!user) return { ok: false, message: t.signedOut };
 
@@ -31,8 +32,11 @@ export async function answerReview(projectId: string, form: FormData): Promise<R
     });
     if (!project) return null;
     const milestone = project.milestones[0] ?? null;
-    await tx.project.update({ where: { id }, data: { status: "ACTIVE" } });
+    await tx.project.update({ where: { id }, data: { status: "ACTIVE", statusAt: new Date() } });
     if (approve && milestone) await tx.milestone.update({ where: { id: milestone.id }, data: { status: "DONE" } });
+    if (!approve) {
+      await tx.request.create({ data: { projectId: id, title: q.changesTitle(milestone?.title ?? null).slice(0, 120), description: note, priority: "NORMAL" } });
+    }
     const head = approve ? r.approvedMessage(milestone?.title ?? null) : r.changesMessage;
     const body = note ? `${head}\n\n${note}` : head;
     const created = await tx.message.create({ data: { projectId: id, authorId: user.id, body }, select: { createdAt: true } });

@@ -3,26 +3,31 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon, ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
+import { ActivityCard } from "@/components/portal/activity-card";
 import { DeleteProject } from "@/components/portal/delete-project";
 import { type Detail, DetailList } from "@/components/portal/detail-list";
 import { MilestoneEditor } from "@/components/portal/milestone-editor";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
+import { NewRequest } from "@/components/portal/new-request";
 import { ReadProject } from "@/components/portal/read-notifications";
 import { PortalPage } from "@/components/portal/page-header";
+import { AgreedScope, ProposalEditor, ProposalPanel } from "@/components/portal/proposal";
 import { ReviewPanel } from "@/components/portal/review-panel";
+import { StageCard } from "@/components/portal/stage-card";
 import { StartDate, StatusSelect } from "@/components/portal/project-controls";
-import { StatusBadge } from "@/components/portal/status-badge";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PriorityBadge, RequestBadge, StatusBadge } from "@/components/portal/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { formatMoney } from "@/lib/invoice-meta";
 import { getLang, getText } from "@/lib/lang";
 import { canEditProject, formatDate, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
 import { getConversation } from "@/lib/messages";
+import { prisma } from "@/lib/prisma";
 import { getProject } from "@/lib/projects";
 import { BUDGET_LABELS, LABELS } from "@/text/labels";
-import { MESSAGES, PORTAL, PROJECT, REVIEW } from "@/text/portal";
+import { MESSAGES, PORTAL, PROJECT, PROJECT_REQUESTS, PROPOSAL, STAGE } from "@/text/portal";
 import { cn } from "cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -46,6 +51,12 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
   const { done, total, percent } = progress(project.milestones);
   const admin = user.role === "ADMIN";
   const goals = project.goals?.split("\n").filter(Boolean) ?? [];
+  const o = PROPOSAL[lang];
+  const current = project.milestones.find((milestone) => milestone.status === "IN_PROGRESS")?.title ?? null;
+  const early = project.status === "REQUESTED" || project.status === "PROPOSAL";
+  const price = project.price === null ? null : formatMoney(project.price, lang);
+  const terms = { price, scope: project.proposal, deadline: formatDate(project.deadline, lang) };
+  const budget = project.budget && (BUDGET_LABELS[lang][project.budget] ?? project.budget);
 
   const details: Detail[] = [
     {
@@ -61,8 +72,9 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
       value: admin ? <StartDate projectId={project.id} day={toDay(project.startDate)} /> : formatDate(project.startDate, lang),
       empty: t.notYet,
     },
-    { label: t.deadline, value: formatDate(project.deadline, lang), empty: t.toAgree },
-    { label: t.budget, value: project.budget && (BUDGET_LABELS[lang][project.budget] ?? project.budget), empty: t.toAgree },
+    { label: t.deadline, value: formatDate(project.deadline, lang), empty: early ? o.setWithProposal : t.toAgree },
+    ...(price && (admin || project.status !== "REQUESTED") ? [{ label: project.acceptedAt ? o.agreedPrice : o.price, value: price }] : []),
+    ...(budget || !price ? [{ label: price || !early ? o.briefBudget : t.budget, value: budget, empty: early ? o.setWithProposal : t.toAgree }] : []),
   ];
 
   return (
@@ -102,25 +114,31 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
     >
       <div className="flex flex-col gap-6">
         <ReadProject projectId={project.id} />
-        {project.status === "REQUESTED" && user.role === "CLIENT" && (
-          <Alert role="status">
-            <AlertTitle>{t.arrived}</AlertTitle>
-            <AlertDescription>{t.arrivedDetail}</AlertDescription>
-          </Alert>
+        <StageCard
+          status={project.status}
+          statusAt={project.statusAt}
+          milestone={current}
+          next={project.milestones.find((milestone) => milestone.status === "UPCOMING")?.title ?? null}
+          admin={admin}
+          lang={lang}
+        />
+
+        {project.status === "PROPOSAL" && !admin && (
+          <ProposalPanel projectId={project.id} sent={formatDate(project.proposalAt, lang)} {...terms} />
         )}
 
-        {project.status === "REVIEW" && !admin && (
-          <ReviewPanel
+        {early && admin && (
+          <ProposalEditor
             projectId={project.id}
-            milestone={project.milestones.find((milestone) => milestone.status === "IN_PROGRESS")?.title ?? null}
-            preview={project.preview && previewHost(project.preview)}
+            out={project.status === "PROPOSAL"}
+            price={project.price === null ? "" : (project.price / 100).toFixed(2)}
+            scope={project.proposal ?? ""}
+            deadline={toDay(project.deadline)}
           />
         )}
 
-        {project.status === "REVIEW" && admin && (
-          <Alert role="status">
-            <AlertDescription className="text-foreground">{REVIEW[lang].waiting(formatDate(project.statusAt, lang))}</AlertDescription>
-          </Alert>
+        {project.status === "REVIEW" && !admin && (
+          <ReviewPanel projectId={project.id} milestone={current} preview={project.preview && previewHost(project.preview)} />
         )}
 
         {admin ? (
@@ -172,7 +190,9 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
                           </div>
                           <p className="shrink-0 text-[15px] text-muted-foreground tabular-nums">
                             {milestone.status === "IN_PROGRESS" ? (
-                              <span className="text-foreground">{LABELS[lang].milestone.IN_PROGRESS}</span>
+                              <span className="text-foreground">
+                                {project.status === "REVIEW" ? PROJECT_REQUESTS[lang].waitingReview : LABELS[lang].milestone.IN_PROGRESS}
+                              </span>
                             ) : (
                               formatDate(milestone.dueDate, lang)
                             )}
@@ -187,13 +207,24 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
           </Card>
         )}
 
+        <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
+          <Requests project={{ id: project.id, name: project.name }} />
+        </Suspense>
+
         <Suspense fallback={<Skeleton className="h-76 rounded-[20px]" />}>
           <Messages projectId={project.id} />
         </Suspense>
 
+        {!early && (project.proposal || project.price !== null) && (
+          <AgreedScope accepted={formatDate(project.acceptedAt, lang)} {...terms} />
+        )}
+
         <Card className="gap-5 py-6">
           <CardHeader className="px-6">
             <CardTitle>{t.brief}</CardTitle>
+            {!admin && !canEditProject(user, project) && (
+              <p className="mt-1.5 max-w-[62ch] text-[15px] text-pretty text-muted-foreground">{STAGE[lang].locked}</p>
+            )}
           </CardHeader>
           <CardContent className="flex flex-col gap-6 px-6">
             <p className="max-w-[68ch] text-[16px] sm:text-[17px] leading-relaxed whitespace-pre-line">{project.summary}</p>
@@ -212,8 +243,79 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
             )}
           </CardContent>
         </Card>
+
+        <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
+          <ActivityCard project={{ id: project.id, createdAt: project.createdAt, client: project.client }} lang={lang} />
+        </Suspense>
       </div>
     </PortalPage>
+  );
+}
+
+const SHOWN_REQUESTS = 4;
+
+async function Requests({ project }: { project: { id: string; name: string } }) {
+  const [requests, lang] = await Promise.all([
+    prisma.request.findMany({
+      where: { projectId: project.id },
+      orderBy: [{ status: "asc" }, { priority: "desc" }, { createdAt: "desc" }],
+      select: { id: true, title: true, status: true, priority: true },
+    }),
+    getLang(),
+  ]);
+  const t = PROJECT_REQUESTS[lang];
+  const open = requests.filter((request) => request.status !== "DONE");
+  const done = requests.length - open.length;
+
+  return (
+    <Card className="gap-5 py-6">
+      <CardHeader className="px-6">
+        <CardTitle className="flex items-baseline justify-between gap-4">
+          <span>{t.title}</span>
+          <Link
+            href="/portal/requests"
+            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t.all}
+            <HugeiconsIcon
+              icon={ArrowRight02Icon}
+              strokeWidth={1.8}
+              aria-hidden
+              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+          </Link>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 px-6">
+        {open.length === 0 ? (
+          <p className="text-[15px] text-muted-foreground">{t.empty}</p>
+        ) : (
+          <ul className="-my-3 flex flex-col divide-y divide-border">
+            {open.slice(0, SHOWN_REQUESTS).map((request) => (
+              <li key={request.id}>
+                <Link
+                  href={`/portal/requests#request-${request.id}`}
+                  className="group flex items-center justify-between gap-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                >
+                  <span className="min-w-0 truncate text-[16px] font-medium transition-opacity group-hover:opacity-70">{request.title}</span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    {request.priority !== "NORMAL" && <PriorityBadge priority={request.priority} className="max-sm:hidden" />}
+                    <RequestBadge status={request.status} />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <span className="text-[14px] text-muted-foreground">
+            {open.length > SHOWN_REQUESTS && `+${open.length - SHOWN_REQUESTS} · `}
+            {done > 0 && t.done(done)}
+          </span>
+          <NewRequest projects={[project]} variant="outline" size="sm" />
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

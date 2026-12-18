@@ -20,6 +20,8 @@ export const getInvoices = cache(async () => {
         dueDate: true,
         status: true,
         paidAt: true,
+        reportedAt: true,
+        description: true,
         createdAt: true,
         project: { select: { id: true, name: true, client } },
       },

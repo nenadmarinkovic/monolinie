@@ -38,7 +38,7 @@ export const getTodo = cache(async () => {
     prisma.invoice.findMany({
       where: { status: "OPEN", project: scope(user) },
       orderBy: { dueDate: "asc" },
-      select: { id: true, number: true, cents: true, dueDate: true, project: { select: { client } } },
+      select: { id: true, number: true, cents: true, dueDate: true, reportedAt: true, project: { select: { client } } },
     }),
   ]);
 
@@ -53,6 +53,6 @@ export const getTodo = cache(async () => {
     requests,
     invoices: invoices
       .map((invoice) => ({ ...invoice, overdue: toDay(invoice.dueDate)! < today }))
-      .filter((invoice) => !admin || invoice.overdue),
+      .filter((invoice) => (admin ? invoice.overdue || invoice.reportedAt : !invoice.reportedAt)),
   };
 });

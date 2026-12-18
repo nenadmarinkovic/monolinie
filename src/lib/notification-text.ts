@@ -1,11 +1,11 @@
 import type { NotificationKind, ProjectStatus } from "@/generated/prisma/enums";
 import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { LABELS } from "@/text/labels";
-import { NOTIFICATIONS } from "@/text/portal";
+import { ACTIVITY, NOTIFICATIONS } from "@/text/portal";
 
-export const PROJECT_KINDS: NotificationKind[] = ["STATUS", "MILESTONE", "BRIEF", "APPROVED", "CHANGES"];
-export const REQUEST_KINDS: NotificationKind[] = ["REQUEST_NEW", "REQUEST_DONE"];
-export const INVOICE_KINDS: NotificationKind[] = ["INVOICE"];
+export const PROJECT_KINDS: NotificationKind[] = ["STATUS", "MILESTONE", "BRIEF", "APPROVED", "CHANGES", "ACCEPTED"];
+export const REQUEST_KINDS: NotificationKind[] = ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE"];
+export const INVOICE_KINDS: NotificationKind[] = ["INVOICE", "PAYMENT"];
 
 type NoticeText = { kind: NotificationKind; subject: string | null; status: string | null; actor: string | null; count: number };
 type NoticeLink = { kind: NotificationKind; project: { id: string } };
@@ -26,10 +26,16 @@ export function sentence(item: NoticeText, lang: Lang) {
       return t.message(actor, item.count);
     case "REQUEST_NEW":
       return t.requestNew(actor, subject);
+    case "REQUEST_STARTED":
+      return t.requestStarted(subject);
     case "REQUEST_DONE":
       return t.requestDone(subject);
     case "INVOICE":
-      return t.invoice(subject);
+      return item.status === "PAID" ? t.invoicePaid(subject) : t.invoice(subject);
+    case "PAYMENT":
+      return t.payment(actor, subject);
+    case "ACCEPTED":
+      return t.accepted(actor);
     case "BRIEF":
       return t.brief(actor);
     case "APPROVED":
@@ -42,8 +48,8 @@ export function sentence(item: NoticeText, lang: Lang) {
 export function notificationHref(item: NoticeLink) {
   const project = item.project.id;
   if (item.kind === "MESSAGE" || item.kind === "CHANGES") return `/portal/messages?project=${project}`;
-  if (item.kind === "REQUEST_NEW" || item.kind === "REQUEST_DONE") return "/portal/requests";
-  if (item.kind === "INVOICE") return "/portal/invoices";
+  if (REQUEST_KINDS.includes(item.kind)) return "/portal/requests";
+  if (INVOICE_KINDS.includes(item.kind)) return "/portal/invoices";
   return `/portal/projects/${project}`;
 }
 
@@ -65,3 +71,38 @@ export function ago(iso: string, lang: Lang) {
   return "";
 }
 
+
+export function activitySentence(item: Omit<NoticeText, "count">, lang: Lang) {
+  const t = ACTIVITY[lang];
+  const actor = item.actor ?? NOTIFICATIONS[lang].someone;
+  const subject = item.subject ?? "";
+  switch (item.kind) {
+    case "STATUS":
+      if (item.status === "REVIEW") return t.review;
+      if (item.status === "PROPOSAL") return t.proposal;
+      if (item.status === "COMPLETED") return t.completed;
+      return t.status(LABELS[lang].status[item.status as ProjectStatus] ?? item.status ?? "");
+    case "MILESTONE":
+      return item.status === "DONE" ? t.done(subject) : t.started(subject);
+    case "MESSAGE":
+      return t.message(actor);
+    case "REQUEST_NEW":
+      return t.requestNew(actor, subject);
+    case "REQUEST_STARTED":
+      return t.requestStarted(subject);
+    case "REQUEST_DONE":
+      return t.requestDone(subject);
+    case "INVOICE":
+      return item.status === "PAID" ? t.invoicePaid(subject) : t.invoice(subject);
+    case "PAYMENT":
+      return t.payment(actor, subject);
+    case "BRIEF":
+      return t.brief(actor);
+    case "APPROVED":
+      return t.approved(actor, item.subject);
+    case "CHANGES":
+      return t.changes(actor);
+    case "ACCEPTED":
+      return t.accepted(actor);
+  }
+}

@@ -21,7 +21,7 @@ import { ago, notificationHref, sentence } from "@/lib/notification-text";
 import { getTodo } from "@/lib/todo";
 import { getCurrentUser } from "@/lib/session";
 import { LABELS } from "@/text/labels";
-import { NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
+import { INVOICES, NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -279,7 +279,19 @@ async function Todo() {
   const items: Item[] = [];
   const waiting: Item[] = [];
 
-  for (const invoice of invoices.filter((invoice) => invoice.overdue)) {
+  if (admin) {
+    for (const invoice of invoices.filter((invoice) => invoice.reportedAt)) {
+      items.push({
+        key: `payment-${invoice.id}`,
+        href: "/portal/invoices",
+        title: INVOICES[lang].checkPayment(invoice.number),
+        detail: `${formatMoney(invoice.cents, lang)} · ${INVOICES[lang].reportedOn(formatDate(invoice.reportedAt!, lang))} · ${who(invoice.project.client)}`,
+        go: t.go.view,
+      });
+    }
+  }
+
+  for (const invoice of invoices.filter((invoice) => invoice.overdue && !(admin && invoice.reportedAt))) {
     const amount = formatMoney(invoice.cents, lang);
     items.push({
       key: `invoice-${invoice.id}`,

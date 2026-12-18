@@ -6,7 +6,7 @@ import { formText } from "@/lib/brief-validation";
 import { getActionText } from "@/lib/lang";
 import { toLang } from "@/lib/i18n";
 import { sendMail } from "@/lib/mail";
-import { requestDoneEmail } from "@/lib/portal-emails";
+import { requestDoneEmail, type Stage, stageEmail } from "@/lib/portal-emails";
 import { clientIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { parseDay } from "@/lib/project-meta";
@@ -37,12 +37,41 @@ export async function setProjectStatus(projectId: string, status: ProjectStatus)
   if (!(await isStudio())) return fail("studioOnly");
   if (!Object.hasOwn(ProjectStatus, status)) return fail("pickStatus");
   const id = String(projectId);
-  const { count } = await prisma.project.updateMany({ where: { id, status: { not: status } }, data: { status, statusAt: new Date() } });
-  if (count) {
-    await tell(clientIds(id), { projectId: id, kind: "STATUS", status });
-    return done();
+  const before = await prisma.project.findUnique({
+    where: { id },
+    select: {
+      status: true,
+      name: true,
+      proposal: true,
+      client: { select: { name: true, email: true, locale: true } },
+      milestones: { where: { status: "IN_PROGRESS" }, orderBy: { position: "asc" }, take: 1, select: { title: true } },
+    },
+  });
+  if (!before) return fail("missing");
+  const now = new Date();
+  const { count } = await prisma.project.updateMany({
+    where: { id, status: { not: status } },
+    data: { status, statusAt: now, ...(status === "PROPOSAL" && { proposalAt: now }) },
+  });
+  if (!count) return done();
+  await tell(clientIds(id), { projectId: id, kind: "STATUS", status });
+  const stage = emailStage(before.status, status);
+  if (stage) {
+    const { locale, ...to } = before.client;
+    const quote = stage === "REVIEW" ? (before.milestones[0]?.title ?? "") : stage === "PROPOSAL" ? (before.proposal ?? "") : "";
+    after(() =>
+      sendMail({ to, ...stageEmail({ name: to.name, projectName: before.name, projectId: id, quote }, stage, toLang(locale)) }).catch((error) =>
+        console.error(error),
+      ),
+    );
   }
-  return (await prisma.project.count({ where: { id } })) ? done() : fail("missing");
+  return done();
+}
+
+function emailStage(from: ProjectStatus, to: ProjectStatus): Stage | null {
+  if (to === "PROPOSAL" || to === "REVIEW" || to === "COMPLETED") return to;
+  if (to === "ACTIVE" && (from === "REQUESTED" || from === "PROPOSAL")) return "ACTIVE";
+  return null;
 }
 
 export async function setProjectStart(projectId: string, day: string): Promise<ManageResult> {
@@ -98,26 +127,35 @@ export async function setMilestoneStatus(projectId: string, milestoneId: string,
   return done();
 }
 
-export async function setRequestStatus(requestId: string, status: RequestStatus): Promise<ManageResult> {
+export async function setRequestStatus(requestId: string, status: RequestStatus, note?: string): Promise<ManageResult> {
   if (!(await isStudio())) return fail("studioOnly");
   if (!Object.hasOwn(RequestStatus, status)) return fail("pickStatus");
   const id = String(requestId);
+  const reply = status === "DONE" && typeof note === "string" ? note.trim().slice(0, 2000) || null : undefined;
   const request = await prisma.request.findUnique({
     where: { id },
-    select: { title: true, projectId: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
+    select: { title: true, reply: true, projectId: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
   });
   if (!request) return fail("missing");
 
   const [{ count }] = await prisma.$transaction([
-    prisma.request.updateMany({ where: { id, status: { not: status } }, data: { status, doneAt: status === "DONE" ? new Date() : null } }),
+    prisma.request.updateMany({
+      where: { id, status: { not: status } },
+      data: { status, doneAt: status === "DONE" ? new Date() : null, ...(reply !== undefined && { reply }) },
+    }),
     prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
   ]);
+  if (count && status === "IN_PROGRESS") {
+    await tell(clientIds(request.projectId), { projectId: request.projectId, kind: "REQUEST_STARTED", targetId: id, subject: request.title });
+  }
   if (count && status === "DONE") {
     await tell(clientIds(request.projectId), { projectId: request.projectId, kind: "REQUEST_DONE", targetId: id, subject: request.title });
     const { name: projectName, client } = request.project;
     const { locale, ...to } = client;
     after(() =>
-      sendMail({ to, ...requestDoneEmail({ name: to.name, projectName, title: request.title }, toLang(locale)) }).catch((error) => console.error(error)),
+      sendMail({ to, ...requestDoneEmail({ name: to.name, projectName, title: request.title, reply: reply ?? request.reply }, toLang(locale)) }).catch((error) =>
+        console.error(error),
+      ),
     );
   }
   return done();

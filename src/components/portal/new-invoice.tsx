@@ -102,6 +102,17 @@ function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => v
           </SelectContent>
         </Select>
       </Field>
+      <Field label={t.for} name="description" error={message("description")} optional>
+        <Input
+          id="description"
+          name="description"
+          maxLength={200}
+          autoComplete="off"
+          placeholder={t.forExample}
+          aria-invalid={Boolean(message("description"))}
+          className={inputClass}
+        />
+      </Field>
       <div className="grid gap-5 sm:grid-cols-2">
         <Field label={t.number} name="number" error={message("number")}>
           <Input id="number" name="number" maxLength={40} autoComplete="off" aria-invalid={Boolean(message("number"))} className={inputClass} />

@@ -16,7 +16,7 @@ import { getNotices } from "@/lib/notifications";
 import { REQUEST_KINDS } from "@/lib/notification-text";
 import { getRequests } from "@/lib/projects";
 import { LABELS } from "@/text/labels";
-import { PORTAL, REQUESTS } from "@/text/portal";
+import { PORTAL, PROJECT_REQUESTS, REQUESTS } from "@/text/portal";
 
 const REQUEST_ORDER = ["OPEN", "IN_PROGRESS", "DONE"] as const;
 
@@ -77,8 +77,8 @@ async function Requests() {
           <ul className="flex flex-col gap-3">
             {items.map((request) => {
               return (
-                <li key={request.id}>
-                  <Card className="gap-4 py-5">
+                <li key={request.id} id={`request-${request.id}`} className="scroll-mt-[calc(var(--head)+1.5rem)]">
+                  <Card className="gap-4 py-5 transition-shadow duration-500 [:target>&]:ring-2 [:target>&]:ring-ring">
                     <CardContent className="flex flex-col gap-3 px-6">
                       <div className="flex items-start justify-between gap-4 sm:gap-6">
                         <h3 className="flex min-w-0 items-baseline gap-2 pt-0.5 text-[16px] font-medium wrap-anywhere sm:text-[17px]">
@@ -104,6 +104,12 @@ async function Requests() {
                         <p className="max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{request.description}</p>
                       )}
                       <AttachedFiles files={request.files} />
+                      {request.reply && (
+                        <div className="flex flex-col gap-1 rounded-2xl bg-(--wash) px-4 py-3">
+                          <p className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">{PROJECT_REQUESTS[lang].reply}</p>
+                          <p className="max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line">{request.reply}</p>
+                        </div>
+                      )}
                       <div className="border-t border-border pt-3">
                         <p className="text-[15px] text-muted-foreground">
                           <Link

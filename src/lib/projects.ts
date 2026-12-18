@@ -57,6 +57,7 @@ export const getRequests = cache(async () => {
         description: true,
         status: true,
         priority: true,
+        reply: true,
         createdAt: true,
         doneAt: true,
         files: ATTACHED,

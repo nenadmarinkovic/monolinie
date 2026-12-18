@@ -63,14 +63,32 @@ export function newRequestEmail({ name, author, projectName, title, description,
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, files, url: portalURL("/portal/requests") });
 }
 
-export function requestDoneEmail({ name, projectName, title }: { name: string; projectName: string; title: string }, lang: Lang) {
+export function requestDoneEmail({ name, projectName, title, reply }: { name: string; projectName: string; title: string; reply: string | null }, lang: Lang) {
   const t = EMAILS[lang].done;
-  return portalEmail({ ...t, lang, subject: t.subject(title), name, projectName, quote: title, url: portalURL("/portal/requests") });
+  const quote = reply ? `${title}\n\n${reply}` : title;
+  return portalEmail({ ...t, lang, subject: t.subject(title), name, projectName, quote, url: portalURL("/portal/requests") });
 }
 
 export function projectDeletedEmail({ name, author, projectName, reason }: Client & { reason: string }, lang: Lang) {
   const t = EMAILS[lang].deleted;
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: reason || t.none, url: portalURL("/portal/projects") });
+}
+
+export type Stage = "PROPOSAL" | "REVIEW" | "ACTIVE" | "COMPLETED";
+
+export function stageEmail({ name, projectName, projectId, quote }: { name: string; projectName: string; projectId: string; quote: string }, stage: Stage, lang: Lang) {
+  const t = EMAILS[lang].stage[stage];
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, projectName, quote, url: portalURL(`/portal/projects/${projectId}`) });
+}
+
+export function acceptedEmail({ name, author, projectName, projectId, quote }: Client & { projectId: string; quote: string }, lang: Lang) {
+  const t = EMAILS[lang].accepted;
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, url: portalURL(`/portal/projects/${projectId}`) });
+}
+
+export function paymentEmail({ name, author, projectName, number, quote }: Client & { number: string; quote: string }, lang: Lang) {
+  const t = EMAILS[lang].payment;
+  return portalEmail({ ...t, lang, subject: t.subject(number), name, before: t.before(author), projectName, quote, url: portalURL("/portal/invoices") });
 }
 
 export function newInvoiceEmail(

@@ -50,9 +50,15 @@ export async function notify(to: string[], event: Event, db: Db = prisma) {
   );
 }
 
+export async function record(event: Event) {
+  if (event.kind === "MESSAGE") return;
+  const { projectId, kind, subject = null, status = null } = event;
+  await prisma.activity.create({ data: { projectId, kind, subject, status, actor: event.actor ? first(event.actor) : null } });
+}
+
 export async function tell(to: string[] | Promise<string[]>, event: Event) {
   try {
-    await notify(await to, event);
+    await Promise.all([notify(await to, event), record(event)]);
   } catch (error) {
     console.error(error);
   }
