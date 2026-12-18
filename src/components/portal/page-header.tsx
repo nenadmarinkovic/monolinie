@@ -71,12 +71,12 @@ export function PortalPage({
 
   const body =
     aside && asideLeft ? (
-      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:gap-x-10">
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(300px,26rem)_minmax(0,1fr)] xl:gap-x-10">
         <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>
         <div className="min-w-0">{content}</div>
       </div>
     ) : aside ? (
-      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,22rem)] xl:gap-x-10">
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,26rem)] xl:gap-x-10">
         {asideFirst && <aside className="flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-start-1">{aside}</aside>}
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">{content}</div>
         {!asideFirst && <aside className="flex min-w-0 flex-col gap-6">{aside}</aside>}

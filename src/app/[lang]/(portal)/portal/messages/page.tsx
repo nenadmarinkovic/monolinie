@@ -157,7 +157,7 @@ function MessagesSkeleton() {
       <div className="w-full max-w-md">
         <HeaderSkeleton />
       </div>
-      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:gap-x-10">
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(300px,26rem)_minmax(0,1fr)] xl:gap-x-10">
         <ConversationListSkeleton />
         <div className="max-lg:hidden">
           <ThreadSkeleton />
