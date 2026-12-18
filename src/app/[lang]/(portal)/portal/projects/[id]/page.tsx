@@ -94,15 +94,11 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
                 </Link>
               </Button>
             )}
+            {canEditProject(user, project) && <DeleteProject projectId={project.id} name={project.name} studio={admin} />}
           </>
         )
       }
-      aside={
-        <div className="flex flex-col gap-5">
-          <DetailList items={details} />
-          {canEditProject(user, project) && <DeleteProject projectId={project.id} name={project.name} studio={admin} />}
-        </div>
-      }
+      aside={<DetailList items={details} />}
     >
       <div className="flex flex-col gap-6">
         <ReadProject projectId={project.id} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useText } from "@/components/lang-provider";
@@ -8,16 +8,13 @@ import { saveLanguage } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { TimeZonePicker } from "@/components/settings/time-zone-picker";
 import { authClient } from "@/lib/auth-client";
 import { LANG_NAME, LANGS, type Lang } from "@/lib/i18n";
 import { SETTINGS } from "@/text/settings";
 
-function zoneLabel(zone: string) {
-  return zone.replaceAll("_", " ");
-}
-
-function detectTimeZone() {
-  return typeof Intl === "undefined" ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone;
+function deviceZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
 export function PreferencesForm({ locale, timeZone }: { locale: Lang; timeZone: string | null }) {
@@ -25,18 +22,14 @@ export function PreferencesForm({ locale, timeZone }: { locale: Lang; timeZone: 
   const t = s.preferences;
   const router = useRouter();
   const [language, setLanguage] = useState(locale);
-  const [zone, setZone] = useState(() => timeZone ?? detectTimeZone());
+  const [zone, setZone] = useState<string | null>(timeZone);
   const [pending, setPending] = useState(false);
-  const zones = useMemo(() => {
-    const all = Intl.supportedValuesOf("timeZone");
-    return all.includes(zone) ? all : [zone, ...all];
-  }, [zone]);
-  const changed = language !== locale || zone !== timeZone;
+  const changed = language !== locale || (zone !== null && zone !== timeZone) || timeZone === null;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setPending(true);
-    const { error } = await authClient.updateUser({ locale: language, timeZone: zone });
+    const { error } = await authClient.updateUser({ locale: language, timeZone: zone ?? deviceZone() });
     setPending(false);
     if (error) {
       toast.error(t.failed);
@@ -72,18 +65,7 @@ export function PreferencesForm({ locale, timeZone }: { locale: Lang; timeZone: 
         </Field>
         <Field>
           <FieldLabel htmlFor="time-zone">{t.timeZone}</FieldLabel>
-          <Select value={zone} onValueChange={setZone}>
-            <SelectTrigger id="time-zone">
-              <SelectValue>{timeZone ? zoneLabel(zone) : undefined}</SelectValue>
-            </SelectTrigger>
-            <SelectContent className="max-h-[min(20rem,var(--radix-select-content-available-height))]">
-              {zones.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {zoneLabel(item)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <TimeZonePicker id="time-zone" value={zone} onChange={setZone} />
           <FieldDescription>{t.timeZoneHint}</FieldDescription>
         </Field>
         <div>

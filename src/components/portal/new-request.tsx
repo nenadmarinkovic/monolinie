@@ -14,6 +14,7 @@ import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { RequestPriority } from "@/generated/prisma/enums";
 import { type AttachedFile, formatSize } from "@/lib/attachment-meta";
 import { PRIORITY_TONE } from "@/lib/project-meta";
@@ -171,22 +172,46 @@ function RequestForm({ projects = [], request, onSent }: { projects?: Projects; 
 function PriorityPicker({ defaultValue }: { defaultValue: RequestPriority }) {
   const t = useText(REQUESTS);
   const labels = useText(LABELS).priority;
+  const [value, setValue] = useState<RequestPriority>(defaultValue);
 
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className={cn(labelClass, "mb-2.5")}>{t.priority}</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-[14px] bg-muted p-1">
+    <div className="flex flex-col gap-2.5">
+      <span id="priority-label" className={labelClass}>
+        {t.priority}
+      </span>
+      <input type="hidden" name="priority" value={value} />
+      <ToggleGroup
+        type="single"
+        value={value}
+        onValueChange={(next) => next && setValue(next as RequestPriority)}
+        aria-labelledby="priority-label"
+        className="relative grid w-fit grid-cols-3 gap-0 rounded-full bg-(--wash) p-1"
+      >
+        <span
+          aria-hidden
+          style={{ transform: `translateX(${PRIORITIES.indexOf(value) * 100}%)` }}
+          className="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-tile shadow-[0_1px_2px_rgb(11_16_32/0.1)] transition-transform duration-300 ease-(--ease-glide) motion-reduce:transition-none dark:bg-white/10"
+        />
         {PRIORITIES.map((priority) => (
-          <label key={priority} className="cursor-pointer">
-            <input type="radio" name="priority" value={priority} defaultChecked={priority === defaultValue} className="peer sr-only" />
-            <span className="flex h-10 items-center justify-center gap-2 rounded-[10px] text-[15px] text-muted-foreground transition-[color,background-color,box-shadow] peer-checked:bg-tile peer-checked:font-medium peer-checked:text-foreground peer-checked:shadow-[0_1px_2px_rgba(11,16,32,0.08),inset_0_0_0_1px_var(--hair)] peer-focus-visible:ring-3 peer-focus-visible:ring-ring hover:text-foreground motion-reduce:transition-none">
-              <span aria-hidden className={cn("size-2 rounded-full bg-(--tone)", PRIORITY_TONE[priority])} />
-              {labels[priority]}
+          <ToggleGroupItem
+            key={priority}
+            value={priority}
+            className={cn(
+              "relative h-9 gap-2.5 rounded-full px-5 text-[15px] font-normal text-muted-foreground transition-[color,opacity] duration-200 hover:bg-transparent hover:text-foreground active:opacity-70 data-[state=on]:bg-transparent data-[state=on]:font-medium data-[state=on]:text-foreground motion-reduce:transition-none",
+              PRIORITY_TONE[priority],
+            )}
+          >
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-(--tone)" />
+            <span className="grid text-center">
+              <span aria-hidden className="invisible col-start-1 row-start-1 font-medium">
+                {labels[priority]}
+              </span>
+              <span className="col-start-1 row-start-1">{labels[priority]}</span>
             </span>
-          </label>
+          </ToggleGroupItem>
         ))}
-      </div>
-    </fieldset>
+      </ToggleGroup>
+    </div>
   );
 }
 
