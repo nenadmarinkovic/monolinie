@@ -72,9 +72,9 @@
 
   --color-background: var(--ground);
   --color-foreground: var(--ink);
-  --color-card: var(--tile);
+  --color-card: var(--field);
   --color-card-foreground: var(--ink);
-  --color-popover: var(--tile);
+  --color-popover: var(--popover);
   --color-popover-foreground: var(--ink);
   --color-primary: var(--ink);
   --color-primary-foreground: var(--ground);
@@ -125,6 +125,8 @@
   --page: #dfeaf6;
   --sky-top: #fff;
   --canvas: color-mix(in oklab, var(--page) 28%, var(--sky-top));
+  --popover: var(--tile);
+  --field: var(--tile);
   --radius: 0.625rem;
   --card-shadow: inset 0 0 0 1px var(--hair);
 
@@ -141,6 +143,8 @@
   --page: #030407;
   --sky-top: #0a1424;
   --canvas: #060a13;
+  --popover: #0e141f;
+  --field: #080d17;
   --tile: #0c1423;
   --ink: #eef0f5;
   --soft: #9ca6b5;

@@ -1,5 +1,5 @@
 const fieldClass =
-  "w-full rounded-xl bg-tile px-3.75 text-[16px] placeholder:text-muted-foreground/70 focus-visible:border-ink focus-visible:ring-0 aria-invalid:ring-0 md:text-[16px]";
+  "w-full rounded-xl bg-card px-3.75 text-[16px] placeholder:text-muted-foreground/70 focus-visible:border-ink focus-visible:ring-0 aria-invalid:ring-0 md:text-[16px]";
 
 export const inputClass = `h-12 ${fieldClass}`;
 

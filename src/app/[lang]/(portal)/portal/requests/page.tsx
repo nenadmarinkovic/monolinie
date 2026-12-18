@@ -50,6 +50,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/
   return (
     <PortalPage
       title={t.title}
+      descriptionClassName="text-balance"
       aside={
         <Suspense fallback={<SideSkeleton />}>
           <RequestSide />

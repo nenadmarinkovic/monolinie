@@ -253,7 +253,7 @@ function Composer({ projectId }: { projectId: string }) {
         }}
         {...files.receive}
         className={cn(
-          "flex flex-col rounded-[20px] bg-tile shadow-[inset_0_0_0_1px_var(--hair-strong)] transition-shadow duration-200 focus-within:shadow-[inset_0_0_0_1px_var(--ink)] motion-reduce:transition-none",
+          "flex flex-col rounded-[20px] bg-card shadow-[inset_0_0_0_1px_var(--hair-strong)] transition-shadow duration-200 focus-within:shadow-[inset_0_0_0_1px_var(--ink)] motion-reduce:transition-none",
           error && "shadow-[inset_0_0_0_1px_var(--color-destructive)]",
         )}
       >

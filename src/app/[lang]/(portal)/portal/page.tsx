@@ -38,7 +38,7 @@ export default async function OverviewPage() {
   return (
     <PortalPage
       title={t.title}
-      descriptionClassName="max-w-[40ch]"
+      descriptionClassName="max-w-[32ch] text-balance"
       description={
         <Suspense fallback={<StatementSkeleton />}>
           <Statement />

@@ -436,7 +436,7 @@ export const MILESTONES = text(
 export const REQUESTS = text(
   {
     title: "Requests",
-    description: "Tasks, changes and fixes, all in one list.",
+    description: "Tasks, changes and fixes for every project, all in one list.",
     empty: "No requests yet.",
     emptyNoProject: "No requests yet. You can add one once you have a project.",
     emptyNotYet: "No requests yet. They open once you accept a proposal, for changes and fixes to the agreed work.",
@@ -490,7 +490,7 @@ export const REQUESTS = text(
   },
   {
     title: "Anliegen",
-    description: "Aufgaben, Änderungen und Korrekturen in einer Liste.",
+    description: "Aufgaben, Änderungen und Korrekturen für jedes Projekt, alle in einer Liste.",
     empty: "Noch keine Anliegen.",
     emptyNoProject: "Noch keine Anliegen. Sobald Sie ein Projekt haben, können Sie eines hinzufügen.",
     emptyNotYet: "Noch keine Anliegen. Sie sind möglich, sobald Sie ein Angebot angenommen haben, für Änderungen und Korrekturen an der vereinbarten Arbeit.",
