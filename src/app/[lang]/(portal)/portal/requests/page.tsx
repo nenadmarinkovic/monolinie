@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterHorizontalIcon, Task01Icon } from "@hugeicons/core-free-icons";
 import { AttachedFiles } from "@/components/portal/attached-files";
 import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewRequest } from "@/components/portal/new-request";
@@ -94,7 +95,9 @@ async function Requests({ searchParams }: { searchParams: Search }) {
     return (
       <div className="flex flex-col gap-6">
         {filter}
-        <EmptyState>{filtered ? t.noMatch : admin || projects.length > 0 ? t.empty : t.emptyNoProject}</EmptyState>
+        <EmptyState icon={filtered ? FilterHorizontalIcon : Task01Icon}>
+          {filtered ? t.noMatch : admin || projects.length > 0 ? t.empty : t.emptyNoProject}
+        </EmptyState>
       </div>
     );
   }

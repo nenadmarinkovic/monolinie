@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { ProjectFormSkeleton } from "@/components/portal/skeletons";
 import { redirect } from "next/navigation";
 import { PortalPage } from "@/components/portal/page-header";
 import { ProjectForm } from "@/components/portal/project-form";
-import { Skeleton } from "@/components/ui/skeleton";
 import { BUDGETS } from "@/lib/briefs";
 import { getLang, getText } from "@/lib/lang";
 import { canEditProject, typeOptions } from "@/lib/project-meta";
@@ -27,7 +27,7 @@ export default async function EditProjectPage({
         description={t.editDescription}
         narrow
       >
-        <Suspense fallback={<Skeleton className="h-160 rounded-[20px]" />}>
+        <Suspense fallback={<ProjectFormSkeleton />}>
           <EditForm params={params} />
         </Suspense>
       </PortalPage>

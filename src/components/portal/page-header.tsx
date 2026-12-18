@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Card, CardContent } from "@/components/ui/card";
+import { EmptyNote, type EmptyIcon } from "@/components/portal/empty-note";
 import { cn } from "cn";
 
 export function PortalPage({
@@ -59,10 +60,14 @@ export function PortalPage({
   );
 }
 
-export function EmptyState({ children }: { children: React.ReactNode }) {
+export function EmptyState({ icon, children }: { icon: EmptyIcon; children: React.ReactNode }) {
   return (
-    <Empty className="min-h-48 px-6 py-0">
-      <EmptyDescription>{children}</EmptyDescription>
-    </Empty>
+    <Card className="gap-0 py-8">
+      <CardContent className="px-6">
+        <EmptyNote icon={icon} className="[&>div]:text-[17px] [&>span]:size-11">
+          {children}
+        </EmptyNote>
+      </CardContent>
+    </Card>
   );
 }

@@ -9,11 +9,6 @@ export function scope(user: CurrentUser) {
   return user.role === "ADMIN" ? {} : { clientId: user.id };
 }
 
-export async function countProjects() {
-  const user = await requireUser();
-  return prisma.project.count({ where: scope(user) });
-}
-
 export async function getProjects() {
   const user = await requireUser();
   const projects = await prisma.project.findMany({

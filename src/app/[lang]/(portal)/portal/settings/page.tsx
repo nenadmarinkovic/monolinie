@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { FieldsSkeleton } from "@/components/portal/skeletons";
 import { ProfileForm } from "@/components/settings/profile-form";
 import { SettingsSection } from "@/components/settings/settings-section";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getText } from "@/lib/lang";
 import { requireUser } from "@/lib/session";
 import { SETTINGS } from "@/text/settings";
@@ -17,7 +17,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <SettingsSection title={t.nav.profile} description={t.profile.description}>
-      <Suspense fallback={<ProfileSkeleton />}>
+      <Suspense fallback={<FieldsSkeleton count={3} />}>
         <Profile />
       </Suspense>
     </SettingsSection>
@@ -27,17 +27,4 @@ export default async function ProfileSettingsPage() {
 async function Profile() {
   const user = await requireUser();
   return <ProfileForm user={{ name: user.name, email: user.email, company: user.company }} />;
-}
-
-function ProfileSkeleton() {
-  return (
-    <div className="flex flex-col gap-7">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="flex flex-col gap-3">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-9 w-full" />
-        </div>
-      ))}
-    </div>
-  );
 }

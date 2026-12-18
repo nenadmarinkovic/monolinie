@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { FieldsSkeleton } from "@/components/portal/skeletons";
 import { DeleteAccount } from "@/components/settings/delete-account";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { SettingsSection } from "@/components/settings/settings-section";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -48,18 +48,5 @@ async function Deletion() {
     <SettingsSection title={t.title} description={t.description}>
       <DeleteAccount blocked={projects > 0} hasPassword={Boolean(credential)} />
     </SettingsSection>
-  );
-}
-
-function FieldsSkeleton({ count }: { count: number }) {
-  return (
-    <div className="flex flex-col gap-7">
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex flex-col gap-3">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-10 w-full" />
-        </div>
-      ))}
-    </div>
   );
 }

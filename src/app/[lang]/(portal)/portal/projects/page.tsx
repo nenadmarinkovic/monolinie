@@ -3,7 +3,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon, BubbleChatIcon, File02Icon, Loading03Icon, PauseIcon, Tick02Icon, ViewIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, BubbleChatIcon, File02Icon, Folder01Icon, Loading03Icon, PauseIcon, Tick02Icon, ViewIcon } from "@hugeicons/core-free-icons";
 import type { ProjectStatus } from "@/generated/prisma/enums";
 import { NewProjectButton } from "@/components/portal/new-project-button";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
@@ -12,12 +12,12 @@ import { stageLine } from "@/components/portal/stage-card";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ProjectCardSkeleton } from "@/components/portal/skeletons";
+import { ProjectGridSkeleton, RememberProjects } from "@/components/portal/project-grid-skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { formatDate, progress, typeLabel } from "@/lib/project-meta";
 import { getNotices, type Notice } from "@/lib/notifications";
 import { PROJECT_KINDS, sentence } from "@/lib/notification-text";
-import { countProjects, getProjects } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
 import { getCurrentUser } from "@/lib/session";
 import { PORTAL, PROJECTS } from "@/text/portal";
 
@@ -47,8 +47,8 @@ export default async function ProjectsPage() {
         </Suspense>
       }
     >
-      <Suspense>
-        <CountedGrid />
+      <Suspense fallback={<ProjectGridSkeleton />}>
+        <ProjectGrid />
       </Suspense>
     </PortalPage>
   );
@@ -57,15 +57,6 @@ export default async function ProjectsPage() {
 async function ClientAction() {
   const user = await getCurrentUser();
   return user?.role === "CLIENT" ? <NewProjectButton /> : null;
-}
-
-async function CountedGrid() {
-  const count = await countProjects();
-  return (
-    <Suspense fallback={<ProjectGridSkeleton count={count} />}>
-      <ProjectGrid />
-    </Suspense>
-  );
 }
 
 async function ProjectGrid() {
@@ -77,7 +68,9 @@ async function ProjectGrid() {
 
   if (projects.length === 0) {
     return (
-      <EmptyState>
+      <>
+      <RememberProjects count={0} />
+      <EmptyState icon={Folder01Icon}>
         {user.role === "CLIENT" ? (
           <div className="flex flex-col items-center gap-4">
             <p>{t.emptyClient}</p>
@@ -87,10 +80,13 @@ async function ProjectGrid() {
           t.emptyStudio
         )}
       </EmptyState>
+      </>
     );
   }
 
   return (
+    <>
+    <RememberProjects count={projects.length} />
     <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
@@ -191,16 +187,6 @@ async function ProjectGrid() {
         );
       })}
     </ul>
-  );
-}
-
-function ProjectGridSkeleton({ count }: { count: number }) {
-  if (count === 0) return null;
-  return (
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-      {Array.from({ length: Math.min(count, 8) }, (_, i) => (
-        <ProjectCardSkeleton key={i} />
-      ))}
-    </div>
+    </>
   );
 }

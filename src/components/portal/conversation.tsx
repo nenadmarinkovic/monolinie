@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUp02Icon, Delete02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
+import { ArrowUp02Icon, BubbleChatIcon, Delete02Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import { useText } from "@/components/lang-provider";
 import { AttachedFiles } from "@/components/portal/attached-files";
@@ -28,6 +28,7 @@ import { deleteMessage, markRead, type MessageResult, sendMessage } from "@/lib/
 import type { ConversationMessage } from "@/lib/messages";
 import { MESSAGES, PORTAL } from "@/text/portal";
 import { cn } from "cn";
+import { EmptyNote } from "@/components/portal/empty-note";
 
 const RECENT = 8;
 
@@ -82,7 +83,7 @@ export function Conversation({
       </CardHeader>
       <CardContent className="flex flex-col gap-6 px-6">
         {messages.length === 0 ? (
-          <p className="text-[15px] text-muted-foreground">{t.start}</p>
+          <EmptyNote icon={BubbleChatIcon}>{t.start}</EmptyNote>
         ) : (
           <div className="flex flex-col">
             {hidden > 0 && (

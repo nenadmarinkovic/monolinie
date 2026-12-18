@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Flag02Icon, Folder01Icon } from "@hugeicons/core-free-icons";
 import { NewProjectButton } from "@/components/portal/new-project-button";
 import { ReadAll } from "@/components/portal/read-notifications";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ListSkeleton, StatementSkeleton } from "@/components/portal/skeletons";
 import type { ProjectStatus } from "@/generated/prisma/enums";
 import type { Lang } from "@/lib/i18n";
 import { getLang, getText } from "@/lib/lang";
@@ -23,6 +23,7 @@ import { getCurrentUser } from "@/lib/session";
 import { LABELS } from "@/text/labels";
 import { INVOICES, NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
+import { EmptyNote } from "@/components/portal/empty-note";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(OVERVIEW)).title} · Monolinie` };
@@ -37,7 +38,7 @@ export default async function OverviewPage() {
     <PortalPage
       title={t.title}
       description={
-        <Suspense>
+        <Suspense fallback={<StatementSkeleton />}>
           <Statement />
         </Suspense>
       }
@@ -133,7 +134,7 @@ async function OverviewBody() {
 
   if (projects.length === 0) {
     return (
-      <EmptyState>
+      <EmptyState icon={Folder01Icon}>
         {user.role === "CLIENT" ? (
           <div className="flex flex-col items-center gap-4">
             <p>{t.emptyClient}</p>
@@ -160,7 +161,7 @@ async function OverviewBody() {
 
   return (
     <div className="@container flex flex-col gap-6">
-      <Suspense fallback={<Skeleton className="h-40 rounded-[20px]" />}>
+      <Suspense fallback={<ListSkeleton rows={2} end="button" />}>
         <Todo />
       </Suspense>
       <Suspense>
@@ -173,7 +174,7 @@ async function OverviewBody() {
         </CardHeader>
         <CardContent className="px-6">
           {upcoming.length === 0 ? (
-            <p className="text-[15px] text-muted-foreground">{t.noMilestones}</p>
+            <EmptyNote icon={Flag02Icon}>{t.noMilestones}</EmptyNote>
           ) : (
             <ul className="-my-3 flex flex-col divide-y divide-border">
               {upcoming.map((milestone) => (
@@ -472,10 +473,10 @@ function TodoList({ items, action }: { items: Item[]; action?: boolean }) {
 
 function OverviewSkeleton() {
   return (
-    <div className="@container flex flex-col gap-6">
-      <Skeleton className="h-40 rounded-[20px]" />
-      <Skeleton className="h-66 rounded-[20px]" />
-      <Skeleton className="h-66 rounded-[20px]" />
+    <div className="flex flex-col gap-6">
+      <ListSkeleton rows={2} end="button" />
+      <ListSkeleton rows={3} />
+      <ListSkeleton rows={4} end="pill" link />
     </div>
   );
 }

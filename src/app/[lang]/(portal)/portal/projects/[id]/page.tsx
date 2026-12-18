@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon, ArrowUpRight01Icon, BubbleChatIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, ArrowUpRight01Icon, BubbleChatIcon, Flag02Icon, Invoice03Icon, PencilEdit02Icon, Task01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { ActivityCard } from "@/components/portal/activity-card";
 import { AttachedFiles } from "@/components/portal/attached-files";
@@ -30,6 +30,7 @@ import { getProject } from "@/lib/projects";
 import { BUDGET_LABELS, LABELS } from "@/text/labels";
 import { MESSAGES, MONEY, PORTAL, PROJECT, PROJECT_FILES, PROJECT_REQUESTS, PROPOSAL, STAGE } from "@/text/portal";
 import { cn } from "cn";
+import { EmptyNote } from "@/components/portal/empty-note";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(PORTAL)).project} · Monolinie` };
@@ -200,7 +201,7 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
             </CardHeader>
             <CardContent className="px-6">
               {total === 0 ? (
-                <p className="text-[15px] text-muted-foreground">{p.planned}</p>
+                <EmptyNote icon={Flag02Icon}>{p.planned}</EmptyNote>
               ) : (
                 <ol className="flex flex-col">
                   {project.milestones.map((milestone, index) => {
@@ -341,7 +342,7 @@ async function Money({ projectId, price }: { projectId: string; price: number | 
           ))}
         </dl>
         {percent !== null && <Progress value={percent} aria-label={t.paidOf(percent)} />}
-        {invoices.length === 0 && <p className="text-[15px] text-muted-foreground">{t.none}</p>}
+        {invoices.length === 0 && <EmptyNote icon={Invoice03Icon}>{t.none}</EmptyNote>}
       </CardContent>
     </Card>
   );
@@ -409,7 +410,7 @@ async function Requests({ project }: { project: { id: string; name: string } }) 
       </CardHeader>
       <CardContent className="flex flex-col gap-4 px-6">
         {open.length === 0 ? (
-          <p className="text-[15px] text-muted-foreground">{t.empty}</p>
+          <EmptyNote icon={Task01Icon}>{t.empty}</EmptyNote>
         ) : (
           <ul className="-my-3 flex flex-col divide-y divide-border">
             {open.slice(0, SHOWN_REQUESTS).map((request) => (

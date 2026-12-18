@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, ArrowRight02Icon, BubbleChatIcon } from "@hugeicons/core-free-icons";
 import { Conversation } from "@/components/portal/conversation";
+import { ConversationListSkeleton, HeaderSkeleton, ThreadSkeleton } from "@/components/portal/skeletons";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { getConversation, getConversations } from "@/lib/messages";
@@ -38,7 +38,7 @@ async function Messages({ searchParams }: { searchParams: Search }) {
   if (!selected) {
     return (
       <PortalPage title={t.title} description={t.description}>
-        <EmptyState>{admin ? t.empty : t.emptyNoProject}</EmptyState>
+        <EmptyState icon={BubbleChatIcon}>{admin ? t.empty : t.emptyNoProject}</EmptyState>
       </PortalPage>
     );
   }
@@ -103,7 +103,7 @@ async function Messages({ searchParams }: { searchParams: Search }) {
           <HugeiconsIcon icon={ArrowLeft02Icon} strokeWidth={1.8} aria-hidden className="size-4" />
           {t.all}
         </Link>
-        <Suspense fallback={<Skeleton className="h-96 rounded-[20px]" />}>
+        <Suspense fallback={<ThreadSkeleton />}>
           <Thread
             projectId={selected.id}
             title={admin ? `${selected.name} · ${selected.client.company ?? selected.client.name}` : selected.name}
@@ -154,12 +154,13 @@ function dayOrTime(timeZone: string | null, lang: Lang) {
 function MessagesSkeleton() {
   return (
     <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="mt-4 h-60 w-full rounded-[20px]" />
+      <div className="flex flex-col gap-8">
+        <HeaderSkeleton />
+        <ConversationListSkeleton />
       </div>
-      <Skeleton className="h-96 rounded-[20px] max-lg:hidden" />
+      <div className="max-lg:hidden">
+        <ThreadSkeleton />
+      </div>
     </div>
   );
 }

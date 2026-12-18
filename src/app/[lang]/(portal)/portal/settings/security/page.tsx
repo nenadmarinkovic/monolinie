@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { SettingsSectionSkeleton } from "@/components/portal/skeletons";
 import { OtherSessions } from "@/components/settings/other-sessions";
 import { PasswordForm } from "@/components/settings/password-form";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { TwoFactor } from "@/components/settings/two-factor";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getText } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
@@ -23,7 +23,7 @@ export default async function SecuritySettingsPage() {
       <SettingsSection title={t.password.title} description={t.password.description}>
         <PasswordForm />
       </SettingsSection>
-      <Suspense fallback={<SectionSkeleton />}>
+      <Suspense fallback={<SettingsSectionSkeleton />}>
         <TwoFactorSection />
       </Suspense>
       <SettingsSection title={t.devices.title} description={t.devices.description}>
@@ -48,15 +48,5 @@ async function TwoFactorSection() {
     <SettingsSection title={t.title} description={description}>
       <TwoFactor enabled={user.twoFactorEnabled} hasPassword={Boolean(credential)} />
     </SettingsSection>
-  );
-}
-
-function SectionSkeleton() {
-  return (
-    <section className="border-t border-border py-8">
-      <Skeleton className="h-5 w-48" />
-      <Skeleton className="mt-2 h-4 w-80" />
-      <Skeleton className="mt-6 h-10 w-56" />
-    </section>
   );
 }

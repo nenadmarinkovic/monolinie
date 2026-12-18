@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, Delete02Icon, MoreHorizontalIcon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Delete02Icon, Flag02Icon, MoreHorizontalIcon, PencilEdit02Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
 import { useLang, useText } from "@/components/lang-provider";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
@@ -34,6 +34,7 @@ import { formatDate, progress } from "@/lib/project-meta";
 import { LABELS } from "@/text/labels";
 import { MILESTONES, PORTAL, PROJECT } from "@/text/portal";
 import { cn } from "cn";
+import { EmptyNote } from "@/components/portal/empty-note";
 
 export type EditableMilestone = {
   id: string;
@@ -86,7 +87,7 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-6">
         {total === 0 && (
-          <p className="text-[15px] text-muted-foreground">{t.empty}</p>
+          <EmptyNote icon={Flag02Icon}>{t.empty}</EmptyNote>
         )}
         <SortableList
           ids={items.map((item) => item.id)}

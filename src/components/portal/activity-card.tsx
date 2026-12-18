@@ -1,10 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Clock01Icon } from "@hugeicons/core-free-icons";
 import { getActivity } from "@/lib/activity";
 import type { Lang } from "@/lib/i18n";
 import { activitySentence } from "@/lib/notification-text";
 import { formatDate } from "@/lib/project-meta";
 import { ACTIVITY } from "@/text/portal";
 import { cn } from "cn";
+import { EmptyNote } from "@/components/portal/empty-note";
 
 const SHOWN = 6;
 
@@ -36,7 +38,7 @@ export async function ActivityCard({ project, lang }: { project: { id: string; c
       </CardHeader>
       <CardContent className="px-5">
         {rows.length === 0 ? (
-          <p className="text-[15px] text-muted-foreground">{t.empty}</p>
+          <EmptyNote icon={Clock01Icon}>{t.empty}</EmptyNote>
         ) : (
           <div className="group/activity flex flex-col">
             <ol className="flex flex-col">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowUpRight01Icon, Invoice03Icon } from "@hugeicons/core-free-icons";
 import { DeleteInvoice } from "@/components/portal/delete-invoice";
 import { CopyValue, PaymentMissing, ReportPayment } from "@/components/portal/invoice-payment";
 import { ReadKinds } from "@/components/portal/read-notifications";
@@ -59,7 +59,7 @@ async function Invoices() {
   const fresh = new Set(notices.filter((notice) => INVOICE_KINDS.includes(notice.kind)).map((notice) => notice.targetId));
   const t = INVOICES[lang];
 
-  if (invoices.length === 0) return <EmptyState>{t.empty}</EmptyState>;
+  if (invoices.length === 0) return <EmptyState icon={Invoice03Icon}>{t.empty}</EmptyState>;
   const payable = !admin && invoices.some((invoice) => invoice.status === "OPEN");
 
   return (

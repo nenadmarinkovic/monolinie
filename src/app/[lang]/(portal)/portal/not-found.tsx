@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { Button } from "@/components/ui/button";
 import { getText } from "@/lib/lang";
@@ -22,7 +23,7 @@ export default async function PortalNotFound() {
         </Button>
       }
     >
-      <EmptyState>{t.portalDetail}</EmptyState>
+      <EmptyState icon={Search01Icon}>{t.portalDetail}</EmptyState>
     </PortalPage>
   );
 }
