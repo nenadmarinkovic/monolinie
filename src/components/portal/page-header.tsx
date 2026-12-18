@@ -62,7 +62,7 @@ export function PortalPage({
           </div>
           {aside}
         </aside>
-        <div className="min-w-0 max-w-[48rem]">{children}</div>
+        <div className="min-w-0 max-w-3xl">{children}</div>
       </div>
     );
   }
