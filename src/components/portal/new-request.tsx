@@ -185,12 +185,12 @@ function PriorityPicker({ defaultValue }: { defaultValue: RequestPriority }) {
         value={value}
         onValueChange={(next) => next && setValue(next as RequestPriority)}
         aria-labelledby="priority-label"
-        className="relative grid w-fit grid-cols-3 gap-0 rounded-full bg-(--wash) p-1"
+        className="relative grid w-fit grid-cols-3 gap-0 rounded-full bg-secondary p-1"
       >
         <span
           aria-hidden
           style={{ transform: `translateX(${PRIORITIES.indexOf(value) * 100}%)` }}
-          className="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-tile shadow-[0_1px_2px_rgb(11_16_32/0.1)] transition-transform duration-300 ease-(--ease-glide) motion-reduce:transition-none dark:bg-white/10"
+          className="pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-tile shadow-[0_1px_2px_rgb(11_16_32/0.1)] transition-transform duration-300 ease-(--ease-glide) motion-reduce:transition-none dark:bg-tile dark:shadow-[inset_0_0_0_1px_var(--hair-strong)]"
         />
         {PRIORITIES.map((priority) => (
           <ToggleGroupItem

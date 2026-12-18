@@ -34,7 +34,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-svh flex-col">
       <AutoRefresh />
-      <div aria-hidden className="sky" />
+      <div aria-hidden className="sky sky-flat" />
       <header className={HEADER_BAR}>
         <Link href="/portal" aria-label={t.clientPortal} className={HEADER_LOGO}>
           <Logo start className="size-9" />

@@ -92,7 +92,7 @@ export const START = text(
 export const BRIEF = text(
   {
     steps: [
-      { key: "type", label: "Project", title: "What do you need?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
+      { key: "type", label: "Project", title: "What kind of project?", intro: "New or a redesign, pick the closest match. If it’s a mix, pick the biggest part." },
       { key: "about", label: "Details", title: "What is it about?", intro: "Rough ideas are welcome. Open questions can be sorted out later." },
       { key: "scope", label: "Scope", title: "Budget and timing.", intro: "Both optional. A rough range helps to suggest the right scope." },
     ],
@@ -133,7 +133,7 @@ export const BRIEF = text(
       {
         key: "type",
         label: "Projekt",
-        title: "Was brauchen Sie?",
+        title: "Welche Art von Projekt?",
         intro: "Neu oder überarbeitet: Wählen Sie, was am besten passt. Bei einer Mischung nehmen Sie den größten Teil.",
       },
       { key: "about", label: "Details", title: "Worum geht es?", intro: "Grobe Ideen sind willkommen. Offene Fragen lassen sich später klären." },
