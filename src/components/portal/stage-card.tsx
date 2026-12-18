@@ -9,6 +9,30 @@ const STEPS = ["REQUESTED", "PROPOSAL", "ACTIVE", "REVIEW", "COMPLETED"] as cons
 
 const CLIENT_TURN: ProjectStatus[] = ["PROPOSAL", "REVIEW"];
 
+export function stageLine({
+  status,
+  declined,
+  admin,
+  milestone,
+  next,
+  lang,
+}: {
+  status: ProjectStatus;
+  declined: boolean;
+  admin: boolean;
+  milestone: string | null;
+  next: string | null;
+  lang: Lang;
+}) {
+  const t = STAGE[lang];
+  const [title] = status === "REQUESTED" && declined ? (admin ? t.declined.studio : t.declined.client) : (admin ? t.studio : t.client)[status];
+  const clientTurn = CLIENT_TURN.includes(status);
+  const yours = admin ? !clientTurn && status !== "COMPLETED" && status !== "PAUSED" : clientTurn;
+  const owner = status === "COMPLETED" || status === "PAUSED" ? null : yours ? t.yourTurn : admin ? t.clientTurn : t.studioTurn;
+  const step = status === "ACTIVE" && milestone ? { label: t.nowLabel, title: milestone, milestone: "IN_PROGRESS" as const } : status === "ACTIVE" && next ? { label: t.nextLabel, title: next, milestone: "UPCOMING" as const } : { label: null, title, milestone: null };
+  return { owner, yours, ...step };
+}
+
 export function StageCard({
   status,
   statusAt,

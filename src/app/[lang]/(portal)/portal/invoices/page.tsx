@@ -12,7 +12,7 @@ import { InvoiceStatusSelect } from "@/components/portal/project-controls";
 import { InvoiceBadge } from "@/components/portal/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { SectionSkeleton } from "@/components/portal/skeletons";
 import { formatMoney } from "@/lib/invoice-meta";
 import { getInvoices } from "@/lib/invoices";
 import type { Lang } from "@/lib/i18n";
@@ -40,7 +40,7 @@ export default async function InvoicesPage() {
         </Suspense>
       }
     >
-      <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
+      <Suspense fallback={<SectionSkeleton rows={3} />}>
         <Invoices />
       </Suspense>
     </PortalPage>

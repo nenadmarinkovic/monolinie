@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -84,13 +85,12 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
         {total > 0 && <Progress value={percent} className="mt-3" aria-label={p.complete(percent)} />}
       </CardHeader>
       <CardContent className="flex flex-col gap-3 px-6">
-        {total === 0 && editing !== "new" && (
+        {total === 0 && (
           <p className="text-[15px] text-muted-foreground">{t.empty}</p>
         )}
         <SortableList
           ids={items.map((item) => item.id)}
           label={(id) => items.find((item) => item.id === id)?.title ?? t.one}
-          disabled={editing !== null}
           overlay={(id) => {
             const item = items.find((other) => other.id === id);
             return item && <MilestoneLifted milestone={item} />;
@@ -103,16 +103,10 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
           }
         >
           <ol className="-mx-3 flex flex-col">
-            {items.map((item) =>
-              editing === item.id ? (
-                <li key={item.id} className="px-3 py-2">
-                  <MilestoneForm projectId={projectId} milestone={item} onClose={() => setEditing(null)} />
-                </li>
-              ) : (
+            {items.map((item) => (
                 <MilestoneRow
                   key={item.id}
                   milestone={item}
-                  locked={editing !== null}
                   onEdit={() => setEditing(item.id)}
                   onDelete={() =>
                     change(
@@ -127,18 +121,28 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
                     )
                   }
                 />
-              ),
-            )}
+            ))}
           </ol>
         </SortableList>
-        {editing === "new" ? (
-          <MilestoneForm projectId={projectId} onClose={() => setEditing(null)} />
-        ) : (
-          <Button variant="secondary" size="sm" className="self-start" disabled={editing !== null} onClick={() => setEditing("new")}>
-            <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
-            {t.add}
-          </Button>
-        )}
+        <Button variant="secondary" size="sm" className="self-start" onClick={() => setEditing("new")}>
+          <HugeiconsIcon icon={Add01Icon} strokeWidth={1.8} data-icon="inline-start" />
+          {t.add}
+        </Button>
+        <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+          <DialogContent className="pb-0 sm:max-w-lg">
+            <DialogHeader className="pr-8">
+              <DialogTitle>{editing === "new" ? t.add : t.editTitle}</DialogTitle>
+            </DialogHeader>
+            {editing !== null && (
+              <MilestoneForm
+                key={editing}
+                projectId={projectId}
+                milestone={items.find((item) => item.id === editing)}
+                onClose={() => setEditing(null)}
+              />
+            )}
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
@@ -146,13 +150,11 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
 
 function MilestoneRow({
   milestone,
-  locked,
   onEdit,
   onDelete,
   onStatus,
 }: {
   milestone: EditableMilestone;
-  locked: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onStatus: (status: MilestoneStatus) => void;
@@ -167,7 +169,6 @@ function MilestoneRow({
     >
       <RowBody
         milestone={milestone}
-        locked={locked}
         onEdit={onEdit}
         onDelete={onDelete}
         onStatus={onStatus}
@@ -182,14 +183,13 @@ function MilestoneRow({
 function MilestoneLifted({ milestone }: { milestone: EditableMilestone }) {
   return (
     <div inert className="drag-lift cursor-grabbing rounded-xl bg-card">
-      <RowBody milestone={milestone} locked={false} onEdit={() => {}} onDelete={() => {}} onStatus={() => {}} />
+      <RowBody milestone={milestone} onEdit={() => {}} onDelete={() => {}} onStatus={() => {}} />
     </div>
   );
 }
 
 function RowBody({
   milestone,
-  locked,
   onEdit,
   onDelete,
   onStatus,
@@ -198,7 +198,6 @@ function RowBody({
   className,
 }: {
   milestone: EditableMilestone;
-  locked: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onStatus: (status: MilestoneStatus) => void;
@@ -221,7 +220,6 @@ function RowBody({
         ref={handleRef}
         data-grip
         {...handle}
-        disabled={locked}
         aria-label={t.move(milestone.title)}
         className={cn(ICON_BUTTON, "cursor-grab touch-none hover:bg-foreground/[0.06] active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
       >
@@ -260,7 +258,7 @@ function RowBody({
       </div>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="icon-sm" disabled={locked} aria-label={t.actions(milestone.title)} className={ICON_BUTTON}>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t.actions(milestone.title)} className={ICON_BUTTON}>
             <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={1.8} aria-hidden className="size-4.5" />
           </Button>
         </DropdownMenuTrigger>
@@ -320,7 +318,7 @@ function MilestoneForm({
           else setError(result);
         });
       }}
-      className="flex flex-col gap-4 rounded-2xl bg-ink/4 p-4"
+      className="flex flex-col gap-4"
     >
       <Field label={t.title} name="title" error={message("title")}>
         <Input
@@ -344,22 +342,22 @@ function MilestoneForm({
           className={cn(textareaClass, "min-h-20")}
         />
       </Field>
-      <div className="sm:max-w-72">
-        <Field label={t.dueDate} name="dueDate" optional error={message("dueDate")}>
-          <DateField id="dueDate" name="dueDate" past defaultValue={milestone?.dueDate} invalid={Boolean(message("dueDate"))} />
-        </Field>
-      </div>
+      <Field label={t.dueDate} name="dueDate" optional error={message("dueDate")}>
+        <DateField id="dueDate" name="dueDate" past defaultValue={milestone?.dueDate} invalid={Boolean(message("dueDate"))} />
+      </Field>
       {error && !error.field && (
         <FieldError>{error.message}</FieldError>
       )}
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" size="sm" disabled={pending}>
+      <DialogFooter className="sticky bottom-0 -mx-6 mt-1 border-t border-border bg-popover px-6 py-4">
+        <DialogClose asChild>
+          <Button type="button" variant="secondary" disabled={pending}>
+            {p.cancel}
+          </Button>
+        </DialogClose>
+        <Button type="submit" disabled={pending}>
           {pending ? t.saving : milestone ? t.save : t.addShort}
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={pending} onClick={onClose}>
-          {p.cancel}
-        </Button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

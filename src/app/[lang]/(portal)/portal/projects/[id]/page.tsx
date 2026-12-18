@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon, ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, ArrowUpRight01Icon, BubbleChatIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { ActivityCard } from "@/components/portal/activity-card";
 import { AttachedFiles } from "@/components/portal/attached-files";
@@ -20,7 +20,7 @@ import { PriorityBadge, RequestBadge, StatusBadge } from "@/components/portal/st
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { ActivitySkeleton, DetailsSkeleton, HeaderSkeleton, SectionSkeleton, StageSkeleton } from "@/components/portal/skeletons";
 import { formatMoney } from "@/lib/invoice-meta";
 import { getLang, getText } from "@/lib/lang";
 import { canEditProject, formatDate, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
@@ -96,29 +96,45 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
     ...(budget || !price ? [{ label: price || !early ? o.briefBudget : t.budget, value: budget, empty: early ? o.setWithProposal : t.toAgree }] : []),
   ];
 
+  const activity = (
+    <Suspense fallback={<ActivitySkeleton />}>
+      <ActivityCard project={{ id: project.id, createdAt: project.createdAt, client: project.client }} lang={lang} />
+    </Suspense>
+  );
+
   return (
     <PortalPage
       title={t.title}
       parent={{ href: "/portal/projects", label: p.nav.projects }}
-      description={project.name}
+      description={
+        <>
+          {project.name}
+          {project.preview && (
+            <a
+              href={`https://${previewHost(project.preview)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t.openPreview(previewHost(project.preview))}
+              className="group mt-2 flex w-fit max-w-full items-center gap-1.5 rounded-sm text-[16px] tracking-normal text-muted-foreground transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              <span className="truncate">{previewHost(project.preview)}</span>
+              <HugeiconsIcon
+                icon={ArrowUpRight01Icon}
+                strokeWidth={1.8}
+                aria-hidden
+                className="size-4 shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+              />
+            </a>
+          )}
+        </>
+      }
       actions={
-        (project.preview || canEditProject(user, project)) && (
-          <>
-            {project.preview && (
-              <Button className="max-w-full shrink" asChild>
-                <a
-                  href={`https://${previewHost(project.preview)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={t.openPreview(previewHost(project.preview))}
-                >
-                  <span className="truncate">{previewHost(project.preview)}</span>
-                  <HugeiconsIcon icon={ArrowUpRight01Icon} strokeWidth={1.8} data-icon="inline-end" />
-                </a>
-              </Button>
-            )}
+        <>
+            <Suspense fallback={null}>
+              <MessagesLink projectId={project.id} />
+            </Suspense>
             {canEditProject(user, project) && (
-              <Button variant="outline" asChild>
+              <Button variant="outline" size="sm" asChild>
                 <Link href={`/portal/projects/${project.id}/edit`}>
                   <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
                   {t.edit}
@@ -126,13 +142,13 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
               </Button>
             )}
             {canEditProject(user, project) && <DeleteProject projectId={project.id} name={project.name} studio={admin} />}
-          </>
-        )
+        </>
       }
       aside={
         <>
           <div className="lg:hidden">{stage}</div>
           <DetailList items={details} />
+          <div className="max-lg:hidden">{activity}</div>
         </>
       }
     >
@@ -224,19 +240,15 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
           </Card>
         )}
 
-        <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
+        <Suspense fallback={<SectionSkeleton rows={2} />}>
           <Requests project={{ id: project.id, name: project.name }} />
         </Suspense>
 
-        <Suspense fallback={<Skeleton className="h-76 rounded-[20px]" />}>
-          <Messages projectId={project.id} />
-        </Suspense>
-
-        <Suspense fallback={<Skeleton className="h-48 rounded-[20px]" />}>
+        <Suspense fallback={<SectionSkeleton rows={2} />}>
           <Money projectId={project.id} price={project.acceptedAt || !early ? project.price : null} />
         </Suspense>
 
-        <Suspense fallback={<Skeleton className="h-48 rounded-[20px]" />}>
+        <Suspense fallback={<SectionSkeleton rows={1} />}>
           <Files projectId={project.id} />
         </Suspense>
 
@@ -268,10 +280,7 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
             )}
           </CardContent>
         </Card>
-
-        <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
-          <ActivityCard project={{ id: project.id, createdAt: project.createdAt, client: project.client }} lang={lang} />
-        </Suspense>
+        <div className="lg:hidden">{activity}</div>
       </div>
     </PortalPage>
   );
@@ -431,80 +440,39 @@ async function Requests({ project }: { project: { id: string; name: string } }) 
   );
 }
 
-async function Messages({ projectId }: { projectId: string }) {
-  const [{ messages, unread }, lang] = await Promise.all([getConversation(projectId), getLang()]);
+async function MessagesLink({ projectId }: { projectId: string }) {
+  const [{ unread }, lang] = await Promise.all([getConversation(projectId), getLang()]);
   const t = MESSAGES[lang];
-  const recent = messages.slice(-2);
 
   return (
-    <Card className="gap-5 py-6">
-      <CardHeader className="px-6">
-        <CardTitle className="flex items-baseline justify-between gap-4">
-          <span className="flex items-center gap-2.5">
-            {t.title}
-            {unread > 0 && (
-              <span className="inline-flex h-6 items-center rounded-full bg-[#5b84f1] px-2.5 text-[13px] font-medium text-white tabular-nums">{t.new(unread)}</span>
-            )}
+    <Button variant="outline" size="sm" asChild>
+      <Link href={`/portal/messages?project=${projectId}`}>
+        <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.8} data-icon="inline-start" />
+        {t.title}
+        {unread > 0 && (
+          <span className="-mr-1 inline-flex h-5.5 items-center rounded-full bg-[#5b84f1] px-2 text-[12px] font-medium text-white tabular-nums">
+            {t.new(unread)}
           </span>
-          <Link
-            href={`/portal/messages?project=${projectId}`}
-            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
-          >
-            {t.openConversation}
-            <HugeiconsIcon
-              icon={ArrowRight02Icon}
-              strokeWidth={1.8}
-              aria-hidden
-              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
-          </Link>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="px-6">
-        {recent.length === 0 ? (
-          <p className="text-[15px] text-muted-foreground">{t.noMessages}</p>
-        ) : (
-          <ul className="flex flex-col divide-y divide-border">
-            {recent.map((message) => (
-              <li key={message.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                <span
-                  aria-hidden
-                  className={cn(
-                    "flex size-8 shrink-0 items-center justify-center rounded-full text-[12px] font-medium",
-                    message.mine ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-                  )}
-                >
-                  {message.initials}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-baseline justify-between gap-3 text-[14px] text-muted-foreground">
-                    <span className="font-medium text-foreground">{message.mine ? t.you : message.author}</span>
-                    <time className="shrink-0 tabular-nums">{message.time}</time>
-                  </p>
-                  <p className="mt-0.5 line-clamp-2 text-[15px] wrap-anywhere text-muted-foreground">
-                    {message.body || message.files.map((file) => file.name).join(", ")}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
         )}
-      </CardContent>
-    </Card>
+      </Link>
+    </Button>
   );
 }
 
 function ProjectSkeleton() {
   return (
     <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-3">
-        <Skeleton className="h-4 w-20" />
-        <Skeleton className="h-10 w-full" />
-        <Skeleton className="mt-5 h-76 w-full rounded-[20px]" />
+      <div className="flex flex-col gap-8">
+        <HeaderSkeleton actions={3} />
+        <DetailsSkeleton />
+        <div className="max-lg:hidden">
+          <ActivitySkeleton />
+        </div>
       </div>
       <div className="flex flex-col gap-6">
-        <Skeleton className="h-96 rounded-[20px]" />
-        <Skeleton className="h-60 rounded-[20px]" />
+        <StageSkeleton />
+        <SectionSkeleton rows={4} />
+        <SectionSkeleton rows={2} />
       </div>
     </div>
   );

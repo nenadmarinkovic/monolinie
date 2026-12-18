@@ -38,7 +38,7 @@ export function DeleteProject({ projectId, name, studio }: { projectId: string; 
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline" className="hover:border-(--delete-text)/40 hover:text-(--delete-text)">
+        <Button variant="outline" size="sm" className="hover:border-(--delete-text)/40 hover:text-(--delete-text)">
           <HugeiconsIcon icon={Delete02Icon} strokeWidth={1.8} data-icon="inline-start" />
           {t.delete}
         </Button>

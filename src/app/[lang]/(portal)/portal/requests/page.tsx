@@ -4,11 +4,13 @@ import { Suspense } from "react";
 import { AttachedFiles } from "@/components/portal/attached-files";
 import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewRequest } from "@/components/portal/new-request";
+import { RequestFilters } from "@/components/portal/request-filters";
 import { RequestMenu } from "@/components/portal/request-menu";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { RequestStatusSelect } from "@/components/portal/project-controls";
 import { PriorityBadge, RequestBadge } from "@/components/portal/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { RequestCardSkeleton } from "@/components/portal/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { formatDate } from "@/lib/project-meta";
@@ -32,6 +34,14 @@ async function chosen(searchParams: Search) {
   return typeof project === "string" ? project : null;
 }
 
+async function filters(searchParams: Search) {
+  const { status, priority } = await searchParams;
+  return {
+    status: typeof status === "string" && (REQUEST_ORDER as readonly string[]).includes(status) ? status : null,
+    priority: typeof priority === "string" && ["HIGH", "NORMAL", "LOW"].includes(priority) ? priority : null,
+  };
+}
+
 export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/portal/requests">) {
   const t = await getText(REQUESTS);
 
@@ -45,7 +55,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/
         </Suspense>
       }
     >
-      <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
+      <Suspense fallback={<RequestsSkeleton />}>
         <Requests searchParams={searchParams} />
       </Suspense>
     </PortalPage>
@@ -58,48 +68,33 @@ async function ClientAction({ searchParams }: { searchParams: Search }) {
   return user.role === "CLIENT" && projects.length > 0 ? <NewRequest projects={only.length ? only : projects} /> : null;
 }
 
-function Filter({ projects, current, label }: { projects: { id: string; name: string }[]; current: string | null; label: { all: string; nav: string } }) {
-  if (projects.length < 2) return null;
-  const items = [{ id: null, name: label.all }, ...projects];
-  return (
-    <nav aria-label={label.nav} className="-mx-1 flex flex-wrap gap-1.5">
-      {items.map((item) => {
-        const active = item.id === current;
-        return (
-          <Link
-            key={item.id ?? "all"}
-            href={item.id ? `/portal/requests?project=${item.id}` : "/portal/requests"}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "inline-flex h-9 max-w-full items-center rounded-full px-4 text-[15px] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring",
-              active ? "bg-ink/7 font-medium text-foreground" : "text-muted-foreground hover:bg-ink/4 hover:text-foreground",
-            )}
-          >
-            <span className="truncate">{item.name}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
 async function Requests({ searchParams }: { searchParams: Search }) {
-  const [{ user, projects, requests: all }, notices, lang, wanted] = await Promise.all([getRequests(), getNotices(), getLang(), chosen(searchParams)]);
+  const [{ user, projects, requests: all }, notices, lang, wanted, { status, priority }] = await Promise.all([
+    getRequests(),
+    getNotices(),
+    getLang(),
+    chosen(searchParams),
+    filters(searchParams),
+  ]);
   const current = projects.some((project) => project.id === wanted) ? wanted : null;
-  const requests = current ? all.filter((request) => request.project.id === current) : all;
+  const requests = all.filter(
+    (request) =>
+      (!current || request.project.id === current) && (!status || request.status === status) && (!priority || request.priority === priority),
+  );
   const admin = user.role === "ADMIN";
   const fresh = new Set(notices.filter((notice) => REQUEST_KINDS.includes(notice.kind)).map((notice) => notice.targetId));
   const t = REQUESTS[lang];
   const p = PORTAL[lang];
   const labels = LABELS[lang].request;
 
-  const filter = <Filter projects={projects} current={current} label={{ all: t.allProjects, nav: t.filter }} />;
+  const filtered = Boolean(current || status || priority);
+  const filter = all.length > 0 && <RequestFilters projects={projects} current={{ project: current, status, priority }} />;
 
   if (requests.length === 0) {
     return (
       <div className="flex flex-col gap-6">
         {filter}
-        <EmptyState>{admin || projects.length > 0 ? t.empty : t.emptyNoProject}</EmptyState>
+        <EmptyState>{filtered ? t.noMatch : admin || projects.length > 0 ? t.empty : t.emptyNoProject}</EmptyState>
       </div>
     );
   }
@@ -122,20 +117,25 @@ async function Requests({ searchParams }: { searchParams: Search }) {
             {items.map((request) => {
               return (
                 <li key={request.id} id={`request-${request.id}`} className="scroll-mt-[calc(var(--head)+1.5rem)]">
-                  <Card className="gap-4 py-5 transition-shadow duration-500 [:target>&]:ring-2 [:target>&]:ring-ring">
-                    <CardContent className="flex flex-col gap-3 px-6">
-                      <div className="flex items-start justify-between gap-4 sm:gap-6">
-                        <h3 className="flex min-w-0 items-baseline gap-2 pt-0.5 text-[16px] font-medium wrap-anywhere sm:text-[17px]">
-                          {fresh.has(request.id) && (
-                            <>
-                              <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
-                              <span className="sr-only">{p.isNew}: </span>
-                            </>
-                          )}
-                          {request.title}
-                        </h3>
-                        <div className="-mr-2 flex shrink-0 flex-wrap items-center justify-end gap-1.5">
-                          {request.priority !== "NORMAL" && <PriorityBadge priority={request.priority} />}
+                  <Card className="gap-0 py-6 transition-shadow duration-500 [:target>&]:ring-2 [:target>&]:ring-ring">
+                    <CardContent className="flex flex-col px-6 sm:px-7">
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="flex min-w-0 items-baseline gap-1.5 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                          <span className="min-w-0 truncate">
+                            <Link
+                              href={`/portal/projects/${request.project.id}`}
+                              className="rounded-sm transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring"
+                            >
+                              {request.project.name}
+                            </Link>
+                            {admin && ` · ${request.project.client.company ?? request.project.client.name}`}
+                          </span>
+                          <span aria-hidden>·</span>
+                          <time dateTime={request.createdAt.toISOString()} className="shrink-0 text-[14px] font-normal tracking-normal normal-case tabular-nums">
+                            {formatDate(request.createdAt, lang)}
+                          </time>
+                        </p>
+                        <div className="-my-1 -mr-2 flex shrink-0 items-center gap-1">
                           {admin ? (
                             <RequestStatusSelect requestId={request.id} title={request.title} status={request.status} />
                           ) : (
@@ -144,29 +144,35 @@ async function Requests({ searchParams }: { searchParams: Search }) {
                           <RequestMenu request={{ id: request.id, title: request.title, description: request.description, priority: request.priority, files: request.files }} />
                         </div>
                       </div>
+                      <h3
+                        className={cn(
+                          "mt-3 flex min-w-0 items-baseline gap-2 text-[19px] leading-snug font-medium tracking-[-0.01em] wrap-anywhere",
+                          request.status === "DONE" && "text-muted-foreground",
+                        )}
+                      >
+                        {fresh.has(request.id) && (
+                          <>
+                            <span aria-hidden className="size-2 shrink-0 translate-y-[-0.15em] rounded-full bg-[#5b84f1]" />
+                            <span className="sr-only">{p.isNew}: </span>
+                          </>
+                        )}
+                        {request.title}
+                      </h3>
                       {request.description && (
-                        <p className="max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{request.description}</p>
+                        <p className="mt-1.5 max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-muted-foreground">{request.description}</p>
                       )}
-                      <AttachedFiles files={request.files} />
+                      {request.files.length > 0 && (
+                        <div className="mt-4">
+                          <AttachedFiles files={request.files} />
+                        </div>
+                      )}
                       {request.reply && (
-                        <div className="flex flex-col gap-1 rounded-2xl bg-(--wash) px-4 py-3">
+                        <div className="mt-4 flex flex-col gap-1 rounded-2xl bg-(--wash) px-4 py-3">
                           <p className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">{PROJECT_REQUESTS[lang].reply}</p>
                           <p className="max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line">{request.reply}</p>
                         </div>
                       )}
-                      <div className="border-t border-border pt-3">
-                        <p className="text-[15px] text-muted-foreground">
-                          <Link
-                            href={`/portal/projects/${request.project.id}`}
-                            className="rounded-sm text-foreground transition-colors outline-none hover:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring"
-                          >
-                            {request.project.name}
-                          </Link>
-                          {admin && ` · ${request.project.client.company ?? request.project.client.name}`}
-                          {" · "}
-                          <span className="whitespace-nowrap">{formatDate(request.createdAt, lang)}</span>
-                        </p>
-                      </div>
+                      {request.priority !== "NORMAL" && <PriorityBadge priority={request.priority} className="mt-5 self-start" />}
                     </CardContent>
                   </Card>
                 </li>
@@ -175,6 +181,24 @@ async function Requests({ searchParams }: { searchParams: Search }) {
           </ul>
         </section>
       ))}
+    </div>
+  );
+}
+
+function RequestsSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-10">
+      <div className="flex justify-end gap-2">
+        {[28, 36, 32].map((w) => (
+          <Skeleton key={w} className="h-9 rounded-full" style={{ width: `${w * 4}px` }} />
+        ))}
+      </div>
+      <div className="flex flex-col gap-3">
+        <Skeleton className="h-3 w-20 rounded-full" />
+        <RequestCardSkeleton priority />
+        <RequestCardSkeleton />
+        <RequestCardSkeleton />
+      </div>
     </div>
   );
 }
