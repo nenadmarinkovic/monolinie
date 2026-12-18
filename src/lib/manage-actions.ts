@@ -7,6 +7,7 @@ import { getActionText } from "@/lib/lang";
 import { toLang } from "@/lib/i18n";
 import { sendMail } from "@/lib/mail";
 import { requestDoneEmail } from "@/lib/portal-emails";
+import { clientIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { parseDay } from "@/lib/project-meta";
 import { getCurrentUser } from "@/lib/session";
@@ -37,7 +38,10 @@ export async function setProjectStatus(projectId: string, status: ProjectStatus)
   if (!Object.hasOwn(ProjectStatus, status)) return fail("pickStatus");
   const id = String(projectId);
   const { count } = await prisma.project.updateMany({ where: { id, status: { not: status } }, data: { status, statusAt: new Date() } });
-  if (count) return done();
+  if (count) {
+    await tell(clientIds(id), { projectId: id, kind: "STATUS", status });
+    return done();
+  }
   return (await prisma.project.count({ where: { id } })) ? done() : fail("missing");
 }
 
@@ -78,11 +82,20 @@ export async function saveMilestone(projectId: string, milestoneId: string | nul
 export async function setMilestoneStatus(projectId: string, milestoneId: string, status: MilestoneStatus): Promise<ManageResult> {
   if (!(await isStudio())) return fail("studioOnly");
   if (!Object.hasOwn(MilestoneStatus, status)) return fail("pickStatus");
+  const id = String(milestoneId);
+  const project = String(projectId);
   const [{ count }] = await prisma.$transaction([
-    prisma.milestone.updateMany({ where: { id: String(milestoneId), projectId: String(projectId) }, data: { status } }),
-    prisma.project.updateMany({ where: { id: String(projectId) }, data: { updatedAt: new Date() } }),
+    prisma.milestone.updateMany({ where: { id, projectId: project }, data: { status } }),
+    prisma.project.updateMany({ where: { id: project }, data: { updatedAt: new Date() } }),
   ]);
-  return count ? done() : fail("missing");
+  if (!count) return fail("missing");
+  if (status === "UPCOMING") {
+    await prisma.notification.deleteMany({ where: { projectId: project, kind: "MILESTONE", targetId: id, readAt: null } });
+  } else {
+    const milestone = await prisma.milestone.findUnique({ where: { id }, select: { title: true } });
+    await tell(clientIds(project), { projectId: project, kind: "MILESTONE", targetId: id, subject: milestone?.title, status });
+  }
+  return done();
 }
 
 export async function setRequestStatus(requestId: string, status: RequestStatus): Promise<ManageResult> {
@@ -91,7 +104,7 @@ export async function setRequestStatus(requestId: string, status: RequestStatus)
   const id = String(requestId);
   const request = await prisma.request.findUnique({
     where: { id },
-    select: { title: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
+    select: { title: true, projectId: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
   });
   if (!request) return fail("missing");
 
@@ -100,6 +113,7 @@ export async function setRequestStatus(requestId: string, status: RequestStatus)
     prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
   ]);
   if (count && status === "DONE") {
+    await tell(clientIds(request.projectId), { projectId: request.projectId, kind: "REQUEST_DONE", targetId: id, subject: request.title });
     const { name: projectName, client } = request.project;
     const { locale, ...to } = client;
     after(() =>

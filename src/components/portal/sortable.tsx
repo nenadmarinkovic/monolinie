@@ -1,15 +1,19 @@
 "use client";
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import {
   closestCenter,
+  defaultDropAnimationSideEffects,
   DndContext,
+  DragOverlay,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
+  type DropAnimation,
+  type Modifier,
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -17,19 +21,50 @@ import { CSS } from "@dnd-kit/utilities";
 import { useText } from "@/components/lang-provider";
 import { MILESTONES } from "@/text/portal";
 
+const EASE = "cubic-bezier(.2,.8,.2,1)";
+
+const vertical: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+const drop: DropAnimation = {
+  duration: 280,
+  easing: EASE,
+  sideEffects: defaultDropAnimationSideEffects({
+    className: { dragOverlay: "drag-settle" },
+    styles: { active: { opacity: "0" } },
+  }),
+};
+
+const QUERY = "(prefers-reduced-motion: reduce)";
+
+function useReducedMotion() {
+  return useSyncExternalStore(
+    (change) => {
+      const media = matchMedia(QUERY);
+      media.addEventListener("change", change);
+      return () => media.removeEventListener("change", change);
+    },
+    () => matchMedia(QUERY).matches,
+    () => false,
+  );
+}
+
 export function SortableList({
   ids,
   label,
   onReorder,
+  overlay,
   disabled = false,
   children,
 }: {
   ids: string[];
   label: (id: string) => string;
   onReorder: (ids: string[]) => void;
+  overlay: (id: string) => ReactNode;
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const [active, setActive] = useState<string | null>(null);
+  const reduced = useReducedMotion();
   const t = useText(MILESTONES).sort;
   const id = useId();
   const sensors = useSensors(
@@ -44,6 +79,7 @@ export function SortableList({
   const place = (over: UniqueIdentifier) => t.place(ids.indexOf(String(over)) + 1, ids.length);
 
   function onDragEnd({ active, over }: DragEndEvent) {
+    setActive(null);
     if (!over || active.id === over.id) return;
     const from = ids.indexOf(String(active.id));
     const to = ids.indexOf(String(over.id));
@@ -56,7 +92,10 @@ export function SortableList({
       id={id}
       sensors={sensors}
       collisionDetection={closestCenter}
+      modifiers={[vertical]}
+      onDragStart={({ active }) => setActive(String(active.id))}
       onDragEnd={onDragEnd}
+      onDragCancel={() => setActive(null)}
       accessibility={{
         screenReaderInstructions: {
           draggable: t.help,
@@ -72,17 +111,19 @@ export function SortableList({
       <SortableContext items={ids} strategy={verticalListSortingStrategy} disabled={disabled}>
         {children}
       </SortableContext>
+      <DragOverlay dropAnimation={reduced ? null : drop}>{active && overlay(active)}</DragOverlay>
     </DndContext>
   );
 }
 
 export function useSortableItem(id: string) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    transition: { duration: 280, easing: EASE },
+  });
   const style: CSSProperties = {
     transform: CSS.Translate.toString(transform),
     transition,
-    position: "relative",
-    zIndex: isDragging ? 20 : undefined,
   };
   return { setNodeRef, setActivatorNodeRef, style, handle: { ...attributes, ...listeners }, dragging: isDragging };
 }

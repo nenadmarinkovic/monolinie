@@ -26,14 +26,15 @@ model User {
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 
-  sessions   Session[]
-  accounts   Account[]
-  projects   Project[]
-  twoFactors TwoFactor[]
-  messages   Message[]
-  reads      MessageRead[]
-  seen       Seen[]
-  files      Attachment[]
+  sessions      Session[]
+  accounts      Account[]
+  projects      Project[]
+  twoFactors    TwoFactor[]
+  messages      Message[]
+  reads         MessageRead[]
+  seen          Seen[]
+  files         Attachment[]
+  notifications Notification[]
 
   @@map("user")
 }
@@ -127,6 +128,8 @@ model Project {
   invoices   Invoice[]
   brief      Brief?
 
+  notifications Notification[]
+
   @@index([clientId])
   @@map("project")
 }
@@ -159,16 +162,23 @@ enum RequestStatus {
   DONE
 }
 
+enum RequestPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
 model Request {
-  id          String        @id @default(uuid())
-  projectId   String        @map("project_id")
-  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  id          String          @id @default(uuid())
+  projectId   String          @map("project_id")
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
   title       String
   description String?
-  status      RequestStatus @default(OPEN)
-  doneAt      DateTime?     @map("done_at")
-  createdAt   DateTime      @default(now()) @map("created_at")
-  updatedAt   DateTime      @updatedAt @map("updated_at")
+  status      RequestStatus   @default(OPEN)
+  priority    RequestPriority @default(NORMAL)
+  doneAt      DateTime?       @map("done_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
 
   files Attachment[]
 
@@ -298,4 +308,36 @@ model TwoFactor {
   @@index([secret])
   @@index([userId])
   @@map("two_factor")
+}
+
+enum NotificationKind {
+  STATUS
+  MILESTONE
+  MESSAGE
+  REQUEST_NEW
+  REQUEST_DONE
+  INVOICE
+  BRIEF
+  APPROVED
+  CHANGES
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String           @map("project_id")
+  project   Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  kind      NotificationKind
+  targetId  String?          @map("target_id")
+  subject   String?
+  status    String?
+  actor     String?
+  count     Int              @default(1)
+  readAt    DateTime?        @map("read_at")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([userId, projectId, kind])
+  @@map("notification")
 }

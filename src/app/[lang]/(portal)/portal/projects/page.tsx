@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar03Icon } from "@hugeicons/core-free-icons";
-import { MarkSeen } from "@/components/portal/mark-seen";
 import { NewProjectButton } from "@/components/portal/new-project-button";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
@@ -12,6 +11,8 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { formatDate, progress, typeLabel } from "@/lib/project-meta";
+import { getNotices, type Notice } from "@/lib/notifications";
+import { PROJECT_KINDS, sentence } from "@/lib/notification-text";
 import { getProjects } from "@/lib/projects";
 import { getCurrentUser } from "@/lib/session";
 import { PORTAL, PROJECTS } from "@/text/portal";
@@ -46,8 +47,9 @@ async function ClientAction() {
 }
 
 async function ProjectGrid() {
-  const { user, projects, latest } = await getProjects();
-  const lang = await getLang();
+  const [{ user, projects }, notices, lang] = await Promise.all([getProjects(), getNotices(), getLang()]);
+  const news = new Map<string, Notice>();
+  for (const notice of notices) if (PROJECT_KINDS.includes(notice.kind) && !news.has(notice.project.id)) news.set(notice.project.id, notice);
   const t = PROJECTS[lang];
   const p = PORTAL[lang];
 
@@ -68,10 +70,10 @@ async function ProjectGrid() {
 
   return (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3">
-      <MarkSeen section="PROJECTS" latest={latest} />
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
         const deadline = formatDate(project.deadline, lang);
+        const notice = news.get(project.id);
         return (
           <li key={project.id}>
             <Link
@@ -88,6 +90,13 @@ async function ProjectGrid() {
                     <StatusBadge status={project.status} />
                   </div>
                   <h2 className="text-[24px] leading-[1.2] tracking-[-0.015em]">{project.name}</h2>
+                  {notice && (
+                    <p className="flex items-baseline gap-2 text-[15px] font-medium">
+                      <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
+                      <span className="sr-only">{p.isNew}: </span>
+                      {sentence(notice, lang)}
+                    </p>
+                  )}
                 </CardHeader>
                 <CardContent className="flex-1 px-5">
                   <p className="line-clamp-2 text-[16px] leading-relaxed text-muted-foreground">{project.summary}</p>

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { NewProjectButton } from "@/components/portal/new-project-button";
+import { ReadAll } from "@/components/portal/read-notifications";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +14,14 @@ import type { ProjectStatus } from "@/generated/prisma/enums";
 import type { Lang } from "@/lib/i18n";
 import { getLang, getText } from "@/lib/lang";
 import { formatDate, progress, typeLabel } from "@/lib/project-meta";
+import { formatMoney } from "@/lib/invoice-meta";
 import { getOverview } from "@/lib/projects";
+import { getNotices } from "@/lib/notifications";
+import { ago, notificationHref, sentence } from "@/lib/notification-text";
+import { getTodo } from "@/lib/todo";
 import { getCurrentUser } from "@/lib/session";
 import { LABELS } from "@/text/labels";
-import { OVERVIEW, PORTAL } from "@/text/portal";
+import { NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -142,11 +147,6 @@ async function OverviewBody() {
   }
 
   const open = projects.filter((project) => project.status !== "COMPLETED");
-  const milestones = projects.flatMap((project) => project.milestones);
-  const { done, total, percent } = progress(milestones);
-  const nextDeadline = open
-    .filter((project) => project.deadline)
-    .sort((a, b) => a.deadline!.getTime() - b.deadline!.getTime())[0];
 
   const upcoming = open
     .flatMap((project) =>
@@ -158,30 +158,14 @@ async function OverviewBody() {
     })
     .slice(0, 5);
 
-  const stats = [
-    { label: t.open, value: open.length, note: t.completed(projects.length - open.length) },
-    { label: t.review, value: tally(projects, ["REVIEW"]), note: user.role === "CLIENT" ? t.waitingForYou : t.atClients },
-    { label: t.milestonesDone, value: total ? `${done}/${total}` : "–", note: total ? t.overall(percent) : p.notPlanned },
-    {
-      label: t.nextDeadline,
-      value: nextDeadline ? formatDate(nextDeadline.deadline, lang) : "–",
-      note: nextDeadline ? nextDeadline.name : t.noneSet,
-    },
-  ];
-
   return (
     <div className="@container flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label} size="sm" className="gap-2 px-5 py-5">
-            <dt className="text-[14px] text-muted-foreground @md:text-[15px]">{stat.label}</dt>
-            <dd className="flex flex-col gap-1">
-              <span className="text-[1.25rem] leading-[1.2] tracking-[-0.02em] whitespace-nowrap tabular-nums @md:text-[1.6875rem] @lg:text-[1.875rem] @3xl:text-[1.4375rem] @4xl:text-[1.75rem]">{stat.value}</span>
-              <span className="truncate text-[14px] text-muted-foreground @md:text-[15px]">{stat.note}</span>
-            </dd>
-          </Card>
-        ))}
-      </dl>
+      <Suspense fallback={<Skeleton className="h-40 rounded-[20px]" />}>
+        <Todo />
+      </Suspense>
+      <Suspense>
+        <News />
+      </Suspense>
 
       <Card className="gap-5 py-6">
         <CardHeader className="px-6">
@@ -281,14 +265,197 @@ async function OverviewBody() {
   );
 }
 
+type Item = { key: string; href: string; title: string; detail: string; go: string; urgent?: boolean };
+
+function who(c: { name: string; company: string | null }) {
+  return c.company ?? c.name;
+}
+
+async function Todo() {
+  const { admin, unread, projects, requests, invoices } = await getTodo();
+  const lang = await getLang();
+  const t = OVERVIEW[lang];
+  const status = LABELS[lang].status;
+  const items: Item[] = [];
+  const waiting: Item[] = [];
+
+  for (const invoice of invoices.filter((invoice) => invoice.overdue)) {
+    const amount = formatMoney(invoice.cents, lang);
+    items.push({
+      key: `invoice-${invoice.id}`,
+      href: "/portal/invoices",
+      title: admin ? t.overdueTitle(invoice.number) : t.invoiceTitle(invoice.number),
+      detail: `${t.overdue(amount, formatDate(invoice.dueDate, lang))}${admin ? ` · ${who(invoice.project.client)}` : ""}`,
+      go: t.go.view,
+      urgent: true,
+    });
+  }
+
+  for (const project of projects) {
+    const href = `/portal/projects/${project.id}`;
+    const since = project.statusAt ? t.since(status[project.status], formatDate(project.statusAt, lang)) : status[project.status];
+    if (admin && project.status === "REQUESTED") {
+      items.push({ key: project.id, href, title: t.briefTitle(project.name), detail: `${who(project.client)} · ${formatDate(project.createdAt, lang)}`, go: t.go.open });
+    } else if (admin) {
+      waiting.push({ key: project.id, href, title: project.name, detail: `${since} · ${who(project.client)}`, go: t.go.open });
+    } else if (project.status === "REVIEW") {
+      items.push({ key: project.id, href, title: t.reviewTitle(project.name), detail: project.milestones[0]?.title ?? t.reviewDetail, go: t.go.review });
+    } else if (project.status === "PROPOSAL") {
+      items.push({ key: project.id, href, title: t.proposalTitle(project.name), detail: since, go: t.go.open });
+    }
+  }
+
+  for (const { project, count } of unread) {
+    items.push({
+      key: `messages-${project.id}`,
+      href: `/portal/messages?project=${project.id}`,
+      title: t.messagesTitle(count),
+      detail: admin ? `${project.name} · ${who(project.client)}` : project.name,
+      go: t.go.read,
+    });
+  }
+
+  for (const request of requests) {
+    items.push({
+      key: `request-${request.id}`,
+      href: "/portal/requests",
+      title: request.title,
+      detail: `${t.requestDetail(request.project.name)} · ${who(request.project.client)}`,
+      go: t.go.open,
+    });
+  }
+
+  if (!admin) {
+    for (const invoice of invoices.filter((invoice) => !invoice.overdue)) {
+      items.push({
+        key: `invoice-${invoice.id}`,
+        href: "/portal/invoices",
+        title: t.invoiceTitle(invoice.number),
+        detail: t.due(formatMoney(invoice.cents, lang), formatDate(invoice.dueDate, lang)),
+        go: t.go.view,
+      });
+    }
+  }
+
+  return (
+    <>
+      <Card className="gap-5 py-6">
+        <CardHeader className="px-6">
+          <CardTitle className="flex items-center gap-3">
+            {t.todo}
+            {items.length > 0 && (
+              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-2 text-[13px] font-medium text-ground tabular-nums">
+                {items.length}
+              </span>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="px-6">
+          {items.length === 0 ? (
+            <p className="text-[16px] text-muted-foreground">{admin ? t.nothingStudio : t.nothingClient}</p>
+          ) : (
+            <TodoList items={items} action />
+          )}
+        </CardContent>
+      </Card>
+
+      {waiting.length > 0 && (
+        <Card className="gap-5 py-6">
+          <CardHeader className="px-6">
+            <CardTitle>{t.waitingClients}</CardTitle>
+          </CardHeader>
+          <CardContent className="px-6">
+            <TodoList items={waiting} />
+          </CardContent>
+        </Card>
+      )}
+    </>
+  );
+}
+
+const NEWS = 6;
+
+async function News() {
+  const [notices, lang] = await Promise.all([getNotices(), getLang()]);
+  if (notices.length === 0) return null;
+  const t = NOTIFICATIONS[lang];
+  const shown = notices.slice(0, NEWS);
+
+  return (
+    <Card className="gap-5 py-6">
+      <CardHeader className="px-6">
+        <CardTitle className="flex items-baseline justify-between gap-4">
+          {t.title}
+          <ReadAll label={t.readAll} />
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="px-6">
+        <ul className="-my-3 flex flex-col divide-y divide-border">
+          {shown.map((notice) => (
+            <li key={notice.id}>
+              <Link
+                href={notificationHref(notice)}
+                className="group flex items-baseline gap-3 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
+                <span className="min-w-0">
+                  <span className="block text-[16px] text-pretty transition-opacity group-hover:opacity-70 @md:text-[17px]">{sentence(notice, lang)}</span>
+                  <span className="mt-0.5 block truncate text-[14px] text-muted-foreground @md:text-[15px]">
+                    {notice.project.name} · {ago(notice.at, lang)}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {notices.length > NEWS && <p className="mt-4 text-[14px] text-muted-foreground">{t.more(notices.length - NEWS)}</p>}
+      </CardContent>
+    </Card>
+  );
+}
+
+function TodoList({ items, action }: { items: Item[]; action?: boolean }) {
+  return (
+    <ul className="-my-3 flex flex-col divide-y divide-border">
+      {items.map((item) => (
+        <li key={item.key}>
+          <Link
+            href={item.href}
+            className="group flex items-center justify-between gap-6 py-3.5 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <span className="min-w-0">
+              <span className="block truncate text-[16px] font-medium transition-opacity group-hover:opacity-70 @md:text-[17px]">{item.title}</span>
+              <span className={cn("mt-0.5 block truncate text-[14px] @md:text-[15px]", item.urgent ? "text-destructive" : "text-muted-foreground")}>
+                {item.detail}
+              </span>
+            </span>
+            {action ? (
+              <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-4 text-[14px] font-medium transition-colors group-hover:bg-foreground/10">
+                {item.go}
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  strokeWidth={1.8}
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                />
+              </span>
+            ) : (
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                strokeWidth={1.8}
+                className="size-4 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function OverviewSkeleton() {
   return (
     <div className="@container flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4 @3xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} className="h-32 rounded-[20px]" />
-        ))}
-      </div>
+      <Skeleton className="h-40 rounded-[20px]" />
       <Skeleton className="h-66 rounded-[20px]" />
       <Skeleton className="h-66 rounded-[20px]" />
     </div>

@@ -48,20 +48,44 @@ export async function getConversations() {
   return { user, conversations };
 }
 
-export type ConversationMessage = { id: string; body: string; files: AttachedFile[]; mine: boolean; author: string; time: string; last: boolean };
+export type ConversationMessage = {
+  id: string;
+  body: string;
+  files: AttachedFile[];
+  mine: boolean;
+  author: string;
+  initials: string;
+  time: string;
+  clock: string;
+  day: string;
+  newDay: boolean;
+  first: boolean;
+  last: boolean;
+  removable: boolean;
+};
 
 export async function getConversation(projectId: string) {
   const user = await requireUser();
-  const [unread, rows] = await Promise.all([
+  const [unread, rows, lang] = await Promise.all([
     getUnread(),
     prisma.message.findMany({
       where: { projectId, project: scope(user) },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } }, files: ATTACHED },
     }),
+    getLang(),
   ]);
-  const format = messageTime(user.timeZone, await getLang());
+  const format = messageTime(user.timeZone, lang);
+  const days = dayLabel(user.timeZone, lang);
+  type Row = (typeof rows)[number];
+  const together = (a: Row | undefined, b: Row | undefined) =>
+    a !== undefined &&
+    b !== undefined &&
+    a.authorId === b.authorId &&
+    b.createdAt.getTime() - a.createdAt.getTime() <= GROUP_MS &&
+    days.key(a.createdAt) === days.key(b.createdAt);
   const messages: ConversationMessage[] = rows.map((row, index) => {
+    const previous = rows[index - 1];
     const next = rows[index + 1];
     return {
       id: row.id,
@@ -69,11 +93,45 @@ export async function getConversation(projectId: string) {
       files: row.files,
       mine: row.authorId === user.id,
       author: row.author.name.split(" ")[0],
+      initials: initials(row.author.name),
       time: format(row.createdAt),
-      last: !next || next.authorId !== row.authorId || next.createdAt.getTime() - row.createdAt.getTime() > GROUP_MS,
+      clock: days.clock(row.createdAt),
+      day: days.label(row.createdAt),
+      newDay: !previous || days.key(previous.createdAt) !== days.key(row.createdAt),
+      first: !together(previous, row),
+      last: !together(row, next),
+      removable: user.role === "ADMIN" || row.authorId === user.id,
     };
   });
   return { messages, unread: unread.get(projectId) ?? 0 };
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts.at(-1)?.[0] ?? "") : "")).toUpperCase();
+}
+
+function dayLabel(timeZone: string | null, lang: Lang) {
+  const zone = timeZone ?? "Europe/Vienna";
+  const key = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+  const clock = new Intl.DateTimeFormat(DATE_LOCALE[lang], { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const relative = new Intl.RelativeTimeFormat(DATE_LOCALE[lang], { numeric: "auto" });
+  const short = new Intl.DateTimeFormat(DATE_LOCALE[lang], { weekday: "long", day: "numeric", month: "long", timeZone: zone });
+  const long = new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: "numeric", month: "long", year: "numeric", timeZone: zone });
+  const now = new Date();
+  const today = key.format(now);
+  const yesterday = key.format(new Date(now.getTime() - 24 * 60 * 60 * 1000));
+  const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+  return {
+    key: (date: Date) => key.format(date),
+    clock: (date: Date) => clock.format(date),
+    label(date: Date) {
+      const day = key.format(date);
+      if (day === today) return capital(relative.format(0, "day"));
+      if (day === yesterday) return capital(relative.format(-1, "day"));
+      return day.slice(0, 4) === today.slice(0, 4) ? short.format(date) : long.format(date);
+    },
+  };
 }
 
 export function messageTime(timeZone: string | null, lang: Lang) {

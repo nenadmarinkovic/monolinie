@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { DeleteInvoice } from "@/components/portal/delete-invoice";
-import { MarkSeen } from "@/components/portal/mark-seen";
+import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewInvoice } from "@/components/portal/new-invoice";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { InvoiceStatusSelect } from "@/components/portal/project-controls";
@@ -15,8 +15,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/invoice-meta";
 import { getInvoices } from "@/lib/invoices";
 import { getLang, getText } from "@/lib/lang";
+import { getNotices } from "@/lib/notifications";
+import { INVOICE_KINDS } from "@/lib/notification-text";
 import { formatDate } from "@/lib/project-meta";
-import { INVOICES } from "@/text/portal";
+import { INVOICES, PORTAL } from "@/text/portal";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(INVOICES)).title} · Monolinie` };
@@ -49,22 +51,28 @@ async function StudioAction() {
 }
 
 async function Invoices() {
-  const { user, invoices, latest } = await getInvoices();
+  const [{ user, invoices }, notices, lang] = await Promise.all([getInvoices(), getNotices(), getLang()]);
   const admin = user.role === "ADMIN";
-  const lang = await getLang();
+  const fresh = new Set(notices.filter((notice) => INVOICE_KINDS.includes(notice.kind)).map((notice) => notice.targetId));
   const t = INVOICES[lang];
 
   if (invoices.length === 0) return <EmptyState>{t.empty}</EmptyState>;
 
   return (
     <Card className="py-6">
-      <MarkSeen section="INVOICES" latest={latest} />
+      <ReadKinds kinds={INVOICE_KINDS} when={fresh.size > 0} />
       <CardContent className="px-6">
         <ul className="@container -my-4 flex flex-col divide-y divide-border">
           {invoices.map(({ id, number, cents, dueDate, status, paidAt, overdue, project }) => (
             <li key={id} className="flex flex-col gap-3 py-4 @xl:flex-row @xl:items-center @xl:justify-between @xl:gap-6">
               <div className="min-w-0">
                 <h2 className="flex flex-wrap items-baseline gap-x-3 text-[16px] font-medium sm:text-[17px]">
+                  {fresh.has(id) && (
+                    <span className="flex items-baseline">
+                      <span aria-hidden className="size-2 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
+                      <span className="sr-only">{PORTAL[lang].isNew}</span>
+                    </span>
+                  )}
                   <span className="tabular-nums">{formatMoney(cents, lang)}</span>
                   <span className="text-[15px] font-normal wrap-anywhere text-muted-foreground">{number}</span>
                 </h2>

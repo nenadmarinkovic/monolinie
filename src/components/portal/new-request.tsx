@@ -2,23 +2,30 @@
 
 import { useState, useTransition } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, Cancel01Icon, File02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
-import { useText } from "@/components/lang-provider";
+import { useLang, useText } from "@/components/lang-provider";
 import { AttachButton, FileList, useUploads } from "@/components/portal/file-picker";
 import { Field } from "@/components/start/brief-fields";
-import { inputClass, textareaClass } from "@/components/start/styles";
+import { inputClass, labelClass, textareaClass } from "@/components/start/styles";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { createRequest, type RequestField, type RequestResult } from "@/lib/request-actions";
-import { PORTAL, REQUESTS } from "@/text/portal";
+import type { RequestPriority } from "@/generated/prisma/enums";
+import { type AttachedFile, formatSize } from "@/lib/attachment-meta";
+import { PRIORITY_TONE } from "@/lib/project-meta";
+import { LABELS } from "@/text/labels";
+import { createRequest, type RequestField, type RequestResult, updateRequest } from "@/lib/request-actions";
+import { FILES, PORTAL, REQUESTS } from "@/text/portal";
 import { cn } from "cn";
 
 type Projects = { id: string; name: string }[];
+export type Editable = { id: string; title: string; description: string | null; priority: RequestPriority; files: AttachedFile[] };
+
+const PRIORITIES = ["LOW", "NORMAL", "HIGH"] as const;
 
 export function NewRequest({ projects }: { projects: Projects }) {
   const t = useText(REQUESTS);
@@ -32,9 +39,10 @@ export function NewRequest({ projects }: { projects: Projects }) {
           {t.new}
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
-        <DialogHeader>
+      <DialogContent className="pb-0 sm:max-w-xl">
+        <DialogHeader className="pr-8">
           <DialogTitle>{t.new}</DialogTitle>
+          <DialogDescription>{t.newIntro}</DialogDescription>
         </DialogHeader>
         <RequestForm projects={projects} onSent={() => setOpen(false)} />
       </DialogContent>
@@ -42,12 +50,30 @@ export function NewRequest({ projects }: { projects: Projects }) {
   );
 }
 
-function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => void }) {
+export function EditRequest({ request, open, onOpenChange }: { request: Editable; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useText(REQUESTS);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="pb-0 sm:max-w-xl">
+        <DialogHeader className="pr-8">
+          <DialogTitle>{t.edit}</DialogTitle>
+          <DialogDescription>{t.editIntro}</DialogDescription>
+        </DialogHeader>
+        <RequestForm request={request} onSent={() => onOpenChange(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function RequestForm({ projects = [], request, onSent }: { projects?: Projects; request?: Editable; onSent: () => void }) {
   const t = useText(REQUESTS);
   const p = useText(PORTAL);
   const [error, setError] = useState<Extract<RequestResult, { ok: false }> | null>(null);
   const [pending, startTransition] = useTransition();
   const files = useUploads();
+  const [removed, setRemoved] = useState<string[]>([]);
+  const kept = request?.files.filter((file) => !removed.includes(file.id)) ?? [];
   const message = (field: RequestField) => (error?.field === field ? error.message : undefined);
 
   function clearError(field: string) {
@@ -66,18 +92,18 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
         if (pending || files.uploading) return;
         const data = new FormData(event.currentTarget);
         startTransition(async () => {
-          const result = await createRequest(data).catch(
-            (): RequestResult => ({ ok: false, message: p.notSent }),
+          const result = await (request ? updateRequest(request.id, data) : createRequest(data)).catch(
+            (): RequestResult => ({ ok: false, message: request ? p.offline : p.notSent }),
           );
           if (!result.ok) return setError(result);
           onSent();
-          toast.success(t.sent);
+          toast.success(request ? t.saved : t.sent);
         });
       }}
       {...files.receive}
       className="flex min-w-0 flex-col gap-5"
     >
-      {projects.length === 1 ? (
+      {request ? null : projects.length === 1 ? (
         <input type="hidden" name="projectId" value={projects[0].id} />
       ) : (
         <Field label={p.project} name="projectId" error={message("projectId")}>
@@ -95,11 +121,13 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
           </Select>
         </Field>
       )}
+      <PriorityPicker defaultValue={request?.priority ?? "NORMAL"} />
       <Field label={t.what} name="title" error={message("title")}>
         <Input
           id="title"
           name="title"
           maxLength={120}
+          defaultValue={request?.title}
           placeholder={t.example}
           aria-invalid={Boolean(message("title"))}
           className={inputClass}
@@ -110,27 +138,74 @@ function RequestForm({ projects, onSent }: { projects: Projects; onSent: () => v
           id="description"
           name="description"
           maxLength={5000}
+          defaultValue={request?.description ?? undefined}
           aria-invalid={Boolean(message("description"))}
           className={cn(textareaClass, "min-h-28")}
         />
       </Field>
-      <div className="flex min-w-0 flex-col items-start gap-3">
+      <div className="flex min-w-0 flex-col gap-3">
+        <AttachButton {...files} drop disabled={pending} />
+        {kept.length > 0 && <SavedFiles files={kept} disabled={pending} onRemove={(id) => setRemoved((current) => [...current, id])} />}
+        {removed.map((id) => (
+          <input key={id} type="hidden" name="removeFile" value={id} />
+        ))}
         <FileList {...files} disabled={pending} />
-        <AttachButton {...files} disabled={pending} />
       </div>
       {error && !error.field && (
         <FieldError>{error.message}</FieldError>
       )}
-      <DialogFooter>
-        <Button type="submit" disabled={pending || files.uploading}>
-          {pending ? p.sending : t.send}
-        </Button>
+      <DialogFooter className="sticky bottom-0 -mx-6 mt-1 border-t border-border bg-popover px-6 py-4">
         <DialogClose asChild>
           <Button type="button" variant="secondary" disabled={pending}>
             {p.cancel}
           </Button>
         </DialogClose>
+        <Button type="submit" disabled={pending || files.uploading}>
+          {request ? (pending ? t.saving : t.save) : pending ? p.sending : t.send}
+        </Button>
       </DialogFooter>
     </form>
+  );
+}
+
+function PriorityPicker({ defaultValue }: { defaultValue: RequestPriority }) {
+  const t = useText(REQUESTS);
+  const labels = useText(LABELS).priority;
+
+  return (
+    <fieldset className="flex flex-col gap-2">
+      <legend className={cn(labelClass, "mb-2.5")}>{t.priority}</legend>
+      <div className="grid grid-cols-3 gap-1 rounded-[14px] bg-muted p-1">
+        {PRIORITIES.map((priority) => (
+          <label key={priority} className="cursor-pointer">
+            <input type="radio" name="priority" value={priority} defaultChecked={priority === defaultValue} className="peer sr-only" />
+            <span className="flex h-10 items-center justify-center gap-2 rounded-[10px] text-[15px] text-muted-foreground transition-[color,background-color,box-shadow] peer-checked:bg-tile peer-checked:font-medium peer-checked:text-foreground peer-checked:shadow-[0_1px_2px_rgba(11,16,32,0.08),inset_0_0_0_1px_var(--hair)] peer-focus-visible:ring-3 peer-focus-visible:ring-ring hover:text-foreground motion-reduce:transition-none">
+              <span aria-hidden className={cn("size-2 rounded-full bg-(--tone)", PRIORITY_TONE[priority])} />
+              {labels[priority]}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function SavedFiles({ files, disabled, onRemove }: { files: AttachedFile[]; disabled: boolean; onRemove: (id: string) => void }) {
+  const lang = useLang();
+  const t = FILES[lang];
+
+  return (
+    <ul aria-label={t.files} className="flex flex-wrap gap-2">
+      {files.map((file) => (
+        <li key={file.id} className="flex h-10 max-w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-border bg-card pr-1.5 pl-3.5 text-[15px]">
+          <HugeiconsIcon icon={File02Icon} size={18} strokeWidth={1.8} aria-hidden className="shrink-0 text-muted-foreground" />
+          <span className="max-w-56 truncate">{file.name}</span>
+          <span className="shrink-0 text-[14px] text-muted-foreground tabular-nums">{formatSize(file.size, lang)}</span>
+          <Button type="button" variant="ghost" size="icon-xs" disabled={disabled} onClick={() => onRemove(file.id)} aria-label={t.remove(file.name)}>
+            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden />
+          </Button>
+        </li>
+      ))}
+    </ul>
   );
 }

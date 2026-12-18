@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { toLang } from "@/lib/i18n";
 import { sendMail } from "@/lib/mail";
 import { newBriefEmail } from "@/lib/portal-emails";
+import { studioIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { formatDate, typeLabel } from "@/lib/project-meta";
 import { EMAILS } from "@/text/emails";
@@ -31,6 +32,7 @@ async function send(projectId: string) {
   if (!project) return;
 
   const { name, company } = project.client;
+  await tell(studioIds(), { projectId, kind: "BRIEF", actor: name });
   await Promise.all(
     studio.map(({ locale, ...to }) => {
       const lang = toLang(locale);

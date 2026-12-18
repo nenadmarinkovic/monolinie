@@ -7,7 +7,9 @@ import { Conversation } from "@/components/portal/conversation";
 import { type Detail, DetailList } from "@/components/portal/detail-list";
 import { MilestoneEditor } from "@/components/portal/milestone-editor";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
+import { ReadProject } from "@/components/portal/read-notifications";
 import { PortalPage } from "@/components/portal/page-header";
+import { ReviewPanel } from "@/components/portal/review-panel";
 import { StartDate, StatusSelect } from "@/components/portal/project-controls";
 import { StatusBadge } from "@/components/portal/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -20,7 +22,7 @@ import { canEditProject, formatDate, previewHost, progress, toDay, typeLabel } f
 import { getConversation } from "@/lib/messages";
 import { getProject } from "@/lib/projects";
 import { BUDGET_LABELS, LABELS } from "@/text/labels";
-import { PORTAL, PROJECT } from "@/text/portal";
+import { PORTAL, PROJECT, REVIEW } from "@/text/portal";
 import { cn } from "cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -98,10 +100,25 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
       aside={<DetailList items={details} />}
     >
       <div className="flex flex-col gap-6">
+        <ReadProject projectId={project.id} />
         {project.status === "REQUESTED" && user.role === "CLIENT" && (
           <Alert role="status">
             <AlertTitle>{t.arrived}</AlertTitle>
             <AlertDescription>{t.arrivedDetail}</AlertDescription>
+          </Alert>
+        )}
+
+        {project.status === "REVIEW" && !admin && (
+          <ReviewPanel
+            projectId={project.id}
+            milestone={project.milestones.find((milestone) => milestone.status === "IN_PROGRESS")?.title ?? null}
+            preview={project.preview && previewHost(project.preview)}
+          />
+        )}
+
+        {project.status === "REVIEW" && admin && (
+          <Alert role="status">
+            <AlertDescription className="text-foreground">{REVIEW[lang].waiting(formatDate(project.statusAt, lang))}</AlertDescription>
           </Alert>
         )}
 

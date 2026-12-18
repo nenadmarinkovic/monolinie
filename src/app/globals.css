@@ -118,6 +118,10 @@
   --hair-strong: rgba(14, 17, 19, 0.18);
   --focus: rgba(11, 16, 32, 0.25);
   --danger: #c2410c;
+  --delete: #d92d34;
+  --delete-hover: #c2242b;
+  --delete-ink: #ffffff;
+  --delete-text: #d02a31;
   --page: #dfeaf6;
   --sky-top: #fff;
   --radius: 0.625rem;
@@ -133,8 +137,8 @@
 
 .dark {
   --ground: #0b1020;
-  --page: #050a15;
-  --sky-top: #08182f;
+  --page: #030407;
+  --sky-top: #0a1424;
   --tile: #0c1423;
   --ink: #eef0f5;
   --soft: #9ca6b5;
@@ -143,6 +147,10 @@
   --hair-strong: rgba(255, 255, 255, 0.14);
   --focus: rgba(238, 240, 245, 0.3);
   --danger: #f0957a;
+  --delete: #e5484d;
+  --delete-hover: #ec5d62;
+  --delete-ink: #ffffff;
+  --delete-text: #ff6b70;
 }
 
 @layer base {
@@ -364,18 +372,22 @@
 }
 
 .dark .sky ~ main :is(.surface-card, .bg-tile) {
-  background-color: rgb(110 160 240 / 0.065);
+  background-color: rgb(170 190 225 / 0.05);
 }
 
 @keyframes header-glass {
   from {
     opacity: 0;
   }
+  to {
+    opacity: 1;
+  }
 }
 
 @supports (animation-timeline: scroll()) {
   .sky ~ header.sticky::before,
   .sky ~ header.sticky::after {
+    opacity: 0;
     animation: header-glass linear both;
     animation-timeline: scroll();
     animation-range: 0 120px;
@@ -413,5 +425,47 @@
 
   .accordion-content[data-state="closed"] {
     animation: accordion-close 380ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+.drag-lift {
+  scale: 1.02;
+  box-shadow:
+    0 14px 34px -10px rgb(11 16 32 / 0.22),
+    0 3px 8px rgb(11 16 32 / 0.06),
+    inset 0 0 0 1px var(--hair);
+  transition:
+    scale 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dark .drag-lift {
+  box-shadow:
+    0 14px 34px -10px rgb(0 0 0 / 0.6),
+    0 3px 8px rgb(0 0 0 / 0.3),
+    inset 0 0 0 1px var(--hair-strong);
+}
+
+.drag-settle .drag-lift {
+  scale: 1;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+@keyframes drag-lift {
+  from {
+    scale: 0.985;
+    box-shadow: inset 0 0 0 1px var(--hair);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drag-lift {
+    animation: drag-lift 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drag-lift {
+    transition: none;
   }
 }

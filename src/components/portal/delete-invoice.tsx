@@ -55,10 +55,10 @@ export function DeleteInvoice({ invoiceId, number }: { invoiceId: string; number
           <AlertDialogDescription>{t.deleteDetail(number)}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
+          <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={remove}>
             {t.deleteAction}
           </AlertDialogAction>
-          <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

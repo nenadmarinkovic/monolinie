@@ -6,6 +6,8 @@ export const LABELS = text(
     type: { WEBSITE: "Website", SHOP: "Online shop", PLATFORM: "Platform", AUTOMATION: "Automation & AI", OTHER: "Other" },
     milestone: { UPCOMING: "Upcoming", IN_PROGRESS: "In progress", DONE: "Done" },
     request: { OPEN: "Open", IN_PROGRESS: "In progress", DONE: "Done" },
+    priority: { LOW: "Low", NORMAL: "Normal", HIGH: "High" },
+    priorityTag: { LOW: "Low priority", NORMAL: "Normal priority", HIGH: "High priority" },
     invoice: { OPEN: "Open", PAID: "Paid" },
   },
   {
@@ -13,6 +15,8 @@ export const LABELS = text(
     type: { WEBSITE: "Website", SHOP: "Onlineshop", PLATFORM: "Plattform", AUTOMATION: "Automatisierung & KI", OTHER: "Etwas anderes" },
     milestone: { UPCOMING: "Geplant", IN_PROGRESS: "In Arbeit", DONE: "Erledigt" },
     request: { OPEN: "Offen", IN_PROGRESS: "In Arbeit", DONE: "Erledigt" },
+    priority: { LOW: "Niedrig", NORMAL: "Normal", HIGH: "Hoch" },
+    priorityTag: { LOW: "Niedrige Priorität", NORMAL: "Normale Priorität", HIGH: "Hohe Priorität" },
     invoice: { OPEN: "Offen", PAID: "Bezahlt" },
   },
 );

@@ -10,7 +10,7 @@ import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { getCounts } from "@/lib/seen";
+import { getCounts } from "@/lib/notifications";
 import { getText } from "@/lib/lang";
 import { requireUser } from "@/lib/session";
 import { COMMON } from "@/text/common";

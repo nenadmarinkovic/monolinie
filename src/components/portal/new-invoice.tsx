@@ -40,7 +40,7 @@ export function NewInvoice({ projects }: { projects: Projects }) {
           {t.new}
         </Button>
       </DialogTrigger>
-      <DialogContent aria-describedby={undefined} onInteractOutside={(event) => event.preventDefault()}>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t.new}</DialogTitle>
         </DialogHeader>
@@ -133,14 +133,14 @@ function InvoiceForm({ projects, onSent }: { projects: Projects; onSent: () => v
       </Field>
       {error && !error.field && <FieldError>{error.message}</FieldError>}
       <DialogFooter>
-        <Button type="submit" disabled={pending}>
-          {pending ? p.sending : t.send}
-        </Button>
         <DialogClose asChild>
           <Button type="button" variant="secondary" disabled={pending}>
             {p.cancel}
           </Button>
         </DialogClose>
+        <Button type="submit" disabled={pending}>
+          {pending ? p.sending : t.send}
+        </Button>
       </DialogFooter>
     </form>
   );

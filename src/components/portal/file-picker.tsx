@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Attachment01Icon, Cancel01Icon, File02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
+import { Attachment01Icon, Cancel01Icon, CloudUploadIcon, File02Icon, Loading03Icon } from "@hugeicons/core-free-icons";
 import { useLang, useText } from "@/components/lang-provider";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -138,7 +138,7 @@ export function FileList({ uploads, error, remove, disabled }: Uploads & { disab
   );
 }
 
-export function AttachButton({ add, disabled }: Uploads & { disabled?: boolean }) {
+export function AttachButton({ add, disabled, compact, drop }: Uploads & { disabled?: boolean; compact?: boolean; drop?: boolean }) {
   const t = useText(FILES);
   const input = useRef<HTMLInputElement>(null);
 
@@ -154,10 +154,39 @@ export function AttachButton({ add, disabled }: Uploads & { disabled?: boolean }
           event.target.value = "";
         }}
       />
-      <Button type="button" variant="secondary" disabled={disabled} onClick={() => input.current?.click()}>
-        <HugeiconsIcon icon={Attachment01Icon} strokeWidth={1.8} data-icon="inline-start" />
-        {t.attach}
-      </Button>
+      {drop ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+          className="group flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-dashed border-(--hair-strong) px-4 py-3.5 text-left transition-colors outline-none hover:border-foreground/30 hover:bg-foreground/[0.025] focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none"
+        >
+          <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:text-foreground">
+            <HugeiconsIcon icon={CloudUploadIcon} strokeWidth={1.8} className="size-5" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[15px] font-medium">{t.attach}</span>
+            <span className="text-[14px] text-muted-foreground">{t.drop(MAX_FILES, MAX_FILE_MB)}</span>
+          </span>
+        </button>
+      ) : compact ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+          aria-label={t.attach}
+          className="border-0 text-muted-foreground hover:text-ink"
+        >
+          <HugeiconsIcon icon={Attachment01Icon} strokeWidth={1.8} aria-hidden className="size-5" />
+        </Button>
+      ) : (
+        <Button type="button" variant="secondary" disabled={disabled} onClick={() => input.current?.click()}>
+          <HugeiconsIcon icon={Attachment01Icon} strokeWidth={1.8} data-icon="inline-start" />
+          {t.attach}
+        </Button>
+      )}
     </>
   );
 }

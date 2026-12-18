@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { ArrowLeft02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
+import { Conversation } from "@/components/portal/conversation";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
-import { getConversations, messageTime } from "@/lib/messages";
+import { DATE_LOCALE, type Lang } from "@/lib/i18n";
+import { getConversation, getConversations } from "@/lib/messages";
 import { MESSAGES } from "@/text/portal";
 import { cn } from "cn";
 
@@ -14,61 +17,149 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(MESSAGES)).title} · Monolinie` };
 }
 
-export default async function MessagesPage() {
-  const t = await getText(MESSAGES);
+type Search = PageProps<"/[lang]/portal/messages">["searchParams"];
+
+export default function MessagesPage({ searchParams }: { searchParams: Search }) {
+  return (
+    <Suspense fallback={<MessagesSkeleton />}>
+      <Messages searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Messages({ searchParams }: { searchParams: Search }) {
+  const [{ project }, { user, conversations }, lang] = await Promise.all([searchParams, getConversations(), getLang()]);
+  const t = MESSAGES[lang];
+  const admin = user.role === "ADMIN";
+  const shortTime = dayOrTime(user.timeZone, lang);
+  const picked = typeof project === "string" ? conversations.find((conversation) => conversation.id === project) : undefined;
+  const selected = picked ?? conversations[0];
+
+  if (!selected) {
+    return (
+      <PortalPage title={t.title} description={t.description}>
+        <EmptyState>{admin ? t.empty : t.emptyNoProject}</EmptyState>
+      </PortalPage>
+    );
+  }
+
+  const list = (
+    <Card size="sm" className={cn("py-2", picked && "max-lg:hidden")}>
+      <CardContent className="px-5">
+        <nav aria-label={t.list}>
+          <ul className="divide-y divide-border text-[15px]">
+            {conversations.map(({ id, name, client, last, unread }) => {
+              const current = id === selected.id;
+              return (
+                <li key={id}>
+                  <Link
+                    href={`/portal/messages?project=${id}`}
+                    scroll={false}
+                    aria-current={current ? "page" : undefined}
+                    className="group flex min-h-12 flex-col justify-center gap-0.5 py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    <span className="flex items-baseline justify-between gap-4">
+                      <span
+                        className={cn(
+                          "flex min-w-0 items-center gap-2 transition-colors",
+                          current ? "lg:font-medium lg:text-foreground" : "lg:text-muted-foreground lg:group-hover:text-foreground",
+                        )}
+                      >
+                        <span className="truncate">
+                          {name}
+                          {admin && <span className="font-normal text-muted-foreground"> · {client.company ?? client.name}</span>}
+                        </span>
+                        {unread > 0 && (
+                          <span className="size-2 shrink-0 rounded-full bg-[#5b84f1]">
+                            <span className="sr-only">{t.new(unread)}</span>
+                          </span>
+                        )}
+                      </span>
+                      {last && <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">{shortTime(last.createdAt)}</span>}
+                    </span>
+                    <span className={cn("truncate text-[14px]", unread ? "text-foreground" : "text-muted-foreground")}>
+                      {last
+                        ? `${last.authorId === user.id ? `${t.you}: ` : ""}${last.body || last.files.map((file) => file.name).join(", ")}`
+                        : t.none}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </CardContent>
+    </Card>
+  );
 
   return (
-    <PortalPage title={t.title} description={t.description}>
-      <Suspense fallback={<Skeleton className="h-60 rounded-[20px]" />}>
-        <Conversations />
-      </Suspense>
+    <PortalPage title={t.title} description={<span className={cn(picked && "max-lg:hidden")}>{t.description}</span>} aside={list}>
+      <div className={cn("flex flex-col gap-4", !picked && "max-lg:hidden")}>
+        <Link
+          href="/portal/messages"
+          scroll={false}
+          className="inline-flex items-center gap-1.5 self-start text-[15px] text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+        >
+          <HugeiconsIcon icon={ArrowLeft02Icon} strokeWidth={1.8} aria-hidden className="size-4" />
+          {t.all}
+        </Link>
+        <Suspense fallback={<Skeleton className="h-96 rounded-[20px]" />}>
+          <Thread
+            projectId={selected.id}
+            title={admin ? `${selected.name} · ${selected.client.company ?? selected.client.name}` : selected.name}
+            open={t.openProject}
+          />
+        </Suspense>
+      </div>
     </PortalPage>
   );
 }
 
-async function Conversations() {
-  const { user, conversations } = await getConversations();
-  const admin = user.role === "ADMIN";
-  const lang = await getLang();
-  const t = MESSAGES[lang];
-  const time = messageTime(user.timeZone, lang);
-
-  if (conversations.length === 0) {
-    return <EmptyState>{admin ? t.empty : t.emptyNoProject}</EmptyState>;
-  }
-
+async function Thread({ projectId, title, open }: { projectId: string; title: string; open: string }) {
+  const { messages, unread } = await getConversation(projectId);
   return (
-    <Card className="py-6">
-      <CardContent className="px-6">
-        <ul className="-my-4 flex flex-col divide-y divide-border">
-          {conversations.map(({ id, name, client, last, unread }) => (
-            <li key={id}>
-              <Link
-                href={`/portal/projects/${id}?show=messages`}
-                className="group flex items-start justify-between gap-6 rounded-sm py-4 outline-none focus-visible:ring-3 focus-visible:ring-ring"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate text-[16px] font-medium transition-opacity group-hover:opacity-70 sm:text-[17px]">
-                    {name}
-                    {admin && <span className="font-normal text-muted-foreground"> · {client.company ?? client.name}</span>}
-                  </span>
-                  {last ? (
-                    <>
-                      <span className={cn("mt-1 line-clamp-2 text-[15px] leading-relaxed wrap-anywhere", unread ? "text-foreground" : "text-muted-foreground")}>
-                        {last.authorId === user.id ? t.you : last.author.name.split(" ")[0]}: {last.body || last.files.map((file) => file.name).join(", ")}
-                      </span>
-                      <span className="mt-1 block text-[14px] text-muted-foreground tabular-nums">{time(last.createdAt)}</span>
-                    </>
-                  ) : (
-                    <span className="mt-1 block text-[15px] text-muted-foreground">{t.none}</span>
-                  )}
-                </span>
-                {unread > 0 && <Badge className="mt-0.5 h-6 px-2.5">{t.new(unread)}</Badge>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <Conversation
+      key={projectId}
+      projectId={projectId}
+      messages={messages}
+      unread={unread}
+      title={title}
+      action={
+        <Link
+          href={`/portal/projects/${projectId}`}
+          className="group inline-flex shrink-0 items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {open}
+          <HugeiconsIcon
+            icon={ArrowRight02Icon}
+            strokeWidth={1.8}
+            aria-hidden
+            className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+          />
+        </Link>
+      }
+    />
+  );
+}
+
+function dayOrTime(timeZone: string | null, lang: Lang) {
+  const zone = timeZone ?? "Europe/Vienna";
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+  const clock = new Intl.DateTimeFormat(DATE_LOCALE[lang], { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const date = new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: "numeric", month: "short", timeZone: zone });
+  const today = day.format(new Date());
+  return (value: Date) => (day.format(value) === today ? clock.format(value) : date.format(value));
+}
+
+function MessagesSkeleton() {
+  return (
+    <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="mt-4 h-60 w-full rounded-[20px]" />
+      </div>
+      <Skeleton className="h-96 rounded-[20px] max-lg:hidden" />
+    </div>
   );
 }

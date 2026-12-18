@@ -29,7 +29,7 @@ function redirect(request: NextRequest, pathname: string) {
 }
 
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   const { prefix, path } = splitLang(pathname);
   const portal = isPortalPath(path);
   const cookie = request.cookies.get(LANG_COOKIE)?.value;
@@ -49,7 +49,6 @@ export function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = "";
-      if (path !== "/portal") url.searchParams.set("next", path + search);
       return NextResponse.redirect(url);
     }
   }

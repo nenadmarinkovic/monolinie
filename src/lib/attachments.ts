@@ -30,12 +30,13 @@ export async function attachFiles(
   ids: string[],
   uploaderId: string,
   target: { messageId: string } | { requestId: string },
+  start = 0,
 ) {
   const names: string[] = [];
-  for (const [position, id] of ids.entries()) {
+  for (const [index, id] of ids.entries()) {
     const [file] = await tx.attachment.updateManyAndReturn({
       where: { id, uploaderId, ...UNSENT },
-      data: { ...target, position },
+      data: { ...target, position: start + index },
       select: { name: true },
     });
     if (!file) throw new FilesGoneError();

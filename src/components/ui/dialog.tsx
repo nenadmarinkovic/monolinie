@@ -113,17 +113,17 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-wrap gap-2",
+        "flex flex-wrap justify-end gap-2",
         className
       )}
       {...props}
     >
-      {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
           <Button variant="outline"><CloseText /></Button>
         </DialogPrimitive.Close>
       )}
+      {children}
     </div>
   )
 }

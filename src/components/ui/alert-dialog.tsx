@@ -91,7 +91,7 @@ function AlertDialogFooter({
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        "flex flex-wrap gap-2",
+        "flex flex-wrap justify-end gap-2",
         className
       )}
       {...props}
@@ -158,7 +158,11 @@ function AlertDialogAction({
     <Button variant={variant} size={size} asChild>
       <AlertDialogPrimitive.Action
         data-slot="alert-dialog-action"
-        className={cn(className)}
+        className={cn(
+          variant === "destructive" &&
+            "bg-(--delete) text-(--delete-ink) hover:bg-(--delete-hover) focus-visible:ring-(--delete-text)/30",
+          className
+        )}
         {...props}
       />
     </Button>

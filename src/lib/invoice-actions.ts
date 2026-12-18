@@ -10,6 +10,7 @@ import { getActionText } from "@/lib/lang";
 import { sendMail } from "@/lib/mail";
 import type { ManageResult } from "@/lib/manage-actions";
 import { newInvoiceEmail } from "@/lib/portal-emails";
+import { clientIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 import { formatDate, parseDay } from "@/lib/project-meta";
 import { getCurrentUser } from "@/lib/session";
@@ -53,16 +54,19 @@ export async function createInvoice(form: FormData): Promise<InvoiceResult> {
   });
   if (!project) return { ok: false, message: t.missing };
 
+  let invoiceId: string;
   try {
-    await prisma.$transaction([
+    const [invoice] = await prisma.$transaction([
       prisma.invoice.create({ data: { projectId, number, cents, dueDate, file }, select: { id: true } }),
       prisma.project.update({ where: { id: projectId }, data: { updatedAt: new Date() }, select: { id: true } }),
     ]);
+    invoiceId = invoice.id;
   } catch (error) {
     if ((error as { code?: string }).code === "P2002") return { ok: false, field: "number", message: t.numberUsed };
     throw error;
   }
 
+  await tell(clientIds(projectId), { projectId, kind: "INVOICE", targetId: invoiceId, subject: number });
   const { locale, ...to } = project.client;
   const lang = toLang(locale);
   after(() =>

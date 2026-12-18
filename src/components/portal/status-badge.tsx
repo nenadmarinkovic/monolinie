@@ -1,8 +1,8 @@
 "use client";
 
 import { useText } from "@/components/lang-provider";
-import type { InvoiceStatus, ProjectStatus, RequestStatus } from "@/generated/prisma/enums";
-import { INVOICE_TONE, REQUEST_TONE, STATUS_TONE } from "@/lib/project-meta";
+import type { InvoiceStatus, ProjectStatus, RequestPriority, RequestStatus } from "@/generated/prisma/enums";
+import { INVOICE_TONE, PRIORITY_TONE, REQUEST_TONE, STATUS_TONE } from "@/lib/project-meta";
 import { LABELS } from "@/text/labels";
 import { cn } from "cn";
 
@@ -28,6 +28,10 @@ export function StatusBadge({ status, className }: { status: ProjectStatus; clas
 
 export function RequestBadge({ status, className }: { status: RequestStatus; className?: string }) {
   return <Tag label={useText(LABELS).request[status]} tone={REQUEST_TONE[status]} className={className} />;
+}
+
+export function PriorityBadge({ priority, className }: { priority: RequestPriority; className?: string }) {
+  return <Tag label={useText(LABELS).priorityTag[priority]} tone={PRIORITY_TONE[priority]} className={className} />;
 }
 
 export function InvoiceBadge({ status, className }: { status: InvoiceStatus; className?: string }) {

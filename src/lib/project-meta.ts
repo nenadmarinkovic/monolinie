@@ -1,4 +1,4 @@
-import type { InvoiceStatus, MilestoneStatus, ProjectStatus, ProjectType, RequestStatus } from "@/generated/prisma/enums";
+import type { InvoiceStatus, MilestoneStatus, ProjectStatus, ProjectType, RequestPriority, RequestStatus } from "@/generated/prisma/enums";
 import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { LABELS } from "@/text/labels";
 
@@ -15,6 +15,12 @@ export const REQUEST_TONE: Record<RequestStatus, string> = {
   OPEN: STATUS_TONE.REVIEW,
   IN_PROGRESS: STATUS_TONE.ACTIVE,
   DONE: STATUS_TONE.REQUESTED,
+};
+
+export const PRIORITY_TONE: Record<RequestPriority, string> = {
+  LOW: STATUS_TONE.REQUESTED,
+  NORMAL: STATUS_TONE.REVIEW,
+  HIGH: "[--tone:var(--delete)]",
 };
 
 export const INVOICE_TONE: Record<InvoiceStatus, string> = {

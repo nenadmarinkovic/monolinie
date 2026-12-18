@@ -92,6 +92,10 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
           ids={items.map((item) => item.id)}
           label={(id) => items.find((item) => item.id === id)?.title ?? t.one}
           disabled={editing !== null}
+          overlay={(id) => {
+            const item = items.find((other) => other.id === id);
+            return item && <MilestoneLifted milestone={item} />;
+          }}
           onReorder={(ids) =>
             change(
               ids.map((id) => items.find((item) => item.id === id)!),
@@ -157,26 +161,68 @@ function MilestoneRow({
   onEdit: () => void;
   onStatus: (status: MilestoneStatus) => void;
 }) {
-  const lang = useLang();
-  const t = MILESTONES[lang];
-  const stages = LABELS[lang].milestone;
   const { setNodeRef, setActivatorNodeRef, style, handle, dragging } = useSortableItem(milestone.id);
 
   return (
     <li
       ref={setNodeRef}
       style={style}
-      className={cn("flex items-start gap-2 rounded-xl py-2 pr-2 pl-1", dragging && "bg-card shadow-[0_8px_30px_rgb(0_0_0/0.12),inset_0_0_0_1px_var(--hair)]")}
+      className={cn("rounded-xl transition-[background-color,box-shadow] duration-200", dragging && "bg-foreground/[0.035] shadow-[inset_0_0_0_1px_var(--hair)]")}
     >
+      <RowBody
+        milestone={milestone}
+        locked={locked}
+        onEdit={onEdit}
+        onStatus={onStatus}
+        handleRef={setActivatorNodeRef}
+        handle={handle}
+        className={cn(dragging && "invisible")}
+      />
+    </li>
+  );
+}
+
+function MilestoneLifted({ milestone }: { milestone: EditableMilestone }) {
+  return (
+    <div inert className="drag-lift cursor-grabbing rounded-xl bg-card">
+      <RowBody milestone={milestone} locked={false} onEdit={() => {}} onStatus={() => {}} />
+    </div>
+  );
+}
+
+function RowBody({
+  milestone,
+  locked,
+  onEdit,
+  onStatus,
+  handleRef,
+  handle,
+  className,
+}: {
+  milestone: EditableMilestone;
+  locked: boolean;
+  onEdit: () => void;
+  onStatus: (status: MilestoneStatus) => void;
+  handleRef?: (node: HTMLElement | null) => void;
+  handle?: ReturnType<typeof useSortableItem>["handle"];
+  className?: string;
+}) {
+  const lang = useLang();
+  const t = MILESTONES[lang];
+  const stages = LABELS[lang].milestone;
+
+  return (
+    <div className={cn("flex origin-left items-start gap-2 py-2 pr-2 pl-1 transition-[scale] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] has-[[data-grip]:active]:scale-[0.985] has-[[data-grip]:active]:duration-100 motion-reduce:transition-none motion-reduce:has-[[data-grip]:active]:scale-100", className)}>
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        ref={setActivatorNodeRef}
+        ref={handleRef}
+        data-grip
         {...handle}
         disabled={locked}
         aria-label={t.move(milestone.title)}
-        className={cn(ICON_BUTTON, "w-6 cursor-grab touch-none active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
+        className={cn(ICON_BUTTON, "cursor-grab touch-none hover:bg-foreground/[0.06] active:cursor-grabbing active:not-aria-[haspopup]:scale-100")}
       >
         <Grip className="size-4.5" />
       </Button>
@@ -222,7 +268,7 @@ function MilestoneRow({
       >
         <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} aria-hidden className="size-4.25" />
       </Button>
-    </li>
+    </div>
   );
 }
 
@@ -307,10 +353,10 @@ function MilestoneForm({
                 <AlertDialogDescription>{t.deleteDetail(milestone?.title ?? "")}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
+                <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
                 <AlertDialogAction variant="destructive" onClick={onDelete}>
                   {t.deleteAction}
                 </AlertDialogAction>
-                <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
