@@ -24,6 +24,7 @@ import { LABELS } from "@/text/labels";
 import { INVOICES, NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 import { EmptyNote } from "@/components/portal/empty-note";
+import { ArrowText } from "@/components/portal/arrow-text";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(OVERVIEW)).title} · Monolinie` };
@@ -434,7 +435,7 @@ async function News() {
               >
                 <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
                 <span className="min-w-0">
-                  <span className="block text-[15px] text-pretty transition-opacity group-hover:opacity-70">{sentence(notice, lang)}</span>
+                  <span className="block text-[15px] text-pretty transition-opacity group-hover:opacity-70"><ArrowText text={sentence(notice, lang)} /></span>
                   <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
                     {notice.project.name} · {ago(notice.at, lang)}
                   </span>

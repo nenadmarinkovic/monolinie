@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/project-meta";
 import { ACTIVITY } from "@/text/portal";
 import { EmptyNote } from "@/components/portal/empty-note";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowText } from "@/components/portal/arrow-text";
 
 const SHOWN = 4;
 
@@ -18,7 +19,7 @@ function Item({ row, lang }: { row: Row; lang: Lang }) {
       <span aria-hidden className="absolute top-4 -bottom-0.5 left-[3.5px] w-px bg-border group-last/item:hidden" />
       <span aria-hidden className="mt-[0.55em] size-2 shrink-0 rounded-full bg-foreground/25" />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <p className="min-w-0 text-[15px] text-pretty">{activitySentence(row, lang)}</p>
+        <p className="min-w-0 text-[15px] text-pretty"><ArrowText text={activitySentence(row, lang)} /></p>
         <time dateTime={row.createdAt.toISOString()} className="text-[13px] text-muted-foreground tabular-nums">
           {formatDate(row.createdAt, lang)}
         </time>

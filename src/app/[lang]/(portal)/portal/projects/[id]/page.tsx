@@ -219,14 +219,18 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
                   {goals.length > 0 && (
                     <div>
                       <p className="text-[15px] text-muted-foreground">{t.goals}</p>
-                      <ul className="mt-2 flex flex-col gap-2 text-[16px]">
-                        {goals.map((goal) => (
-                          <li key={goal} className="flex gap-3">
-                            <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-foreground/40" />
-                            {goal}
-                          </li>
-                        ))}
-                      </ul>
+                      {goals.length === 1 ? (
+                        <p className="mt-2 max-w-[68ch] text-[16px] leading-relaxed">{goals[0]}</p>
+                      ) : (
+                        <ul className="mt-2 flex max-w-[68ch] flex-col gap-2 text-[16px] leading-relaxed">
+                          {goals.map((goal) => (
+                            <li key={goal} className="flex gap-3">
+                              <span aria-hidden className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-foreground/40" />
+                              {goal}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   )}
                 </div>
@@ -565,28 +569,35 @@ async function Requests({
     );
   }
 
+  const create = allowed && !admin;
+  const extra = open.length > SHOWN_REQUESTS || done > 0;
+
   return (
     <Card className="gap-5 py-6">
       <CardHeader className="px-6">
         <CardTitle className="flex items-baseline justify-between gap-4">
           <span>{t.title}</span>
-          <Link
-            href={`/portal/requests?project=${project.id}`}
-            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring active:scale-97 active:duration-75 motion-reduce:active:scale-100"
-          >
-            {t.all}
-            <HugeiconsIcon
-              icon={ArrowRight02Icon}
-              strokeWidth={1.8}
-              aria-hidden
-              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
-            />
-          </Link>
+          {requests.length > 0 && (
+            <Link
+              href={`/portal/requests?project=${project.id}`}
+              className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-[color,scale] duration-200 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring active:scale-97 active:duration-75 motion-reduce:active:scale-100"
+            >
+              {t.all}
+              <HugeiconsIcon
+                icon={ArrowRight02Icon}
+                strokeWidth={1.8}
+                aria-hidden
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
+            </Link>
+          )}
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4 px-6">
+      <CardContent className="flex flex-col gap-5 px-6">
         {open.length === 0 ? (
-          <EmptyNote icon={Task01Icon}>{t.empty}</EmptyNote>
+          <EmptyNote icon={Task01Icon} className="py-1">
+            {requests.length === 0 ? t.empty : t.noneOpen}
+          </EmptyNote>
         ) : (
           <ul className="-my-3 flex flex-col divide-y divide-border">
             {open.slice(0, SHOWN_REQUESTS).map((request) => (
@@ -605,13 +616,16 @@ async function Requests({
             ))}
           </ul>
         )}
-        {(done > 0 || open.length > SHOWN_REQUESTS || (allowed && !admin)) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <span className="text-[14px] text-muted-foreground">
-              {open.length > SHOWN_REQUESTS && `+${open.length - SHOWN_REQUESTS} · `}
-              {done > 0 && t.done(done)}
-            </span>
-            {allowed && !admin && <NewRequest projects={[project]} variant="outline" size="sm" />}
+        {(create || extra) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {create ? <NewRequest projects={[project]} variant="outline" size="sm" /> : <span />}
+            {extra && (
+              <span className="text-[14px] text-muted-foreground">
+                {open.length > SHOWN_REQUESTS && `+${open.length - SHOWN_REQUESTS}`}
+                {open.length > SHOWN_REQUESTS && done > 0 && " · "}
+                {done > 0 && t.done(done)}
+              </span>
+            )}
           </div>
         )}
       </CardContent>

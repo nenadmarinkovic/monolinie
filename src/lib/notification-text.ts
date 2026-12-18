@@ -40,7 +40,7 @@ export function sentence(item: NoticeText, lang: Lang) {
     case "DECLINED":
       return t.declined(actor);
     case "PROPOSAL_UPDATED":
-      return t.proposalUpdated(item.subject);
+      return t.proposalUpdated(item.subject?.replace(/^– → /, "") ?? null);
     case "BRIEF_EDITED":
       return t.briefEdited(actor);
     case "REQUEST_EDITED":
@@ -121,7 +121,7 @@ export function activitySentence(item: Omit<NoticeText, "count">, lang: Lang) {
     case "DECLINED":
       return t.declined(actor);
     case "PROPOSAL_UPDATED":
-      return t.proposalUpdated(item.subject);
+      return t.proposalUpdated(item.subject?.replace(/^– → /, "") ?? null);
     case "BRIEF_EDITED":
       return t.briefEdited(actor);
     case "REQUEST_EDITED":

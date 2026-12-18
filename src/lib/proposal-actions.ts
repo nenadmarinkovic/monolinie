@@ -56,7 +56,7 @@ export async function saveProposal(projectId: string, form: FormData, send: bool
     const { locale, ...to } = before.client;
     const lang = toLang(locale);
     const money = (cents: number | null) => (cents === null ? "–" : formatMoney(cents, lang));
-    const change = before.price !== price ? `${money(before.price)} → ${money(price)}` : null;
+    const change = before.price === price ? null : before.price === null ? money(price) : `${money(before.price)} → ${money(price)}`;
     await tell(clientIds(id), { projectId: id, kind: "PROPOSAL_UPDATED", subject: change, actor: user.name });
     after(() =>
       sendMail({ to, ...stageEmail({ name: to.name, projectName: before.name, projectId: id, quote: change ?? proposal }, "UPDATED", lang) }).catch((error) =>

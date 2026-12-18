@@ -20,6 +20,7 @@ import { PROJECT_KINDS, sentence } from "@/lib/notification-text";
 import { getProjects } from "@/lib/projects";
 import { getCurrentUser } from "@/lib/session";
 import { PORTAL, PROJECTS } from "@/text/portal";
+import { ArrowText } from "@/components/portal/arrow-text";
 
 
 const STEP_ICON: Record<ProjectStatus, typeof File02Icon> = {
@@ -145,7 +146,7 @@ async function ProjectGrid() {
                       {notice ? (
                         <p className="flex items-baseline gap-2 text-[14px] font-medium text-[#3d68d8] dark:text-[#8eaaf5]">
                           <span className="sr-only">{p.isNew}: </span>
-                          <span className="truncate">{sentence(notice, lang)}</span>
+                          <span className="truncate"><ArrowText text={sentence(notice, lang)} /></span>
                         </p>
                       ) : (
                         <p className={cn("truncate text-[14px]", stage.yours ? "font-medium text-[#3d68d8] dark:text-[#8eaaf5]" : "text-muted-foreground")}>
