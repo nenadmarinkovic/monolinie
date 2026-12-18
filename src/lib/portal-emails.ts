@@ -68,6 +68,11 @@ export function requestDoneEmail({ name, projectName, title }: { name: string; p
   return portalEmail({ ...t, lang, subject: t.subject(title), name, projectName, quote: title, url: portalURL("/portal/requests") });
 }
 
+export function projectDeletedEmail({ name, author, projectName, reason }: Client & { reason: string }, lang: Lang) {
+  const t = EMAILS[lang].deleted;
+  return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote: reason || t.none, url: portalURL("/portal/projects") });
+}
+
 export function newInvoiceEmail(
   { name, projectName, number, amount, due }: { name: string; projectName: string; number: string; amount: string; due: string },
   lang: Lang,

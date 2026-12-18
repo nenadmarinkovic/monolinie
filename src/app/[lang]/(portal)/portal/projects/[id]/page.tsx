@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, ArrowUpRight01Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
-import { Conversation } from "@/components/portal/conversation";
+import { DeleteProject } from "@/components/portal/delete-project";
 import { type Detail, DetailList } from "@/components/portal/detail-list";
 import { MilestoneEditor } from "@/components/portal/milestone-editor";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
@@ -22,7 +22,7 @@ import { canEditProject, formatDate, previewHost, progress, toDay, typeLabel } f
 import { getConversation } from "@/lib/messages";
 import { getProject } from "@/lib/projects";
 import { BUDGET_LABELS, LABELS } from "@/text/labels";
-import { PORTAL, PROJECT, REVIEW } from "@/text/portal";
+import { MESSAGES, PORTAL, PROJECT, REVIEW } from "@/text/portal";
 import { cn } from "cn";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -97,7 +97,12 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
           </>
         )
       }
-      aside={<DetailList items={details} />}
+      aside={
+        <div className="flex flex-col gap-5">
+          <DetailList items={details} />
+          {canEditProject(user, project) && <DeleteProject projectId={project.id} name={project.name} studio={admin} />}
+        </div>
+      }
     >
       <div className="flex flex-col gap-6">
         <ReadProject projectId={project.id} />
@@ -217,8 +222,66 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
 }
 
 async function Messages({ projectId }: { projectId: string }) {
-  const { messages, unread } = await getConversation(projectId);
-  return <Conversation projectId={projectId} messages={messages} unread={unread} />;
+  const [{ messages, unread }, lang] = await Promise.all([getConversation(projectId), getLang()]);
+  const t = MESSAGES[lang];
+  const recent = messages.slice(-2);
+
+  return (
+    <Card className="gap-5 py-6">
+      <CardHeader className="px-6">
+        <CardTitle className="flex items-baseline justify-between gap-4">
+          <span className="flex items-center gap-2.5">
+            {t.title}
+            {unread > 0 && (
+              <span className="inline-flex h-6 items-center rounded-full bg-[#5b84f1] px-2.5 text-[13px] font-medium text-white tabular-nums">{t.new(unread)}</span>
+            )}
+          </span>
+          <Link
+            href={`/portal/messages?project=${projectId}`}
+            className="group inline-flex shrink-0 items-center gap-1.5 rounded-sm text-[15px] font-normal text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {t.openConversation}
+            <HugeiconsIcon
+              icon={ArrowRight02Icon}
+              strokeWidth={1.8}
+              aria-hidden
+              className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+          </Link>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="px-6">
+        {recent.length === 0 ? (
+          <p className="text-[15px] text-muted-foreground">{t.noMessages}</p>
+        ) : (
+          <ul className="flex flex-col divide-y divide-border">
+            {recent.map((message) => (
+              <li key={message.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "flex size-8 shrink-0 items-center justify-center rounded-full text-[12px] font-medium",
+                    message.mine ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {message.initials}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-baseline justify-between gap-3 text-[14px] text-muted-foreground">
+                    <span className="font-medium text-foreground">{message.mine ? t.you : message.author}</span>
+                    <time className="shrink-0 tabular-nums">{message.time}</time>
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[15px] wrap-anywhere text-muted-foreground">
+                    {message.body || message.files.map((file) => file.name).join(", ")}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
 }
 
 function ProjectSkeleton() {

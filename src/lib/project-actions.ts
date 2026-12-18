@@ -1,11 +1,18 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { formText, type ProjectField, validateProject } from "@/lib/brief-validation";
 import { getActionText } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
-import { canEditProject } from "@/lib/project-meta";
+import { canEditProject, CLIENT_REASONS, type DeleteReason, STUDIO_REASONS } from "@/lib/project-meta";
 import { notifyNewProject } from "@/lib/project-notify";
+import { toLang } from "@/lib/i18n";
+import { sendMail } from "@/lib/mail";
+import { projectDeletedEmail } from "@/lib/portal-emails";
+import { deleteFile } from "@/lib/storage";
+import { LABELS } from "@/text/labels";
 import { requireUser } from "@/lib/session";
 import { ACTIONS } from "@/text/portal";
 
@@ -93,4 +100,50 @@ export async function updateProject(id: string, _: ProjectFormState, form: FormD
   });
 
   redirect(`/portal/projects/${id}`);
+}
+
+
+export type DeleteProjectResult = { ok: true } | { ok: false; message: string };
+
+export async function deleteProject(projectId: string, form: FormData): Promise<DeleteProjectResult> {
+  const t = await getActionText(ACTIONS);
+  const user = await requireUser();
+  const id = String(projectId);
+  const project = await prisma.project.findFirst({
+    where: user.role === "ADMIN" ? { id } : { id, clientId: user.id },
+    select: { name: true, status: true, clientId: true, client: { select: { name: true, email: true, locale: true } }, _count: { select: { invoices: true } } },
+  });
+  if (!project) return { ok: false, message: t.notYours };
+  if (!canEditProject(user, project)) return { ok: false, message: t.cantDelete };
+  if (project._count.invoices > 0) return { ok: false, message: t.hasInvoices };
+
+  const allowed: readonly string[] = user.role === "ADMIN" ? STUDIO_REASONS : CLIENT_REASONS;
+  const picked = formText(form, "reason");
+  const reason = allowed.includes(picked) ? (picked as DeleteReason) : null;
+  const note = formText(form, "note").slice(0, 1000);
+
+  const files = await prisma.attachment.findMany({
+    where: { OR: [{ message: { projectId: id } }, { request: { projectId: id } }] },
+    select: { id: true },
+  });
+  await prisma.project.delete({ where: { id } });
+
+  after(async () => {
+    await Promise.all(files.map((file) => deleteFile(file.id))).catch((error) => console.error(error));
+    const recipients =
+      user.role === "ADMIN"
+        ? project.clientId === user.id
+          ? []
+          : [project.client]
+        : await prisma.user.findMany({ where: { role: "ADMIN" }, select: { name: true, email: true, locale: true } });
+    await Promise.all(
+      recipients.map(({ locale, ...to }) => {
+        const lang = toLang(locale);
+        const text = [reason && LABELS[lang].deleteReason[reason], note].filter(Boolean).join("\n\n");
+        return sendMail({ to, ...projectDeletedEmail({ name: to.name, author: user.name, projectName: project.name, reason: text }, lang) });
+      }),
+    ).catch((error) => console.error(error));
+  });
+  revalidatePath("/[lang]/(portal)/portal", "layout");
+  redirect("/portal/projects");
 }

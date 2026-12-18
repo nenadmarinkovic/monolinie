@@ -17,6 +17,10 @@ export const REQUEST_TONE: Record<RequestStatus, string> = {
   DONE: STATUS_TONE.REQUESTED,
 };
 
+export const CLIENT_REASONS = ["NOT_NEEDED", "MISTAKE", "ELSEWHERE", "LATER"] as const;
+export const STUDIO_REASONS = ["MISTAKE", "DUPLICATE", "CANCELLED", "NOT_FIT"] as const;
+export type DeleteReason = (typeof CLIENT_REASONS)[number] | (typeof STUDIO_REASONS)[number];
+
 export const PRIORITY_TONE: Record<RequestPriority, string> = {
   LOW: STATUS_TONE.REQUESTED,
   NORMAL: STATUS_TONE.REVIEW,

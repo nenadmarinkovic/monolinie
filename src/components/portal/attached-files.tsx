@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { File02Icon } from "@hugeicons/core-free-icons";
 import { useLang } from "@/components/lang-provider";
+import { PhotoViewer } from "@/components/portal/photo-viewer";
 import { type AttachedFile, formatSize, isImage, viewableType } from "@/lib/attachment-meta";
 import { FILES } from "@/text/portal";
 import { cn } from "cn";
@@ -17,6 +19,7 @@ function address(file: AttachedFile) {
 export function AttachedFiles({ files, end, className }: { files: AttachedFile[]; end?: boolean; className?: string }) {
   const lang = useLang();
   const t = FILES[lang];
+  const [viewing, setViewing] = useState<number | null>(null);
   if (files.length === 0) return null;
 
   const images = files.filter((file) => isImage(file.name));
@@ -27,21 +30,30 @@ export function AttachedFiles({ files, end, className }: { files: AttachedFile[]
     <div className={cn("flex max-w-full flex-col gap-2", end ? "items-end" : "items-start", className)}>
       {images.length > 0 && (
         <ul aria-label={t.images} className={list}>
-          {images.map((file) => (
+          {images.map((file, index) => (
             <li key={file.id}>
-              <a
-                href={address(file)}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() => setViewing(index)}
                 aria-label={t.openImage(file.name)}
-                className={cn("relative block h-32 w-44 overflow-hidden rounded-[14px] border border-border bg-muted transition-opacity hover:opacity-85 max-sm:h-26 max-sm:w-36", FOCUS)}
+                className={cn(
+                  "group relative block h-32 w-44 cursor-zoom-in overflow-hidden rounded-[14px] border border-border bg-muted max-sm:h-26 max-sm:w-36",
+                  FOCUS,
+                )}
               >
-                <Image src={address(file)} alt="" fill unoptimized className="object-cover" />
-              </a>
+                <Image
+                  src={address(file)}
+                  alt=""
+                  fill
+                  unoptimized
+                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                />
+              </button>
             </li>
           ))}
         </ul>
       )}
+      <PhotoViewer images={images} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       {others.length > 0 && (
         <ul aria-label={t.files} className={list}>
           {others.map((file) => (

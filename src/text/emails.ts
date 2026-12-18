@@ -50,6 +50,14 @@ export const EMAILS = text(
       after: " is done:",
       action: "Open requests",
     },
+    deleted: {
+      subject: (project: string) => `Project deleted: ${project}`,
+      heading: "Project deleted",
+      before: (author: string) => `${author} deleted `,
+      after: ".",
+      none: "No reason given.",
+      action: "Open projects",
+    },
     invoice: {
       subject: (number: string, project: string) => `Invoice ${number} for ${project}`,
       heading: "New invoice",
@@ -108,6 +116,14 @@ export const EMAILS = text(
       before: "Dieses Anliegen zu ",
       after: " ist erledigt:",
       action: "Anliegen öffnen",
+    },
+    deleted: {
+      subject: (project) => `Projekt gelöscht: ${project}`,
+      heading: "Projekt gelöscht",
+      before: (author) => `${author} hat `,
+      after: " gelöscht.",
+      none: "Kein Grund angegeben.",
+      action: "Projekte öffnen",
     },
     invoice: {
       subject: (number, project) => `Rechnung ${number} für ${project}`,

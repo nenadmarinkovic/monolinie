@@ -8,6 +8,15 @@ export const LABELS = text(
     request: { OPEN: "Open", IN_PROGRESS: "In progress", DONE: "Done" },
     priority: { LOW: "Low", NORMAL: "Normal", HIGH: "High" },
     priorityTag: { LOW: "Low priority", NORMAL: "Normal priority", HIGH: "High priority" },
+    deleteReason: {
+      NOT_NEEDED: "No longer needed",
+      MISTAKE: "Created by mistake",
+      ELSEWHERE: "Going another way",
+      LATER: "Maybe later",
+      DUPLICATE: "Duplicate project",
+      CANCELLED: "Cancelled by the client",
+      NOT_FIT: "Not a fit for the studio",
+    },
     invoice: { OPEN: "Open", PAID: "Paid" },
   },
   {
@@ -17,6 +26,15 @@ export const LABELS = text(
     request: { OPEN: "Offen", IN_PROGRESS: "In Arbeit", DONE: "Erledigt" },
     priority: { LOW: "Niedrig", NORMAL: "Normal", HIGH: "Hoch" },
     priorityTag: { LOW: "Niedrige Priorität", NORMAL: "Normale Priorität", HIGH: "Hohe Priorität" },
+    deleteReason: {
+      NOT_NEEDED: "Nicht mehr nötig",
+      MISTAKE: "Versehentlich angelegt",
+      ELSEWHERE: "Anderer Weg",
+      LATER: "Vielleicht später",
+      DUPLICATE: "Doppeltes Projekt",
+      CANCELLED: "Vom Kunden abgesagt",
+      NOT_FIT: "Passt nicht zum Studio",
+    },
     invoice: { OPEN: "Offen", PAID: "Bezahlt" },
   },
 );
