@@ -25,8 +25,8 @@ export default async function NewProjectPage() {
         title={PORTAL[lang].newProject}
         parent={{ href: "/portal/projects", label: t.title }}
         description={t.newDescription}
-        narrow
         aside={<NextSteps steps={t.steps} />}
+        split
       >
         <Suspense fallback={<ProjectFormSkeleton />}>
           <ClientOnly />

@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight02Icon, ArrowUpRight01Icon, BubbleChatIcon, Flag02Icon, Invoice03Icon, PencilEdit02Icon, Task01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, ArrowRight02Icon, ArrowUpRight01Icon, BubbleChatIcon, Flag02Icon, PencilEdit02Icon, Task01Icon } from "@hugeicons/core-free-icons";
 import Link from "next/link";
 import { ActivityCard } from "@/components/portal/activity-card";
 import { AttachedFiles } from "@/components/portal/attached-files";
 import { DeleteProject } from "@/components/portal/delete-project";
 import { type Detail, DetailList } from "@/components/portal/detail-list";
+import { EmptyNote } from "@/components/portal/empty-note";
 import { MilestoneEditor } from "@/components/portal/milestone-editor";
 import { MilestoneIcon } from "@/components/portal/milestone-icon";
 import { NewRequest } from "@/components/portal/new-request";
 import { ReadProject } from "@/components/portal/read-notifications";
 import { PortalPage } from "@/components/portal/page-header";
-import { AgreedScope, ProposalEditor, ProposalPanel } from "@/components/portal/proposal";
+import { ProposalEditor, ProposalPanel } from "@/components/portal/proposal";
 import { ReviewPanel } from "@/components/portal/review-panel";
 import { StageCard } from "@/components/portal/stage-card";
 import { StartDate, StatusSelect } from "@/components/portal/project-controls";
 import { PriorityBadge, RequestBadge, StatusBadge } from "@/components/portal/status-badge";
+import { ActivitySkeleton, DetailsSkeleton, HeaderSkeleton, SectionSkeleton, StageSkeleton } from "@/components/portal/skeletons";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { ActivitySkeleton, DetailsSkeleton, HeaderSkeleton, SectionSkeleton, StageSkeleton } from "@/components/portal/skeletons";
+import type { MilestoneStatus, ProjectStatus } from "@/generated/prisma/enums";
+import type { Lang } from "@/lib/i18n";
 import { formatMoney } from "@/lib/invoice-meta";
 import { getLang, getText } from "@/lib/lang";
-import { canEditProject, formatDate, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
+import { acceptsRequests, canEditProject, formatDate, previewHost, progress, toDay, typeLabel } from "@/lib/project-meta";
 import { getConversation } from "@/lib/messages";
 import { prisma } from "@/lib/prisma";
 import { getProject } from "@/lib/projects";
+import { getProjectDue } from "@/lib/todo";
 import { BUDGET_LABELS, LABELS } from "@/text/labels";
-import { MESSAGES, MONEY, PORTAL, PROJECT, PROJECT_FILES, PROJECT_REQUESTS, PROPOSAL, STAGE } from "@/text/portal";
+import { MESSAGES, MONEY, PORTAL, PROJECT, PROJECT_FILES, PROJECT_REQUESTS, PROJECT_SIDE, PROPOSAL, STAGE } from "@/text/portal";
 import { cn } from "cn";
-import { EmptyNote } from "@/components/portal/empty-note";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: `${(await getText(PORTAL)).project} · Monolinie` };
@@ -50,7 +54,6 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
   const lang = await getLang();
   const t = PROJECT[lang];
   const p = PORTAL[lang];
-  const { done, total, percent } = progress(project.milestones);
   const admin = user.role === "ADMIN";
   const goals = project.goals?.split("\n").filter(Boolean) ?? [];
   const o = PROPOSAL[lang];
@@ -67,10 +70,25 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
       next={project.milestones.find((milestone) => milestone.status === "UPCOMING")?.title ?? null}
       declined={Boolean(project.declinedAt)}
       note={project.statusNote}
-      milestones={{ done, total }}
       admin={admin}
       lang={lang}
-    />
+    >
+      {admin ? (
+        <MilestoneEditor
+          bare
+          projectId={project.id}
+          milestones={project.milestones.map(({ id, title, description, status, dueDate }) => ({
+            id,
+            title,
+            description,
+            status,
+            dueDate: toDay(dueDate),
+          }))}
+        />
+      ) : (
+        (project.milestones.length > 0 || !early) && <ClientMilestones milestones={project.milestones} status={project.status} lang={lang} />
+      )}
+    </StageCard>
   );
 
   const details: Detail[] = [
@@ -93,15 +111,9 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
       empty: early ? o.setWithProposal : t.toAgree,
     },
     ...(project.wish && project.wish.getTime() !== project.deadline?.getTime() ? [{ label: o.wish, value: formatDate(project.wish, lang) }] : []),
-    ...(price && (admin || project.status !== "REQUESTED") ? [{ label: project.acceptedAt ? o.agreedPrice : o.price, value: price }] : []),
+    ...(price && early && (admin || project.status !== "REQUESTED") ? [{ label: project.acceptedAt ? o.agreedPrice : o.price, value: price }] : []),
     ...(budget || !price ? [{ label: price || !early ? o.briefBudget : t.budget, value: budget, empty: early ? o.setWithProposal : t.toAgree }] : []),
   ];
-
-  const activity = (
-    <Suspense fallback={<ActivitySkeleton />}>
-      <ActivityCard project={{ id: project.id, createdAt: project.createdAt, client: project.client }} lang={lang} />
-    </Suspense>
-  );
 
   return (
     <PortalPage
@@ -130,36 +142,49 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
         </>
       }
       actions={
-        <>
-            <Suspense fallback={null}>
-              <MessagesLink projectId={project.id} />
-            </Suspense>
-            {canEditProject(user, project) && (
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/portal/projects/${project.id}/edit`}>
-                  <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
-                  {t.edit}
-                </Link>
-              </Button>
-            )}
-            {canEditProject(user, project) && <DeleteProject projectId={project.id} name={project.name} studio={admin} />}
-        </>
+        canEditProject(user, project) && (
+          <>
+            <Button variant="outline" asChild>
+              <Link href={`/portal/projects/${project.id}/edit`}>
+                <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
+                {t.edit}
+              </Link>
+            </Button>
+            <DeleteProject projectId={project.id} name={project.name} studio={admin} />
+          </>
+        )
       }
       aside={
         <>
-          <div className="lg:hidden">{stage}</div>
           <DetailList items={details} />
-          <div className="max-lg:hidden">{activity}</div>
+          <Suspense fallback={<SectionSkeleton rows={2} />}>
+            <MoneySummary projectId={project.id} price={project.acceptedAt || !early ? project.price : null} />
+          </Suspense>
+          <Suspense fallback={<SectionSkeleton rows={2} />}>
+            <LatestMessage projectId={project.id} />
+          </Suspense>
+          <Suspense fallback={<ActivitySkeleton />}>
+            <ActivityCard project={{ id: project.id, createdAt: project.createdAt, client: project.client }} lang={lang} />
+          </Suspense>
         </>
       }
     >
       <div className="flex flex-col gap-6">
         <ReadProject projectId={project.id} />
-        <div className="max-lg:hidden">{stage}</div>
+
+        <Suspense fallback={null}>
+          <NeedsYou projectId={project.id} />
+        </Suspense>
 
         {project.status === "PROPOSAL" && !admin && (
           <ProposalPanel projectId={project.id} sent={formatDate(project.proposalAt, lang)} {...terms} />
         )}
+
+        {project.status === "REVIEW" && !admin && (
+          <ReviewPanel projectId={project.id} milestone={current} preview={project.preview && previewHost(project.preview)} />
+        )}
+
+        {stage}
 
         {early && admin && (
           <ProposalEditor
@@ -171,119 +196,125 @@ async function Project({ params }: { params: PageProps<"/[lang]/portal/projects/
           />
         )}
 
-        {project.status === "REVIEW" && !admin && (
-          <ReviewPanel projectId={project.id} milestone={current} preview={project.preview && previewHost(project.preview)} />
-        )}
+        <Suspense fallback={<SectionSkeleton rows={2} />}>
+          <Requests project={{ id: project.id, name: project.name, status: project.status }} admin={admin} editable={canEditProject(user, project)} />
+        </Suspense>
 
-        {admin ? (
-          <MilestoneEditor
-            projectId={project.id}
-            milestones={project.milestones.map(({ id, title, description, status, dueDate }) => ({
-              id,
-              title,
-              description,
-              status,
-              dueDate: toDay(dueDate),
-            }))}
-          />
-        ) : (
-          <Card className="gap-6 py-6">
-            <CardHeader className="px-6">
-              <CardTitle className="flex items-baseline justify-between gap-4">
-                {p.milestones}
-                {total > 0 && (
-                  <span className="text-[15px] font-normal text-muted-foreground tabular-nums">
-                    {t.done(done, total)}
-                  </span>
-                )}
-              </CardTitle>
-              {total > 0 && <Progress value={percent} className="mt-3" aria-label={p.complete(percent)} />}
-            </CardHeader>
-            <CardContent className="px-6">
-              {total === 0 ? (
-                <EmptyNote icon={Flag02Icon}>{p.planned}</EmptyNote>
-              ) : (
-                <ol className="flex flex-col">
-                  {project.milestones.map((milestone, index) => {
-                    const last = index === project.milestones.length - 1;
-                    return (
-                      <li key={milestone.id} className="relative flex gap-4 pb-6 last:pb-0">
-                        {!last && <span aria-hidden className="absolute top-7 bottom-1 left-2.75 w-px bg-border" />}
-                        <MilestoneIcon status={milestone.status} className="mt-0.5" />
-                        <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                          <div className="min-w-0">
-                            <p
-                              className={cn(
-                                "text-[16px] font-medium sm:text-[17px]",
-                                milestone.status === "UPCOMING" && "font-normal text-muted-foreground",
-                              )}
-                            >
-                              {milestone.title}
-                            </p>
-                            {milestone.description && <p className="mt-1 text-[15px] text-muted-foreground">{milestone.description}</p>}
-                          </div>
-                          <p className="shrink-0 text-[15px] text-muted-foreground tabular-nums">
-                            {milestone.status === "IN_PROGRESS" ? (
-                              <span className="text-foreground">
-                                {project.status === "REVIEW" ? PROJECT_REQUESTS[lang].waitingReview : LABELS[lang].milestone.IN_PROGRESS}
-                              </span>
-                            ) : (
-                              formatDate(milestone.dueDate, lang)
-                            )}
-                          </p>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
+        <h2 className="mt-6 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">{t.reference}</h2>
+
+        <Card className="gap-0 py-1">
+          <CardContent className="px-6">
+            <Accordion type="multiple" defaultValue={early ? ["brief"] : []} className="divide-y divide-border">
+              {!early && project.proposal && (
+                <ReferenceItem value="scope" title={o.scope} meta={o.acceptedOn(formatDate(project.acceptedAt, lang) ?? "")}>
+                  <p className="max-w-[68ch] text-[16px] leading-relaxed whitespace-pre-line">{project.proposal}</p>
+                </ReferenceItem>
               )}
-            </CardContent>
-          </Card>
-        )}
-
-        <Suspense fallback={<SectionSkeleton rows={2} />}>
-          <Requests project={{ id: project.id, name: project.name }} />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton rows={2} />}>
-          <Money projectId={project.id} price={project.acceptedAt || !early ? project.price : null} />
-        </Suspense>
-
-        <Suspense fallback={<SectionSkeleton rows={1} />}>
-          <Files projectId={project.id} />
-        </Suspense>
-
-        {!early && (project.proposal || project.price !== null) && (
-          <AgreedScope accepted={formatDate(project.acceptedAt, lang)} {...terms} />
-        )}
-
-        <Card className="gap-5 py-6">
-          <CardHeader className="px-6">
-            <CardTitle>{t.brief}</CardTitle>
-            {!admin && !canEditProject(user, project) && (
-              <p className="mt-1.5 max-w-[62ch] text-[15px] text-pretty text-muted-foreground">{STAGE[lang].locked}</p>
-            )}
-          </CardHeader>
-          <CardContent className="flex flex-col gap-6 px-6">
-            <p className="max-w-[68ch] text-[16px] sm:text-[17px] leading-relaxed whitespace-pre-line">{project.summary}</p>
-            {goals.length > 0 && (
-              <div>
-                <p className="text-[15px] text-muted-foreground">{t.goals}</p>
-                <ul className="mt-2 flex flex-col gap-2 text-[16px] sm:text-[17px]">
-                  {goals.map((goal) => (
-                    <li key={goal} className="flex gap-3">
-                      <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-foreground/40" />
-                      {goal}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+              <ReferenceItem value="brief" title={t.brief}>
+                <div className="flex flex-col gap-5">
+                  {!admin && !canEditProject(user, project) && (
+                    <p className="max-w-[62ch] text-[15px] text-pretty text-muted-foreground">{STAGE[lang].locked}</p>
+                  )}
+                  <p className="max-w-[68ch] text-[16px] leading-relaxed whitespace-pre-line">{project.summary}</p>
+                  {goals.length > 0 && (
+                    <div>
+                      <p className="text-[15px] text-muted-foreground">{t.goals}</p>
+                      <ul className="mt-2 flex flex-col gap-2 text-[16px]">
+                        {goals.map((goal) => (
+                          <li key={goal} className="flex gap-3">
+                            <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-foreground/40" />
+                            {goal}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </ReferenceItem>
+              <Suspense fallback={null}>
+                <FilesItem projectId={project.id} />
+              </Suspense>
+            </Accordion>
           </CardContent>
         </Card>
-        <div className="lg:hidden">{activity}</div>
       </div>
     </PortalPage>
+  );
+}
+
+function ReferenceItem({ value, title, meta, children }: { value: string; title: string; meta?: string; children: React.ReactNode }) {
+  return (
+    <AccordionItem value={value}>
+      <AccordionTrigger className="group gap-4 py-4.5">
+        <span className="text-[16px] font-medium">{title}</span>
+        <span className="ml-auto flex items-center gap-3 text-[14px] text-muted-foreground">
+          {meta}
+          <HugeiconsIcon
+            icon={ArrowDown01Icon}
+            strokeWidth={1.8}
+            aria-hidden
+            className="size-4 transition-transform duration-300 group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+          />
+        </span>
+      </AccordionTrigger>
+      <AccordionContent>
+        <div className="pb-5">{children}</div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
+function ClientMilestones({
+  milestones,
+  status,
+  lang,
+}: {
+  milestones: { id: string; title: string; description: string | null; status: MilestoneStatus; dueDate: Date | null }[];
+  status: ProjectStatus;
+  lang: Lang;
+}) {
+  const p = PORTAL[lang];
+  const t = PROJECT[lang];
+  const { done, total, percent } = progress(milestones);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <h3 className="text-[16px] font-medium">{p.milestones}</h3>
+          {total > 0 && <span className="text-[14px] text-muted-foreground tabular-nums">{t.done(done, total)}</span>}
+        </div>
+        {total > 0 && <Progress value={percent} aria-label={p.complete(percent)} />}
+      </div>
+      {total === 0 ? (
+        <EmptyNote icon={Flag02Icon}>{p.planned}</EmptyNote>
+      ) : (
+        <ol className="flex flex-col">
+          {milestones.map((milestone, index) => {
+            const last = index === milestones.length - 1;
+            const active = milestone.status === "IN_PROGRESS";
+            const date = formatDate(milestone.dueDate, lang);
+            return (
+              <li key={milestone.id} className="relative flex gap-4 pb-5 last:pb-0">
+                {!last && <span aria-hidden className="absolute top-7 bottom-1 left-2.75 w-px bg-border" />}
+                <MilestoneIcon status={milestone.status} className="mt-0.5" />
+                <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                  <div className="min-w-0">
+                    <p className={cn("text-[16px]", active ? "font-medium" : milestone.status === "UPCOMING" ? "text-muted-foreground" : "text-ink/80")}>
+                      {milestone.title}
+                    </p>
+                    {milestone.description && <p className="mt-1 text-[15px] text-muted-foreground">{milestone.description}</p>}
+                  </div>
+                  <p className={cn("shrink-0 text-[14px] tabular-nums", active ? "text-foreground" : "text-muted-foreground")}>
+                    {active && status === "REVIEW" ? PROJECT_REQUESTS[lang].waitingReview : (date ?? (active ? LABELS[lang].milestone.IN_PROGRESS : null))}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </div>
   );
 }
 
@@ -306,49 +337,160 @@ function CardLink({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
-async function Money({ projectId, price }: { projectId: string; price: number | null }) {
+async function NeedsYou({ projectId }: { projectId: string }) {
+  const [lang, { admin, invoices, requests }, { unread }] = await Promise.all([getLang(), getProjectDue(projectId), getConversation(projectId)]);
+  const t = PROJECT_SIDE[lang];
+  const items = [
+    ...invoices.map((invoice) => {
+      const amount = formatMoney(invoice.cents, lang);
+      const check = admin && invoice.reportedAt;
+      return {
+        key: invoice.id,
+        href: "/portal/invoices",
+        title: check
+          ? t.checkPayment(invoice.number, amount)
+          : invoice.overdue
+            ? t.overdue(invoice.number, amount)
+            : t.payInvoice(invoice.number, amount, formatDate(invoice.dueDate, lang) ?? ""),
+        go: check ? t.go.check : t.go.invoice,
+        urgent: !check && invoice.overdue,
+      };
+    }),
+    ...(unread > 0 ? [{ key: "messages", href: `/portal/messages?project=${projectId}`, title: t.newMessages(unread), go: t.go.read, urgent: false }] : []),
+    ...(requests > 0 ? [{ key: "requests", href: `/portal/requests?project=${projectId}&status=OPEN`, title: t.newRequests(requests), go: t.go.open, urgent: false }] : []),
+  ];
+  if (items.length === 0) return null;
+
+  return (
+    <Card className="gap-4 py-6 ring-1 ring-[#5b84f1]/35">
+      <CardHeader className="px-6">
+        <CardTitle className="flex items-center gap-2.5">
+          <span aria-hidden className="size-2 rounded-full bg-[#5b84f1]" />
+          {t.needs}
+          <span className="font-normal text-muted-foreground tabular-nums">{items.length}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="px-6">
+        <ul className="-my-1 flex flex-col divide-y divide-border">
+          {items.map((item) => (
+            <li key={item.key}>
+              <Link
+                href={item.href}
+                className="group flex items-center justify-between gap-6 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
+              >
+                <span className={cn("min-w-0 text-[16px] font-medium transition-opacity group-hover:opacity-70", item.urgent && "text-destructive")}>
+                  {item.title}
+                </span>
+                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary px-3.5 text-[14px] font-medium transition-colors group-hover:bg-foreground/10">
+                  {item.go}
+                  <HugeiconsIcon
+                    icon={ArrowRight02Icon}
+                    strokeWidth={1.8}
+                    aria-hidden
+                    className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+async function MoneySummary({ projectId, price }: { projectId: string; price: number | null }) {
   const [invoices, lang] = await Promise.all([
     prisma.invoice.findMany({ where: { projectId }, select: { cents: true, status: true } }),
     getLang(),
   ]);
   if (price === null && invoices.length === 0) return null;
   const t = MONEY[lang];
+  const s = PROJECT_SIDE[lang];
   const invoiced = invoices.reduce((sum, invoice) => sum + invoice.cents, 0);
   const paid = invoices.filter((invoice) => invoice.status === "PAID").reduce((sum, invoice) => sum + invoice.cents, 0);
   const percent = price ? Math.min(100, Math.round((paid / price) * 100)) : null;
-  const figures = [
-    ...(price !== null ? [{ label: t.agreed, value: price }] : []),
+  const rows = [
     { label: t.invoiced, value: invoiced },
-    { label: t.paid, value: paid },
     ...(invoiced > paid ? [{ label: t.open, value: invoiced - paid }] : []),
     ...(price !== null && price > invoiced ? [{ label: t.left, value: price - invoiced }] : []),
   ];
 
   return (
-    <Card className="gap-5 py-6">
-      <CardHeader className="px-6">
+    <Card size="sm" className="gap-4 py-5">
+      <CardHeader className="px-5">
         <CardTitle className="flex items-baseline justify-between gap-4">
-          <span>{t.title}</span>
+          {t.title}
           <CardLink href="/portal/invoices">{t.all}</CardLink>
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-5 px-6">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]">
-          {figures.map((figure) => (
-            <div key={figure.label} className="flex flex-col gap-1">
-              <dt className="text-[14px] text-muted-foreground">{figure.label}</dt>
-              <dd className="font-serif text-[22px] leading-none tracking-[-0.01em] tabular-nums">{formatMoney(figure.value, lang)}</dd>
+      <CardContent className="flex flex-col gap-4 px-5">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[14px] text-muted-foreground">{t.paid}</span>
+          <span className="flex flex-wrap items-baseline gap-x-2">
+            <span className="font-serif text-[26px] leading-none tracking-[-0.01em] tabular-nums">{formatMoney(paid, lang)}</span>
+            {price !== null && <span className="text-[14px] text-muted-foreground tabular-nums">{s.of(formatMoney(price, lang))}</span>}
+          </span>
+        </div>
+        {percent !== null && <Progress value={percent} aria-label={t.paidOf(percent)} />}
+        <dl className="flex flex-col gap-2 text-[14px]">
+          {rows.map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4">
+              <dt className="text-muted-foreground">{row.label}</dt>
+              <dd className="tabular-nums">{formatMoney(row.value, lang)}</dd>
             </div>
           ))}
         </dl>
-        {percent !== null && <Progress value={percent} aria-label={t.paidOf(percent)} />}
-        {invoices.length === 0 && <EmptyNote icon={Invoice03Icon}>{t.none}</EmptyNote>}
       </CardContent>
     </Card>
   );
 }
 
-async function Files({ projectId }: { projectId: string }) {
+async function LatestMessage({ projectId }: { projectId: string }) {
+  const [{ messages, unread }, lang] = await Promise.all([getConversation(projectId), getLang()]);
+  const t = MESSAGES[lang];
+  const s = PROJECT_SIDE[lang];
+  const last = messages.at(-1);
+  const href = `/portal/messages?project=${projectId}`;
+
+  return (
+    <Card size="sm" className="gap-4 py-5">
+      <CardHeader className="px-5">
+        <CardTitle className="flex items-baseline justify-between gap-4">
+          <span className="flex items-center gap-2">
+            {t.title}
+            {unread > 0 && (
+              <span className="inline-flex h-5.5 items-center rounded-full bg-[#5b84f1] px-2 text-[12px] font-medium text-white tabular-nums">
+                {t.new(unread)}
+              </span>
+            )}
+          </span>
+          <CardLink href={href}>{s.allMessages}</CardLink>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 px-5">
+        {last ? (
+          <div className="flex flex-col gap-1">
+            <p className="text-[13px] text-muted-foreground">
+              {last.mine ? t.you : last.author} · {last.day}, {last.clock}
+            </p>
+            <p className="line-clamp-3 text-[15px] text-pretty wrap-break-word">{last.body || last.files.map((file) => file.name).join(", ")}</p>
+          </div>
+        ) : (
+          <p className="text-[15px] text-muted-foreground">{s.noMessages}</p>
+        )}
+        <Button variant="outline" size="sm" className="self-start" asChild>
+          <Link href={href}>
+            <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.8} data-icon="inline-start" />
+            {last ? s.reply : s.write}
+          </Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+async function FilesItem({ projectId }: { projectId: string }) {
   const [files, lang] = await Promise.all([
     prisma.attachment.findMany({
       where: { OR: [{ message: { projectId } }, { request: { projectId } }] },
@@ -361,22 +503,22 @@ async function Files({ projectId }: { projectId: string }) {
   const t = PROJECT_FILES[lang];
 
   return (
-    <Card className="gap-5 py-6">
-      <CardHeader className="px-6">
-        <CardTitle className="flex items-baseline justify-between gap-4">
-          <span>{t.title}</span>
-          <span className="text-[15px] font-normal text-muted-foreground">{t.count(files.length)}</span>
-        </CardTitle>
-        <p className="mt-1.5 text-[15px] text-muted-foreground">{t.detail}</p>
-      </CardHeader>
-      <CardContent className="px-6">
-        <AttachedFiles files={files} />
-      </CardContent>
-    </Card>
+    <ReferenceItem value="files" title={t.title} meta={t.count(files.length)}>
+      <p className="mb-4 text-[15px] text-muted-foreground">{t.detail}</p>
+      <AttachedFiles files={files} />
+    </ReferenceItem>
   );
 }
 
-async function Requests({ project }: { project: { id: string; name: string } }) {
+async function Requests({
+  project,
+  admin,
+  editable,
+}: {
+  project: { id: string; name: string; status: ProjectStatus };
+  admin: boolean;
+  editable: boolean;
+}) {
   const [requests, lang] = await Promise.all([
     prisma.request.findMany({
       where: { projectId: project.id },
@@ -388,6 +530,40 @@ async function Requests({ project }: { project: { id: string; name: string } }) 
   const t = PROJECT_REQUESTS[lang];
   const open = requests.filter((request) => request.status !== "DONE");
   const done = requests.length - open.length;
+  const allowed = acceptsRequests(project.status);
+
+  if (!allowed && requests.length === 0) {
+    return (
+      <Card className="gap-5 py-6">
+        <CardHeader className="px-6">
+          <CardTitle>{t.title}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-5 px-6">
+          <EmptyNote icon={Task01Icon}>
+            <p className="mx-auto max-w-[46ch]">{admin ? t.notYetStudio : t.notYetClient}</p>
+          </EmptyNote>
+          {!admin && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {editable && (
+                <Button variant="outline" size="sm" asChild>
+                  <Link href={`/portal/projects/${project.id}/edit`}>
+                    <HugeiconsIcon icon={PencilEdit02Icon} strokeWidth={1.8} data-icon="inline-start" />
+                    {t.editBrief}
+                  </Link>
+                </Button>
+              )}
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/portal/messages?project=${project.id}`}>
+                  <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.8} data-icon="inline-start" />
+                  {t.sendMessage}
+                </Link>
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="gap-5 py-6">
@@ -429,51 +605,36 @@ async function Requests({ project }: { project: { id: string; name: string } }) 
             ))}
           </ul>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-          <span className="text-[14px] text-muted-foreground">
-            {open.length > SHOWN_REQUESTS && `+${open.length - SHOWN_REQUESTS} · `}
-            {done > 0 && t.done(done)}
-          </span>
-          <NewRequest projects={[project]} variant="outline" size="sm" />
-        </div>
+        {(done > 0 || open.length > SHOWN_REQUESTS || (allowed && !admin)) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+            <span className="text-[14px] text-muted-foreground">
+              {open.length > SHOWN_REQUESTS && `+${open.length - SHOWN_REQUESTS} · `}
+              {done > 0 && t.done(done)}
+            </span>
+            {allowed && !admin && <NewRequest projects={[project]} variant="outline" size="sm" />}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
 }
 
-async function MessagesLink({ projectId }: { projectId: string }) {
-  const [{ unread }, lang] = await Promise.all([getConversation(projectId), getLang()]);
-  const t = MESSAGES[lang];
-
-  return (
-    <Button variant="outline" size="sm" asChild>
-      <Link href={`/portal/messages?project=${projectId}`}>
-        <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1.8} data-icon="inline-start" />
-        {t.title}
-        {unread > 0 && (
-          <span className="-mr-1 inline-flex h-5.5 items-center rounded-full bg-[#5b84f1] px-2 text-[12px] font-medium text-white tabular-nums">
-            {t.new(unread)}
-          </span>
-        )}
-      </Link>
-    </Button>
-  );
-}
-
 function ProjectSkeleton() {
   return (
-    <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-8">
-        <HeaderSkeleton actions={3} />
-        <DetailsSkeleton />
-        <div className="max-lg:hidden">
+    <div className="flex flex-col gap-10 sm:gap-12">
+      <div className="w-full max-w-md">
+        <HeaderSkeleton />
+      </div>
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,22rem)] xl:gap-x-10">
+        <div className="flex flex-col gap-6">
+          <StageSkeleton />
+          <SectionSkeleton rows={2} />
+        </div>
+        <div className="flex flex-col gap-6">
+          <DetailsSkeleton />
+          <SectionSkeleton rows={2} />
           <ActivitySkeleton />
         </div>
-      </div>
-      <div className="flex flex-col gap-6">
-        <StageSkeleton />
-        <SectionSkeleton rows={4} />
-        <SectionSkeleton rows={2} />
       </div>
     </div>
   );

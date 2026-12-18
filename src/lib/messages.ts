@@ -64,7 +64,7 @@ export type ConversationMessage = {
   removable: boolean;
 };
 
-export async function getConversation(projectId: string) {
+export const getConversation = cache(async (projectId: string) => {
   const user = await requireUser();
   const [unread, rows, lang] = await Promise.all([
     getUnread(),
@@ -104,7 +104,7 @@ export async function getConversation(projectId: string) {
     };
   });
   return { messages, unread: unread.get(projectId) ?? 0 };
-}
+});
 
 function initials(name: string) {
   const parts = name.trim().split(/\s+/);

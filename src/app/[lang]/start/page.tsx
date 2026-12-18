@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { NextSteps } from "@/components/portal/next-steps";
 import { PortalPage } from "@/components/portal/page-header";
 import { BriefForm } from "@/components/start/brief-form";
 import { BUDGETS } from "@/lib/briefs";
@@ -27,14 +28,16 @@ export default async function StartPage() {
         <PortalPage
           title={t.title}
           description={t.description}
-          narrow
+          split
           aside={
-            <p className="text-[15px] text-muted-foreground">
-              {t.preferEmail}{" "}
-              <a href={`mailto:${CONTACT_EMAIL}`} className="text-ink transition-colors hover:text-muted-foreground">
-                {CONTACT_EMAIL}
-              </a>
-            </p>
+            <NextSteps steps={t.sent.next}>
+              <p className="mt-2 text-[15px] text-muted-foreground">
+                {t.preferEmail}{" "}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-ink transition-colors hover:text-muted-foreground">
+                  {CONTACT_EMAIL}
+                </a>
+              </p>
+            </NextSteps>
           }
         >
           <BriefForm types={typeOptions(lang)} budgets={BUDGETS} />

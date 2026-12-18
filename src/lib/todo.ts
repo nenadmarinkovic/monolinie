@@ -57,3 +57,24 @@ export const getTodo = cache(async () => {
       .filter((invoice) => (admin ? invoice.overdue || invoice.reportedAt : !invoice.reportedAt)),
   };
 });
+
+export const getProjectDue = cache(async (projectId: string) => {
+  const user = await requireUser();
+  const admin = user.role === "ADMIN";
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(new Date());
+  const [invoices, requests] = await Promise.all([
+    prisma.invoice.findMany({
+      where: { projectId, status: "OPEN", project: scope(user) },
+      orderBy: { dueDate: "asc" },
+      select: { id: true, number: true, cents: true, dueDate: true, reportedAt: true },
+    }),
+    admin ? prisma.request.count({ where: { projectId, status: "OPEN" } }) : 0,
+  ]);
+  return {
+    admin,
+    requests,
+    invoices: invoices
+      .map((invoice) => ({ ...invoice, overdue: toDay(invoice.dueDate)! < today }))
+      .filter((invoice) => (admin ? invoice.overdue || invoice.reportedAt : !invoice.reportedAt)),
+  };
+});

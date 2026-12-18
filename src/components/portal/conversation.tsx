@@ -76,7 +76,7 @@ export function Conversation({
   return (
     <Card ref={card} className="scroll-mt-[calc(var(--head)+1rem)] gap-5 py-6">
       <CardHeader className="px-6">
-        <CardTitle className="flex items-baseline justify-between gap-4">
+        <CardTitle className="flex min-w-0 items-baseline justify-between gap-4">
           <span className="min-w-0 truncate">{title ?? t.title}</span>
           {action}
         </CardTitle>

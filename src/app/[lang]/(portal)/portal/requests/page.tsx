@@ -14,7 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { RequestCardSkeleton } from "@/components/portal/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
-import { formatDate } from "@/lib/project-meta";
+import { acceptsRequests, formatDate } from "@/lib/project-meta";
 import { getNotices } from "@/lib/notifications";
 import { REQUEST_KINDS } from "@/lib/notification-text";
 import { getRequests } from "@/lib/projects";
@@ -48,11 +48,17 @@ export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/
 
   return (
     <PortalPage
+      asideFirst
       title={t.title}
       description={t.description}
       actions={
         <Suspense>
           <ClientAction searchParams={searchParams} />
+        </Suspense>
+      }
+      aside={
+        <Suspense fallback={<FilterSkeleton />}>
+          <FilterPanel searchParams={searchParams} />
         </Suspense>
       }
     >
@@ -65,8 +71,33 @@ export default async function RequestsPage({ searchParams }: PageProps<"/[lang]/
 
 async function ClientAction({ searchParams }: { searchParams: Search }) {
   const [{ user, projects }, project] = await Promise.all([getRequests(), chosen(searchParams)]);
-  const only = projects.filter((item) => item.id === project);
-  return user.role === "CLIENT" && projects.length > 0 ? <NewRequest projects={only.length ? only : projects} /> : null;
+  const open = projects.filter((item) => acceptsRequests(item.status));
+  const only = open.filter((item) => item.id === project);
+  return user.role === "CLIENT" && open.length > 0 ? <NewRequest projects={only.length ? only : open} /> : null;
+}
+
+async function FilterPanel({ searchParams }: { searchParams: Search }) {
+  const [{ projects, requests }, lang, wanted, { status, priority }] = await Promise.all([getRequests(), getLang(), chosen(searchParams), filters(searchParams)]);
+  if (requests.length === 0) return null;
+  const current = projects.some((project) => project.id === wanted) ? wanted : null;
+  const value = { project: current, status, priority };
+  return (
+    <>
+      <div className="lg:hidden">
+        <RequestFilters projects={projects} current={value} />
+      </div>
+      <section aria-labelledby="request-filters" className="flex flex-col gap-3 max-lg:hidden">
+        <h2 id="request-filters" className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+          {REQUESTS[lang].filterLabel}
+        </h2>
+        <Card className="gap-0 py-6">
+          <CardContent className="px-6 sm:px-7">
+            <RequestFilters stacked projects={projects} current={value} />
+          </CardContent>
+        </Card>
+      </section>
+    </>
+  );
 }
 
 async function Requests({ searchParams }: { searchParams: Search }) {
@@ -89,14 +120,12 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   const labels = LABELS[lang].request;
 
   const filtered = Boolean(current || status || priority);
-  const filter = all.length > 0 && <RequestFilters projects={projects} current={{ project: current, status, priority }} />;
 
   if (requests.length === 0) {
     return (
       <div className="flex flex-col gap-6">
-        {filter}
         <EmptyState icon={filtered ? FilterHorizontalIcon : Task01Icon}>
-          {filtered ? t.noMatch : admin || projects.length > 0 ? t.empty : t.emptyNoProject}
+          {filtered ? t.noMatch : admin ? t.empty : projects.length === 0 ? t.emptyNoProject : projects.some((item) => acceptsRequests(item.status)) ? t.empty : t.emptyNotYet}
         </EmptyState>
       </div>
     );
@@ -108,7 +137,6 @@ async function Requests({ searchParams }: { searchParams: Search }) {
 
   return (
     <div className="flex flex-col gap-10">
-      {filter}
       <ReadKinds kinds={REQUEST_KINDS} when={fresh.size > 0} />
       {groups.map(({ status, items }) => (
         <section key={status} aria-labelledby={`requests-${status}`} className="flex flex-col gap-3">
@@ -191,16 +219,24 @@ async function Requests({ searchParams }: { searchParams: Search }) {
 function RequestsSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-10">
-      <div className="flex justify-end gap-2">
-        {[28, 36, 32].map((w) => (
-          <Skeleton key={w} className="h-9 rounded-full" style={{ width: `${w * 4}px` }} />
-        ))}
-      </div>
       <div className="flex flex-col gap-3">
         <Skeleton className="h-3 w-20 rounded-full" />
         <RequestCardSkeleton priority />
         <RequestCardSkeleton />
         <RequestCardSkeleton />
+      </div>
+    </div>
+  );
+}
+
+function FilterSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col gap-3 max-lg:hidden">
+      <Skeleton className="h-3 w-16 rounded-full" />
+      <div className="surface-card flex flex-col gap-2 rounded-[20px] px-7 py-6">
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} className="h-10 w-full rounded-full" />
+        ))}
       </div>
     </div>
   );

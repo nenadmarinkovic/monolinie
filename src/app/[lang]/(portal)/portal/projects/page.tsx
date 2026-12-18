@@ -87,7 +87,7 @@ async function ProjectGrid() {
   return (
     <>
     <RememberProjects count={projects.length} />
-    <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {projects.map((project) => {
         const { done, total, percent } = progress(project.milestones);
         const deadline = formatDate(project.deadline, lang);

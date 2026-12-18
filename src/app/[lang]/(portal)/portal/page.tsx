@@ -47,6 +47,11 @@ export default async function OverviewPage() {
           <ClientAction />
         </Suspense>
       }
+      aside={
+        <Suspense fallback={<ListSkeleton rows={4} end="pill" link />}>
+          <OverviewSide />
+        </Suspense>
+      }
     >
       <Suspense fallback={<OverviewSkeleton />}>
         <OverviewBody />
@@ -125,11 +130,83 @@ function client(project: Overview["projects"][number]) {
   return project.client.company ?? project.client.name;
 }
 
-async function OverviewBody() {
+async function OverviewSide() {
   const { user, projects } = await getOverview();
   const lang = await getLang();
   const t = OVERVIEW[lang];
   const p = PORTAL[lang];
+
+  return (
+    <>
+      <Suspense>
+        <News />
+      </Suspense>
+      {projects.length > 0 && (
+        <Card size="sm" className="gap-4 py-5">
+          <CardHeader className="px-5">
+            <CardTitle className="flex items-baseline justify-between gap-4">
+              {t.recent}
+              <Link
+                href="/portal/projects"
+                className="group inline-flex items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
+              >
+                {t.all}
+                <HugeiconsIcon
+                  icon={ArrowRight02Icon}
+                  strokeWidth={1.8}
+                  className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                />
+              </Link>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="px-5">
+            <ul className="@container -my-3 flex flex-col divide-y divide-border">
+              {projects.slice(0, 4).map((project) => {
+                const stage = progress(project.milestones);
+                return (
+                  <li key={project.id}>
+                    <Link
+                      href={`/portal/projects/${project.id}`}
+                      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_7.25rem]"
+                    >
+                      <span className="min-w-0">
+                        <span className="line-clamp-2 block text-[15px] font-medium wrap-break-word transition-opacity group-hover:opacity-70">{project.name}</span>
+                        <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                          {typeLabel(project, lang)}
+                          {user.role === "ADMIN" && ` · ${client(project)}`} · {t.updated(formatDate(project.updatedAt, lang))}
+                        </span>
+                      </span>
+                      <span className="hidden flex-col gap-1.5 @lg:flex">
+                        {stage.total > 0 ? (
+                          <>
+                            <span className="text-right text-[14px] text-muted-foreground tabular-nums">
+                              {p.of(stage.done, stage.total)}
+                            </span>
+                            <Progress value={stage.percent} aria-label={p.complete(stage.percent)} />
+                          </>
+                        ) : (
+                          <span className="text-right text-[14px] text-muted-foreground">{p.notPlanned}</span>
+                        )}
+                      </span>
+                      <span className="flex justify-end">
+                        <StatusBadge status={project.status} />
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+    </>
+  );
+}
+
+async function OverviewBody() {
+  const { user, projects } = await getOverview();
+  const lang = await getLang();
+  const t = OVERVIEW[lang];
   const stages = LABELS[lang].milestone;
 
   if (projects.length === 0) {
@@ -163,9 +240,6 @@ async function OverviewBody() {
     <div className="@container flex flex-col gap-6">
       <Suspense fallback={<ListSkeleton rows={2} end="button" />}>
         <Todo />
-      </Suspense>
-      <Suspense>
-        <News />
       </Suspense>
 
       <Card className="gap-5 py-6">
@@ -206,62 +280,6 @@ async function OverviewBody() {
         </CardContent>
       </Card>
 
-      <Card className="gap-5 py-6">
-        <CardHeader className="px-6">
-          <CardTitle className="flex items-baseline justify-between gap-4">
-            {t.recent}
-            <Link
-              href="/portal/projects"
-              className="group inline-flex items-center gap-1.5 text-[15px] font-normal text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t.all}
-              <HugeiconsIcon
-                icon={ArrowRight02Icon}
-                strokeWidth={1.8}
-                className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 motion-reduce:transition-none"
-              />
-            </Link>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-6">
-          <ul className="@container -my-3 flex flex-col divide-y divide-border">
-            {projects.slice(0, 4).map((project) => {
-              const stage = progress(project.milestones);
-              return (
-                <li key={project.id}>
-                  <Link
-                    href={`/portal/projects/${project.id}`}
-                    className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring @lg:grid-cols-[minmax(0,1fr)_8rem_7.25rem]"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-[16px] font-medium @md:text-[17px] transition-opacity group-hover:opacity-70">{project.name}</span>
-                      <span className="mt-0.5 block truncate text-[14px] text-muted-foreground @md:text-[15px]">
-                        {typeLabel(project, lang)}
-                        {user.role === "ADMIN" && ` · ${client(project)}`} · {t.updated(formatDate(project.updatedAt, lang))}
-                      </span>
-                    </span>
-                    <span className="hidden flex-col gap-1.5 @lg:flex">
-                      {stage.total > 0 ? (
-                        <>
-                          <span className="text-right text-[14px] text-muted-foreground tabular-nums">
-                            {p.of(stage.done, stage.total)}
-                          </span>
-                          <Progress value={stage.percent} aria-label={p.complete(stage.percent)} />
-                        </>
-                      ) : (
-                        <span className="text-right text-[14px] text-muted-foreground">{p.notPlanned}</span>
-                      )}
-                    </span>
-                    <span className="flex justify-end">
-                      <StatusBadge status={project.status} />
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </CardContent>
-      </Card>
     </div>
   );
 }
@@ -358,15 +376,12 @@ async function Todo() {
 
   return (
     <>
-      <Card className="gap-5 py-6">
+      <Card className={cn("gap-5 py-6", items.length > 0 && "ring-1 ring-[#5b84f1]/35")}>
         <CardHeader className="px-6">
-          <CardTitle className="flex items-center gap-3">
+          <CardTitle className="flex items-center gap-2.5">
+            {items.length > 0 && <span aria-hidden className="size-2 rounded-full bg-[#5b84f1]" />}
             {t.todo}
-            {items.length > 0 && (
-              <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-ink px-2 text-[13px] font-medium text-ground tabular-nums">
-                {items.length}
-              </span>
-            )}
+            {items.length > 0 && <span className="font-normal text-muted-foreground tabular-nums">{items.length}</span>}
           </CardTitle>
         </CardHeader>
         <CardContent className="px-6">
@@ -401,14 +416,14 @@ async function News() {
   const shown = notices.slice(0, NEWS);
 
   return (
-    <Card className="gap-5 py-6">
-      <CardHeader className="px-6">
+    <Card size="sm" className="gap-4 py-5">
+      <CardHeader className="px-5">
         <CardTitle className="flex items-baseline justify-between gap-4">
           {t.title}
           <ReadAll label={t.readAll} />
         </CardTitle>
       </CardHeader>
-      <CardContent className="px-6">
+      <CardContent className="px-5">
         <ul className="-my-3 flex flex-col divide-y divide-border">
           {shown.map((notice) => (
             <li key={notice.id}>
@@ -418,8 +433,8 @@ async function News() {
               >
                 <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
                 <span className="min-w-0">
-                  <span className="block text-[16px] text-pretty transition-opacity group-hover:opacity-70 @md:text-[17px]">{sentence(notice, lang)}</span>
-                  <span className="mt-0.5 block truncate text-[14px] text-muted-foreground @md:text-[15px]">
+                  <span className="block text-[15px] text-pretty transition-opacity group-hover:opacity-70">{sentence(notice, lang)}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
                     {notice.project.name} · {ago(notice.at, lang)}
                   </span>
                 </span>
@@ -476,7 +491,6 @@ function OverviewSkeleton() {
     <div className="flex flex-col gap-6">
       <ListSkeleton rows={2} end="button" />
       <ListSkeleton rows={3} />
-      <ListSkeleton rows={4} end="pill" link />
     </div>
   );
 }

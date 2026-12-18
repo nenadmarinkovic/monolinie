@@ -171,8 +171,8 @@ export function ListSkeleton({ rows = 3, end = "line", link }: { rows?: number; 
 export function StatementSkeleton() {
   return (
     <span aria-hidden className="flex flex-col gap-3 py-1.5">
-      <Skeleton className="h-6 w-full rounded-full" />
-      <Skeleton className="h-6 w-3/5 rounded-full" />
+      <Skeleton className="h-7 w-[26rem] max-w-full rounded-full" />
+      <Skeleton className="h-7 w-[16rem] max-w-full rounded-full" />
     </span>
   );
 }

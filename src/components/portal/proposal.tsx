@@ -175,21 +175,6 @@ function Decline({ projectId }: { projectId: string }) {
   );
 }
 
-export function AgreedScope({ accepted, ...terms }: Terms & { accepted: string | null }) {
-  const t = useText(PROPOSAL);
-  return (
-    <Card className="gap-5 py-6">
-      <CardContent className="flex flex-col gap-5 px-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-[18px] font-medium">{t.agreed}</h2>
-          {accepted && <span className="text-[15px] text-muted-foreground">{t.acceptedOn(accepted)}</span>}
-        </div>
-        <Summary {...terms} />
-      </CardContent>
-    </Card>
-  );
-}
-
 export function ProposalEditor({
   projectId,
   out,

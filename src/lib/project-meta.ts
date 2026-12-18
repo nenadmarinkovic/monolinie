@@ -71,6 +71,10 @@ export function previewHost(preview: string) {
 
 export const CLIENT_EDITABLE: ProjectStatus[] = ["REQUESTED", "PROPOSAL"];
 
+export function acceptsRequests(status: ProjectStatus) {
+  return !CLIENT_EDITABLE.includes(status);
+}
+
 export function canEditProject(user: { id: string; role: "CLIENT" | "ADMIN" }, project: { clientId: string; status: ProjectStatus }) {
   if (user.role === "ADMIN") return true;
   return project.clientId === user.id && CLIENT_EDITABLE.includes(project.status);

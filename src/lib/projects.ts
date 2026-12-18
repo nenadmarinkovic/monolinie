@@ -48,7 +48,7 @@ export async function getProject(id: string) {
 export const getRequests = cache(async () => {
   const user = await requireUser();
   const [projects, requests] = await Promise.all([
-    prisma.project.findMany({ where: scope(user), orderBy: { updatedAt: "desc" }, select: { id: true, name: true } }),
+    prisma.project.findMany({ where: scope(user), orderBy: { updatedAt: "desc" }, select: { id: true, name: true, status: true } }),
     prisma.request.findMany({
       where: { project: scope(user) },
       orderBy: [{ status: "asc" }, { priority: "desc" }, { createdAt: "desc" }],

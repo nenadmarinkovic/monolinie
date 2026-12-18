@@ -11,6 +11,7 @@ import { sendMail } from "@/lib/mail";
 import { newRequestEmail } from "@/lib/portal-emails";
 import { otherSide, studioIds, tell } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
+import { acceptsRequests, CLIENT_EDITABLE } from "@/lib/project-meta";
 import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { deleteFile } from "@/lib/storage";
 import { RequestPriority } from "@/generated/prisma/enums";
@@ -40,8 +41,15 @@ export async function createRequest(form: FormData): Promise<RequestResult> {
   if (description.length > 5000) return { ok: false, field: "description", message: t.under5000 };
   if (tooManyFiles(files)) return { ok: false, message: t.tooManyFiles(MAX_FILES) };
 
+  const project = await prisma.project.findFirst({ where: { id: projectId, clientId: user.id }, select: { status: true } });
+  if (!project) return { ok: false, message: t.projectGone };
+  if (!acceptsRequests(project.status)) return { ok: false, message: t.requestsNotYet };
+
   const saved = await prisma.$transaction(async (tx) => {
-    const { count } = await tx.project.updateMany({ where: { id: projectId, clientId: user.id }, data: { updatedAt: new Date() } });
+    const { count } = await tx.project.updateMany({
+      where: { id: projectId, clientId: user.id, status: { notIn: CLIENT_EDITABLE } },
+      data: { updatedAt: new Date() },
+    });
     if (!count) return null;
     const created = await tx.request.create({
       data: { projectId, title, description: description || null, priority: priorityOf(form) },

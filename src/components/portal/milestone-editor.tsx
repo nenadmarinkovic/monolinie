@@ -46,7 +46,7 @@ export type EditableMilestone = {
 
 const ICON_BUTTON = "border-0 text-muted-foreground hover:text-ink";
 
-export function MilestoneEditor({ projectId, milestones }: { projectId: string; milestones: EditableMilestone[] }) {
+export function MilestoneEditor({ projectId, milestones, bare }: { projectId: string; milestones: EditableMilestone[]; bare?: boolean }) {
   const t = useText(MILESTONES);
   const p = useText(PORTAL);
   const { done: doneOf } = useText(PROJECT);
@@ -72,8 +72,10 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
     });
   }
 
+  const Root = bare ? "div" : Card;
+
   return (
-    <Card className="gap-5 py-6">
+    <Root className={bare ? "-mx-6 flex flex-col gap-5" : "gap-5 py-6"}>
       <CardHeader className="px-6">
         <CardTitle className="flex items-baseline justify-between gap-4">
           {p.milestones}
@@ -145,7 +147,7 @@ export function MilestoneEditor({ projectId, milestones }: { projectId: string; 
           </DialogContent>
         </Dialog>
       </CardContent>
-    </Card>
+    </Root>
   );
 }
 

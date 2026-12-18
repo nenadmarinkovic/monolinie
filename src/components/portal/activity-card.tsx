@@ -8,7 +8,7 @@ import { ACTIVITY } from "@/text/portal";
 import { cn } from "cn";
 import { EmptyNote } from "@/components/portal/empty-note";
 
-const SHOWN = 6;
+const SHOWN = 4;
 
 type Row = Awaited<ReturnType<typeof getActivity>>[number];
 

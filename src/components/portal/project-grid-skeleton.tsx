@@ -19,7 +19,7 @@ export function ProjectGridSkeleton() {
   const count = useSyncExternalStore(subscribe, stored, () => FALLBACK);
   if (count === 0) return null;
   return (
-    <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: Math.min(count, 8) }, (_, i) => (
         <ProjectCardSkeleton key={i} />
       ))}

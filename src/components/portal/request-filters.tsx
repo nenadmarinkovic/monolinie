@@ -25,7 +25,7 @@ function href(filter: RequestFilter) {
   return query ? `/portal/requests?${query}` : "/portal/requests";
 }
 
-export function RequestFilters({ projects, current }: { projects: { id: string; name: string }[]; current: RequestFilter }) {
+export function RequestFilters({ projects, current, stacked }: { projects: { id: string; name: string }[]; current: RequestFilter; stacked?: boolean }) {
   const t = useText(REQUESTS);
   const labels = LABELS[useLang()];
   const router = useRouter();
@@ -45,7 +45,7 @@ export function RequestFilters({ projects, current }: { projects: { id: string; 
   const active = Object.values(current).some(Boolean);
 
   return (
-    <div role="group" aria-label={t.filters} aria-busy={pending} className="flex flex-wrap items-center justify-end gap-2">
+    <div role="group" aria-label={t.filters} aria-busy={pending} className={stacked ? "flex flex-col gap-2" : "flex flex-wrap items-center gap-2"}>
       {facets.map((facet) => {
         const value = current[facet.key];
         const chosen = facet.options.find((option) => option.value === value);
@@ -57,16 +57,26 @@ export function RequestFilters({ projects, current }: { projects: { id: string; 
                 size="sm"
                 aria-label={`${facet.label}: ${chosen?.label ?? facet.all}`}
                 className={cn(
-                  "max-w-64 gap-1.5 rounded-full px-3.5 text-[15px] font-normal",
+                  "gap-1.5 rounded-full px-3.5 text-[15px] font-normal",
+                  stacked ? "h-10 w-full justify-between px-4" : "max-w-64",
                   chosen ? "bg-ink/7 font-medium text-foreground hover:bg-ink/10" : "text-muted-foreground shadow-[inset_0_0_0_1px_var(--hair)] hover:text-foreground",
                 )}
               >
-                {chosen && facet.key !== "project" && <span className="font-normal text-muted-foreground">{facet.label}:</span>}
-                <span className="truncate">{chosen?.label ?? facet.label}</span>
+                {stacked ? (
+                  <>
+                    <span className="shrink-0 font-normal text-muted-foreground">{facet.label}</span>
+                    <span className="ml-auto truncate">{chosen?.label ?? facet.all}</span>
+                  </>
+                ) : (
+                  <>
+                    {chosen && facet.key !== "project" && <span className="font-normal text-muted-foreground">{facet.label}:</span>}
+                    <span className="truncate">{chosen?.label ?? facet.label}</span>
+                  </>
+                )}
                 <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={1.8} aria-hidden className="size-3.5 shrink-0 opacity-60" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuContent align={stacked ? "end" : "start"} className="w-56">
               <DropdownMenuRadioGroup value={value ?? ALL} onValueChange={(next) => set(facet.key, next)}>
                 <DropdownMenuRadioItem value={ALL}>{facet.all}</DropdownMenuRadioItem>
                 {facet.options.map((option) => (
@@ -83,7 +93,7 @@ export function RequestFilters({ projects, current }: { projects: { id: string; 
         <Link
           href="/portal/requests"
           scroll={false}
-          className="ml-1 rounded-sm text-[15px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          className={cn("rounded-sm text-[15px] font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring", stacked ? "mt-2 self-start" : "ml-1")}
         >
           {t.clearFilters}
         </Link>

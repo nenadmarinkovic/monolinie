@@ -25,7 +25,7 @@ export default async function EditProjectPage({
         title={t.edit}
         parent={{ href: "/portal/projects", label: t.title }}
         description={t.editDescription}
-        narrow
+        split
       >
         <Suspense fallback={<ProjectFormSkeleton />}>
           <EditForm params={params} />

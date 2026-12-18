@@ -11,7 +11,7 @@ import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { InvoiceStatusSelect } from "@/components/portal/project-controls";
 import { InvoiceBadge } from "@/components/portal/status-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SectionSkeleton } from "@/components/portal/skeletons";
 import { formatMoney } from "@/lib/invoice-meta";
 import { getInvoices } from "@/lib/invoices";
@@ -32,11 +32,17 @@ export default async function InvoicesPage() {
 
   return (
     <PortalPage
+      asideFirst
       title={t.title}
       description={t.description}
       actions={
         <Suspense>
           <StudioAction />
+        </Suspense>
+      }
+      aside={
+        <Suspense fallback={<SectionSkeleton rows={2} />}>
+          <InvoiceSide />
         </Suspense>
       }
     >
@@ -60,11 +66,9 @@ async function Invoices() {
   const t = INVOICES[lang];
 
   if (invoices.length === 0) return <EmptyState icon={Invoice03Icon}>{t.empty}</EmptyState>;
-  const payable = !admin && invoices.some((invoice) => invoice.status === "OPEN");
 
   return (
     <div className="flex flex-col gap-6">
-      {payable && <HowToPay lang={lang} />}
       <Card className="py-6">
         <ReadKinds kinds={INVOICE_KINDS} when={fresh.size > 0} />
         <CardContent className="px-6">
@@ -124,6 +128,46 @@ async function Invoices() {
   );
 }
 
+async function InvoiceSide() {
+  const [{ user, invoices }, lang] = await Promise.all([getInvoices(), getLang()]);
+  if (invoices.length === 0) return null;
+  const t = INVOICES[lang];
+  const sum = (list: typeof invoices) => list.reduce((total, invoice) => total + invoice.cents, 0);
+  const open = invoices.filter((invoice) => invoice.status === "OPEN");
+  const overdue = open.filter((invoice) => invoice.overdue);
+  const paid = invoices.filter((invoice) => invoice.status === "PAID");
+  const payable = user.role !== "ADMIN" && open.some((invoice) => !invoice.reportedAt);
+
+  return (
+    <>
+      <Card size="sm" className="gap-4 py-5">
+        <CardHeader className="px-5">
+          <CardTitle>{t.summary}</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4 px-5">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[14px] text-muted-foreground">{t.openTotal}</span>
+            <span className="font-serif text-[26px] leading-none tracking-[-0.01em] tabular-nums">{formatMoney(sum(open), lang)}</span>
+          </div>
+          <dl className="flex flex-col gap-2 text-[14px]">
+            {overdue.length > 0 && (
+              <div className="flex items-baseline justify-between gap-4 text-destructive">
+                <dt>{t.overdueTotal}</dt>
+                <dd className="tabular-nums">{formatMoney(sum(overdue), lang)}</dd>
+              </div>
+            )}
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-muted-foreground">{t.paidTotal}</dt>
+              <dd className="tabular-nums">{formatMoney(sum(paid), lang)}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
+      {payable && <HowToPay lang={lang} />}
+    </>
+  );
+}
+
 function HowToPay({ lang }: { lang: Lang }) {
   const t = INVOICES[lang];
   const details = paymentDetails();
@@ -134,15 +178,17 @@ function HowToPay({ lang }: { lang: Lang }) {
   ].filter((row): row is { label: string; value: string; copy: boolean } => Boolean(row.value));
 
   return (
-    <Card className="gap-4 py-6">
-      <CardContent className="flex flex-col gap-4 px-6">
-        <h2 className="text-[18px] font-medium">{t.howToPay}</h2>
+    <Card size="sm" className="gap-4 py-5">
+      <CardHeader className="px-5">
+        <CardTitle>{t.howToPay}</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 px-5">
         {rows.length > 0 ? (
           <>
-            <dl className="grid gap-x-10 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
+            <dl className="flex flex-col gap-3">
               {rows.map((row) => (
                 <div key={row.label} className="contents">
-                  <dt className="text-[15px] text-muted-foreground max-sm:-mb-2">{row.label}</dt>
+                  <dt className="-mb-2 text-[14px] text-muted-foreground">{row.label}</dt>
                   <dd className="flex min-w-0 items-center gap-1.5 text-[16px] font-medium tabular-nums wrap-anywhere">
                     {row.value}
                     {row.copy && <CopyValue label={row.label} value={row.value} />}

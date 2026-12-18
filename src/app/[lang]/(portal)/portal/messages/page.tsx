@@ -93,7 +93,7 @@ async function Messages({ searchParams }: { searchParams: Search }) {
   );
 
   return (
-    <PortalPage title={t.title} description={<span className={cn(picked && "max-lg:hidden")}>{t.description}</span>} aside={list}>
+    <PortalPage asideLeft title={t.title} description={t.description} descriptionClassName={cn(picked && "max-lg:hidden")} aside={list}>
       <div className={cn("flex flex-col gap-4", !picked && "max-lg:hidden")}>
         <Link
           href="/portal/messages"
@@ -153,13 +153,15 @@ function dayOrTime(timeZone: string | null, lang: Lang) {
 
 function MessagesSkeleton() {
   return (
-    <div className="grid items-start gap-x-[clamp(40px,6vw,112px)] gap-y-8 lg:grid-cols-[minmax(280px,26rem)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10 sm:gap-12">
+      <div className="w-full max-w-md">
         <HeaderSkeleton />
-        <ConversationListSkeleton />
       </div>
-      <div className="max-lg:hidden">
-        <ThreadSkeleton />
+      <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(280px,22rem)_minmax(0,1fr)] xl:gap-x-10">
+        <ConversationListSkeleton />
+        <div className="max-lg:hidden">
+          <ThreadSkeleton />
+        </div>
       </div>
     </div>
   );
