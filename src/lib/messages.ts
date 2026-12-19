@@ -5,7 +5,7 @@ import { DATE_LOCALE, type Lang } from "@/lib/i18n";
 import { getLang } from "@/lib/lang";
 import { prisma } from "@/lib/prisma";
 import { scope } from "@/lib/projects";
-import { requireUser } from "@/lib/session";
+import { type CurrentUser, requireUser } from "@/lib/session";
 
 const GROUP_MS = 10 * 60 * 1000;
 
@@ -33,6 +33,7 @@ export async function getConversations() {
       select: {
         id: true,
         name: true,
+        status: true,
         client: { select: { name: true, company: true } },
         messages: {
           orderBy: { createdAt: "desc" },
@@ -64,27 +65,18 @@ export type ConversationMessage = {
   removable: boolean;
 };
 
-export const getConversation = cache(async (projectId: string) => {
-  const user = await requireUser();
-  const [unread, rows, lang] = await Promise.all([
-    getUnread(),
-    prisma.message.findMany({
-      where: { projectId, project: scope(user) },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } }, files: ATTACHED },
-    }),
-    getLang(),
-  ]);
+type MessageRow = { id: string; body: string; authorId: string; createdAt: Date; author: { name: string }; files: AttachedFile[] };
+
+export function toMessages(rows: MessageRow[], user: CurrentUser, lang: Lang): ConversationMessage[] {
   const format = messageTime(user.timeZone, lang);
   const days = dayLabel(user.timeZone, lang);
-  type Row = (typeof rows)[number];
-  const together = (a: Row | undefined, b: Row | undefined) =>
+  const together = (a: MessageRow | undefined, b: MessageRow | undefined) =>
     a !== undefined &&
     b !== undefined &&
     a.authorId === b.authorId &&
     b.createdAt.getTime() - a.createdAt.getTime() <= GROUP_MS &&
     days.key(a.createdAt) === days.key(b.createdAt);
-  const messages: ConversationMessage[] = rows.map((row, index) => {
+  return rows.map((row, index) => {
     const previous = rows[index - 1];
     const next = rows[index + 1];
     return {
@@ -103,7 +95,20 @@ export const getConversation = cache(async (projectId: string) => {
       removable: user.role === "ADMIN" || row.authorId === user.id,
     };
   });
-  return { messages, unread: unread.get(projectId) ?? 0 };
+}
+
+export const getConversation = cache(async (projectId: string) => {
+  const user = await requireUser();
+  const [unread, rows, lang] = await Promise.all([
+    getUnread(),
+    prisma.message.findMany({
+      where: { projectId, project: scope(user) },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } }, files: ATTACHED },
+    }),
+    getLang(),
+  ]);
+  return { messages: toMessages(rows, user, lang), unread: unread.get(projectId) ?? 0 };
 });
 
 function initials(name: string) {

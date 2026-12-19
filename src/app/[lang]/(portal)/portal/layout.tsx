@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { PageTransition } from "@/components/page-transition";
 import { AutoRefresh } from "@/components/portal/auto-refresh";
+import { HelpLink } from "@/components/portal/help-link";
 import { PortalFooter } from "@/components/portal/portal-footer";
 import { PortalAccountLinks, PortalNav } from "@/components/portal/portal-nav";
 import { HEADER_BAR, HEADER_LOGO, NAV_ITEM } from "@/components/site/header-styles";
@@ -43,6 +44,7 @@ async function PortalShell({ children }: { children: React.ReactNode }) {
         <div className="ml-auto flex items-center gap-1 max-lg:hidden">
           <PortalAccountLinks user={account} />
           <LanguageSwitcher />
+          {user.role === "CLIENT" && <HelpLink />}
           <ThemeToggle />
           <SignOutButton className={NAV_ITEM} />
         </div>

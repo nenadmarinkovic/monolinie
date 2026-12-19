@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
   const [project, unsent] = await Promise.all([
     prisma.project.findFirst({ where: scope(user), select: { id: true } }),
-    prisma.attachment.count({ where: { uploaderId: user.id, messageId: null, requestId: null } }),
+    prisma.attachment.count({ where: { uploaderId: user.id, messageId: null, requestId: null, commentId: null } }),
   ]);
   if (!project) return refuse("failed", 403);
   if (unsent >= MAX_UNSENT) return refuse("failed", 429);

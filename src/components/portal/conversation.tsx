@@ -40,12 +40,14 @@ export function Conversation({
   unread,
   title,
   action,
+  hint,
 }: {
   projectId: string;
   messages: ConversationMessage[];
   unread: number;
   title?: React.ReactNode;
   action?: React.ReactNode;
+  hint?: React.ReactNode;
 }) {
   const t = useText(MESSAGES);
   const show = useSearchParams().get("show") === "messages";
@@ -91,20 +93,36 @@ export function Conversation({
                 {t.earlier(hidden)}
               </Button>
             )}
-            <ol className="flex flex-col">
-              {visible.map((message, index) => (
-                <Fragment key={message.id}>
-                  {(message.newDay || index === 0) && <DayDivider label={message.day} />}
-                  <Message message={message} />
-                </Fragment>
-              ))}
-            </ol>
+            <MessageList messages={visible} copy={t} remove={deleteMessage} />
             <div ref={end} aria-hidden className="h-px" />
           </div>
         )}
-        <Composer projectId={projectId} />
+        <div className="flex flex-col gap-3">
+          <Composer id="message" copy={t} submit={(form) => sendMessage(projectId, form)} />
+          {hint}
+        </div>
       </CardContent>
     </Card>
+  );
+}
+
+type ThreadCopy = Pick<
+  (typeof MESSAGES)["en"],
+  "you" | "message" | "write" | "send" | "sendHint" | "sendHintOther" | "actions" | "delete" | "deleteTitle" | "deleteDetail" | "deleteAction" | "deleted"
+>;
+
+type Remove = (id: string) => Promise<MessageResult>;
+
+export function MessageList({ messages, copy, remove }: { messages: ConversationMessage[]; copy: ThreadCopy; remove: Remove }) {
+  return (
+    <ol className="flex flex-col">
+      {messages.map((message, index) => (
+        <Fragment key={message.id}>
+          {(message.newDay || index === 0) && <DayDivider label={message.day} />}
+          <Message message={message} copy={copy} remove={remove} />
+        </Fragment>
+      ))}
+    </ol>
   );
 }
 
@@ -118,8 +136,7 @@ function DayDivider({ label }: { label: string }) {
   );
 }
 
-function Message({ message }: { message: ConversationMessage }) {
-  const t = useText(MESSAGES);
+function Message({ message, copy: t, remove }: { message: ConversationMessage; copy: ThreadCopy; remove: Remove }) {
   const { mine, first, last } = message;
 
   return (
@@ -156,20 +173,19 @@ function Message({ message }: { message: ConversationMessage }) {
           </time>
         )}
       </div>
-      {message.removable && <MessageMenu messageId={message.id} offset={!mine && first} />}
+      {message.removable && <MessageMenu messageId={message.id} offset={!mine && first} copy={t} remove={remove} />}
     </li>
   );
 }
 
-function MessageMenu({ messageId, offset }: { messageId: string; offset: boolean }) {
-  const t = useText(MESSAGES);
+function MessageMenu({ messageId, offset, copy: t, remove }: { messageId: string; offset: boolean; copy: ThreadCopy; remove: Remove }) {
   const p = useText(PORTAL);
   const [deleting, setDeleting] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  function remove() {
+  function confirm() {
     startTransition(async () => {
-      const result = await deleteMessage(messageId).catch((): MessageResult => ({ ok: false, message: p.offline }));
+      const result = await remove(messageId).catch((): MessageResult => ({ ok: false, message: p.offline }));
       if (result.ok) toast.success(t.deleted);
       else toast.error(result.message);
     });
@@ -208,7 +224,7 @@ function MessageMenu({ messageId, offset }: { messageId: string; offset: boolean
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{p.cancel}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={remove}>
+            <AlertDialogAction variant="destructive" onClick={confirm}>
               {t.deleteAction}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -218,8 +234,7 @@ function MessageMenu({ messageId, offset }: { messageId: string; offset: boolean
   );
 }
 
-function Composer({ projectId }: { projectId: string }) {
-  const t = useText(MESSAGES);
+export function Composer({ id, copy: t, submit }: { id: string; copy: ThreadCopy; submit: (form: FormData) => Promise<MessageResult> }) {
   const p = useText(PORTAL);
   const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -242,7 +257,7 @@ function Composer({ projectId }: { projectId: string }) {
           if (pending || files.uploading) return;
           const data = new FormData(event.currentTarget);
           startTransition(async () => {
-            const result = await sendMessage(projectId, data).catch(
+            const result = await submit(data).catch(
               (): MessageResult => ({ ok: false, message: p.notSent }),
             );
             if (!result.ok) return setError(result.message);
@@ -257,17 +272,17 @@ function Composer({ projectId }: { projectId: string }) {
           error && "shadow-[inset_0_0_0_1px_var(--color-destructive)]",
         )}
       >
-        <Label htmlFor="message" className="sr-only">
+        <Label htmlFor={id} className="sr-only">
           {t.message}
         </Label>
         <Textarea
-          id="message"
+          id={id}
           name="message"
           maxLength={5000}
           readOnly={pending}
           placeholder={t.write}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? "message-error" : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           onKeyDown={(event) => {
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
@@ -296,7 +311,7 @@ function Composer({ projectId }: { projectId: string }) {
         </div>
       </form>
       {files.error && <FieldError>{files.error}</FieldError>}
-      {error && <FieldError id="message-error">{error}</FieldError>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
 }

@@ -115,14 +115,16 @@ export async function deleteRequest(requestId: string): Promise<RequestResult> {
 
   const id = String(requestId);
   const removed = await prisma.$transaction(async (tx) => {
-    const request = await tx.request.findFirst({ where: editable(id, user), select: { title: true, projectId: true, files: { select: { id: true } } } });
+    const request = await tx.request.findFirst({ where: editable(id, user),
+      select: { title: true, projectId: true, files: { select: { id: true } }, comments: { select: { files: { select: { id: true } } } } },
+    });
     if (!request) return null;
-    await tx.notification.deleteMany({ where: { targetId: id, kind: { in: ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE", "REQUEST_EDITED"] } } });
+    await tx.notification.deleteMany({ where: { targetId: id, kind: { in: ["REQUEST_NEW", "REQUEST_STARTED", "REQUEST_DONE", "REQUEST_EDITED", "REQUEST_COMMENT"] } } });
     await tx.request.delete({ where: { id } });
     return request;
   });
   if (!removed) return { ok: false, message: t.missing };
-  const files = removed.files;
+  const files = [...removed.files, ...removed.comments.flatMap((comment) => comment.files)];
 
   await tell(otherSide(user, removed.projectId), { projectId: removed.projectId, kind: "REQUEST_DELETED", subject: removed.title, actor: user.name });
 

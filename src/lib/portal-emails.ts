@@ -63,10 +63,19 @@ export function newRequestEmail({ name, author, projectName, title, description,
   return portalEmail({ ...t, lang, subject: t.subject(projectName), name, before: t.before(author), projectName, quote, files, url: portalURL("/portal/requests") });
 }
 
-export function requestDoneEmail({ name, projectName, title, reply }: { name: string; projectName: string; title: string; reply: string | null }, lang: Lang) {
+export function requestDoneEmail({ name, projectName, title, note, requestId }: { name: string; projectName: string; title: string; note: string; requestId: string }, lang: Lang) {
   const t = EMAILS[lang].done;
-  const quote = reply ? `${title}\n\n${reply}` : title;
-  return portalEmail({ ...t, lang, subject: t.subject(title), name, projectName, quote, url: portalURL("/portal/requests") });
+  const quote = note ? `${title}\n\n${note}` : title;
+  return portalEmail({ ...t, lang, subject: t.subject(title), name, projectName, quote, url: portalURL(note ? `/portal/requests?request=${requestId}` : "/portal/requests") });
+}
+
+export function newCommentEmail(
+  { name, author, projectName, title, body, files, requestId }: Client & { title: string; body: string; files: string[]; requestId: string },
+  lang: Lang,
+) {
+  const t = EMAILS[lang].comment;
+  const url = portalURL(`/portal/requests?request=${requestId}`);
+  return portalEmail({ ...t, lang, subject: t.subject(title), name, before: t.before(author, title), projectName, quote: body, files, url });
 }
 
 export function projectDeletedEmail({ name, author, projectName, reason }: Client & { reason: string }, lang: Lang) {

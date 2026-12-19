@@ -40,10 +40,10 @@ export async function notify(to: string[], event: Event, db: Db = prisma) {
   const actor = event.actor ? first(event.actor) : null;
   await Promise.all(
     to.map(async (userId) => {
-      if (kind === "MESSAGE") {
-        const open = await db.notification.findFirst({ where: { userId, projectId, kind, readAt: null }, select: { id: true } });
+      if (kind === "MESSAGE" || kind === "REQUEST_COMMENT") {
+        const open = await db.notification.findFirst({ where: { userId, projectId, kind, targetId, readAt: null }, select: { id: true } });
         if (open) {
-          await db.notification.update({ where: { id: open.id }, data: { count: { increment: 1 }, actor, createdAt: new Date() } });
+          await db.notification.update({ where: { id: open.id }, data: { count: { increment: 1 }, actor, subject, createdAt: new Date() } });
           return;
         }
       } else {
@@ -55,7 +55,7 @@ export async function notify(to: string[], event: Event, db: Db = prisma) {
 }
 
 export async function record(event: Event) {
-  if (event.kind === "MESSAGE") return;
+  if (event.kind === "MESSAGE" || event.kind === "REQUEST_COMMENT") return;
   const { projectId, kind, subject = null, status = null } = event;
   await prisma.activity.create({ data: { projectId, kind, subject, status, actor: event.actor ? first(event.actor) : null } });
 }
@@ -75,22 +75,45 @@ export async function readProject(userId: string, projectId: string, kinds?: Not
   });
 }
 
+const NOTICE = {
+  id: true,
+  kind: true,
+  targetId: true,
+  subject: true,
+  status: true,
+  actor: true,
+  count: true,
+  createdAt: true,
+  project: { select: { id: true, name: true } },
+} as const;
+
+const NEWS_DAYS = 14;
+
+export async function getNews(limit: number) {
+  const user = await requireUser();
+  const since = new Date(Date.now() - NEWS_DAYS * 24 * 60 * 60 * 1000);
+  const [unread, recent] = await Promise.all([
+    getNotices(),
+    prisma.notification.findMany({
+      where: { userId: user.id, readAt: { not: null }, createdAt: { gte: since } },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: NOTICE,
+    }),
+  ]);
+  const shown = [
+    ...unread.map((notice) => ({ ...notice, fresh: true })),
+    ...recent.map(({ createdAt, ...row }) => ({ ...row, at: createdAt.toISOString(), fresh: false })),
+  ].slice(0, limit);
+  return { shown, unread: unread.length };
+}
+
 export const getNotices = cache(async () => {
   const user = await requireUser();
   const rows = await prisma.notification.findMany({
     where: { userId: user.id, readAt: null },
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      kind: true,
-      targetId: true,
-      subject: true,
-      status: true,
-      actor: true,
-      count: true,
-      createdAt: true,
-      project: { select: { id: true, name: true } },
-    },
+    select: NOTICE,
   });
   return rows.map(({ createdAt, ...row }) => ({ ...row, at: createdAt.toISOString() }));
 });
@@ -102,7 +125,7 @@ export const getCounts = cache(async () => {
   const of = (kinds: NotificationKind[]) => notices.filter((notice) => kinds.includes(notice.kind)).length;
   return {
     "/portal/projects": new Set(notices.filter((notice) => PROJECT_KINDS.includes(notice.kind)).map((notice) => notice.project.id)).size,
-    "/portal/requests": of(REQUEST_KINDS),
+    "/portal/requests": of([...REQUEST_KINDS, "REQUEST_COMMENT"]),
     "/portal/messages": [...unread.values()].reduce((sum, count) => sum + count, 0),
     "/portal/invoices": of(INVOICE_KINDS),
   };

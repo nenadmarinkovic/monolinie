@@ -134,23 +134,26 @@ export async function setMilestoneStatus(projectId: string, milestoneId: string,
 }
 
 export async function setRequestStatus(requestId: string, status: RequestStatus, note?: string): Promise<ManageResult> {
-  if (!(await isStudio())) return fail("studioOnly");
+  const user = await getCurrentUser();
+  if (user?.role !== "ADMIN") return fail("studioOnly");
   if (!Object.hasOwn(RequestStatus, status)) return fail("pickStatus");
   const id = String(requestId);
-  const reply = status === "DONE" && typeof note === "string" ? note.trim().slice(0, 2000) || null : undefined;
+  const comment = status === "DONE" && typeof note === "string" ? note.trim().slice(0, 2000) : "";
   const request = await prisma.request.findUnique({
     where: { id },
-    select: { title: true, reply: true, projectId: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
+    select: { title: true, projectId: true, project: { select: { name: true, client: { select: { name: true, email: true, locale: true } } } } },
   });
   if (!request) return fail("missing");
 
-  const [{ count }] = await prisma.$transaction([
-    prisma.request.updateMany({
+  const count = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.request.updateMany({
       where: { id, status: { not: status } },
-      data: { status, doneAt: status === "DONE" ? new Date() : null, ...(reply !== undefined && { reply }) },
-    }),
-    prisma.project.updateMany({ where: { requests: { some: { id } } }, data: { updatedAt: new Date() } }),
-  ]);
+      data: { status, doneAt: status === "DONE" ? new Date() : null },
+    });
+    if (count && comment) await tx.requestComment.create({ data: { requestId: id, authorId: user.id, body: comment } });
+    await tx.project.update({ where: { id: request.projectId }, data: { updatedAt: new Date() } });
+    return count;
+  });
   if (count && status === "IN_PROGRESS") {
     await tell(clientIds(request.projectId), { projectId: request.projectId, kind: "REQUEST_STARTED", targetId: id, subject: request.title });
   }
@@ -159,7 +162,7 @@ export async function setRequestStatus(requestId: string, status: RequestStatus,
     const { name: projectName, client } = request.project;
     const { locale, ...to } = client;
     after(() =>
-      sendMail({ to, ...requestDoneEmail({ name: to.name, projectName, title: request.title, reply: reply ?? request.reply }, toLang(locale)) }).catch((error) =>
+      sendMail({ to, ...requestDoneEmail({ name: to.name, projectName, title: request.title, note: comment, requestId: id }, toLang(locale)) }).catch((error) =>
         console.error(error),
       ),
     );

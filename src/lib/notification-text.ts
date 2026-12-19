@@ -8,7 +8,7 @@ export const REQUEST_KINDS: NotificationKind[] = ["REQUEST_NEW", "REQUEST_STARTE
 export const INVOICE_KINDS: NotificationKind[] = ["INVOICE", "PAYMENT", "PAYMENT_MISSING"];
 
 type NoticeText = { kind: NotificationKind; subject: string | null; status: string | null; actor: string | null; count: number };
-type NoticeLink = { kind: NotificationKind; project: { id: string } };
+type NoticeLink = { kind: NotificationKind; targetId: string | null; project: { id: string } };
 
 export function sentence(item: NoticeText, lang: Lang) {
   const t = NOTIFICATIONS[lang];
@@ -47,6 +47,8 @@ export function sentence(item: NoticeText, lang: Lang) {
       return t.requestEdited(actor, subject);
     case "REQUEST_DELETED":
       return t.requestDeleted(actor, subject);
+    case "REQUEST_COMMENT":
+      return t.requestComment(actor, subject, item.count);
     case "PAYMENT_MISSING":
       return t.paymentMissing(subject);
     case "BRIEF":
@@ -61,7 +63,8 @@ export function sentence(item: NoticeText, lang: Lang) {
 export function notificationHref(item: NoticeLink) {
   const project = item.project.id;
   if (item.kind === "MESSAGE" || item.kind === "CHANGES") return `/portal/messages?project=${project}`;
-  if (REQUEST_KINDS.includes(item.kind)) return "/portal/requests";
+  if (item.kind === "REQUEST_COMMENT" && item.targetId) return `/portal/requests?request=${item.targetId}`;
+  if (item.kind === "REQUEST_COMMENT" || REQUEST_KINDS.includes(item.kind)) return "/portal/requests";
   if (INVOICE_KINDS.includes(item.kind)) return "/portal/invoices";
   return `/portal/projects/${project}`;
 }
@@ -128,6 +131,8 @@ export function activitySentence(item: Omit<NoticeText, "count">, lang: Lang) {
       return t.requestEdited(actor, subject);
     case "REQUEST_DELETED":
       return t.requestDeleted(actor, subject);
+    case "REQUEST_COMMENT":
+      return t.requestComment(actor, subject);
     case "PAYMENT_MISSING":
       return t.paymentMissing(subject);
   }

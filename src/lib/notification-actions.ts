@@ -10,7 +10,7 @@ function refresh() {
   revalidatePath("/[lang]/(portal)/portal", "layout");
 }
 
-async function read(where: { projectId?: string; kind?: { in: NotificationKind[] }; id?: string }) {
+async function read(where: { projectId?: string; kind?: { in: NotificationKind[] }; targetId?: string }) {
   const user = await getCurrentUser();
   if (!user) return;
   const { count } = await prisma.notification.updateMany({ where: { userId: user.id, readAt: null, ...where }, data: { readAt: new Date() } });
@@ -28,4 +28,8 @@ export async function readKinds(kinds: NotificationKind[]) {
 
 export async function readProjectNotifications(projectId: string) {
   await read({ projectId: String(projectId), kind: { in: PROJECT_KINDS } });
+}
+
+export async function readRequestComments(requestId: string) {
+  await read({ targetId: String(requestId), kind: { in: ["REQUEST_COMMENT"] } });
 }

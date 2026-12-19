@@ -4,7 +4,7 @@ import { ViewTransition } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowDown01Icon, Logout01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, HelpCircleIcon, Logout01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { useText } from "@/components/lang-provider";
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ import { NAV_ITEM, NAV_ITEM_ACTIVE } from "@/components/site/header-styles";
 import { authClient } from "@/lib/auth-client";
 import { PORTAL_NAV } from "@/lib/portal-nav";
 import { COMMON } from "@/text/common";
-import { PORTAL } from "@/text/portal";
+import { HOW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
 
 const ORDER: string[] = [...PORTAL_NAV.map((item) => item.href), "/portal/settings"];
@@ -69,6 +69,8 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
   const pathname = usePathname();
   const current = PORTAL_NAV.find((item) => isCurrent(item.href, pathname));
   const settings = isCurrent("/portal/settings", pathname);
+  const how = useText(HOW).title;
+  const help = isCurrent("/portal/how-it-works", pathname);
   const elsewhere = PORTAL_NAV.some((item) => item.href !== current?.href && counts[item.href] > 0);
 
   return (
@@ -77,7 +79,7 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
         <DropdownMenu>
           <DropdownMenuTrigger className={cn(NAV_ITEM, NAV_ITEM_ACTIVE, "group/nav min-w-0")}>
             {current && <HugeiconsIcon icon={current.icon} size={16} strokeWidth={1.8} className="shrink-0 text-muted-foreground" />}
-            <span className="truncate">{current ? t.nav[current.key] : settings ? t.settings : c.menu}</span>
+            <span className="truncate">{current ? t.nav[current.key] : settings ? t.settings : help ? how : c.menu}</span>
             {elsewhere && (
               <>
                 <Dot />
@@ -118,6 +120,12 @@ export function PortalNav({ user, counts }: { user: PortalUser; counts: Record<s
               <Link href="/portal/settings" aria-current={settings ? "page" : undefined}>
                 <HugeiconsIcon icon={Settings01Icon} size={18} strokeWidth={1.8} className={settings ? "text-foreground" : "text-muted-foreground"} />
                 {t.settings}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className={cn(MENU_ITEM, help && "bg-accent font-medium")}>
+              <Link href="/portal/how-it-works" aria-current={help ? "page" : undefined}>
+                <HugeiconsIcon icon={HelpCircleIcon} size={18} strokeWidth={1.8} className={help ? "text-foreground" : "text-muted-foreground"} />
+                {how}
               </Link>
             </DropdownMenuItem>
             <MenuPreferences />

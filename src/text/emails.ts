@@ -43,6 +43,13 @@ export const EMAILS = text(
       after: ":",
       action: "Open requests",
     },
+    comment: {
+      subject: (title: string) => `New comment on “${title}”`,
+      heading: "New comment",
+      before: (author: string, title: string) => `${author} commented on the request “${title}” for `,
+      after: ":",
+      action: "Read and reply",
+    },
     done: {
       subject: (title: string) => `Request done: ${title}`,
       heading: "Your request is done",
@@ -174,6 +181,13 @@ export const EMAILS = text(
       before: (author) => `${author} hat ein Anliegen zu `,
       after: " gesendet:",
       action: "Anliegen öffnen",
+    },
+    comment: {
+      subject: (title) => `Neuer Kommentar zu „${title}“`,
+      heading: "Neuer Kommentar",
+      before: (author, title) => `${author} hat das Anliegen „${title}“ kommentiert, Projekt `,
+      after: ":",
+      action: "Lesen und antworten",
     },
     done: {
       subject: (title) => `Erledigt: ${title}`,

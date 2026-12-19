@@ -58,10 +58,13 @@ export const getRequests = cache(async () => {
         description: true,
         status: true,
         priority: true,
-        reply: true,
         createdAt: true,
         doneAt: true,
         files: ATTACHED,
+        comments: {
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          select: { id: true, body: true, authorId: true, createdAt: true, author: { select: { name: true } }, files: ATTACHED },
+        },
         project: { select: { id: true, name: true, client: { select: { name: true, company: true } } } },
       },
     }),
@@ -91,3 +94,10 @@ export const getOverview = cache(async () => {
   });
   return { user, projects };
 });
+
+export async function needsWelcome() {
+  const user = await requireUser();
+  if (user.role !== "CLIENT") return false;
+  const seen = await prisma.seen.findUnique({ where: { userId_section: { userId: user.id, section: "WELCOME" } }, select: { userId: true } });
+  return !seen;
+}

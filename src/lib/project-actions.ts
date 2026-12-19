@@ -126,7 +126,7 @@ export async function deleteProject(projectId: string, form: FormData): Promise<
   const note = formText(form, "note").slice(0, 1000);
 
   const files = await prisma.attachment.findMany({
-    where: { OR: [{ message: { projectId: id } }, { request: { projectId: id } }] },
+    where: { OR: [{ message: { projectId: id } }, { request: { projectId: id } }, { comment: { request: { projectId: id } } }] },
     select: { id: true },
   });
   await prisma.project.delete({ where: { id } });

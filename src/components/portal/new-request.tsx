@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Cancel01Icon, File02Icon } from "@hugeicons/core-free-icons";
 import { toast } from "sonner";
@@ -43,7 +44,15 @@ export function NewRequest({ projects, variant, size }: { projects: Projects } &
       <DialogContent className="pb-0 sm:max-w-xl">
         <DialogHeader className="pr-8">
           <DialogTitle>{t.new}</DialogTitle>
-          <DialogDescription>{t.newIntro}</DialogDescription>
+          <DialogDescription>
+            {t.newIntro} {t.question}{" "}
+            <Link
+              href={projects.length === 1 ? `/portal/messages?project=${projects[0].id}` : "/portal/messages"}
+              className="rounded-sm font-medium text-foreground transition-opacity outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-ring"
+            >
+              {t.questionAction}
+            </Link>
+          </DialogDescription>
         </DialogHeader>
         <RequestForm projects={projects} onSent={() => setOpen(false)} />
       </DialogContent>

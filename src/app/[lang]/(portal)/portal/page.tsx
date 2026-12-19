@@ -15,14 +15,15 @@ import type { Lang } from "@/lib/i18n";
 import { getLang, getText } from "@/lib/lang";
 import { formatDate, progress, typeLabel } from "@/lib/project-meta";
 import { formatMoney } from "@/lib/invoice-meta";
-import { getOverview } from "@/lib/projects";
-import { getNotices } from "@/lib/notifications";
+import { getOverview, needsWelcome } from "@/lib/projects";
+import { getNews } from "@/lib/notifications";
 import { ago, notificationHref, sentence } from "@/lib/notification-text";
 import { getTodo } from "@/lib/todo";
 import { getCurrentUser } from "@/lib/session";
 import { LABELS } from "@/text/labels";
 import { INVOICES, NOTIFICATIONS, OVERVIEW, PORTAL } from "@/text/portal";
 import { cn } from "cn";
+import { WelcomeCard } from "@/components/portal/welcome-card";
 import { EmptyNote } from "@/components/portal/empty-note";
 import { ArrowText } from "@/components/portal/arrow-text";
 
@@ -173,7 +174,7 @@ async function OverviewSide() {
                     >
                       <span className="min-w-0">
                         <span className="line-clamp-2 block text-[15px] font-medium wrap-break-word transition-opacity group-hover:opacity-70">{project.name}</span>
-                        <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                        <span className="mt-0.5 block text-pretty sm:truncate text-[13px] text-muted-foreground">
                           {typeLabel(project, lang)}
                           {user.role === "ADMIN" && ` · ${client(project)}`} · {t.updated(formatDate(project.updatedAt, lang))}
                         </span>
@@ -206,23 +207,27 @@ async function OverviewSide() {
 }
 
 async function OverviewBody() {
-  const { user, projects } = await getOverview();
+  const [{ user, projects }, welcome] = await Promise.all([getOverview(), needsWelcome()]);
   const lang = await getLang();
   const t = OVERVIEW[lang];
+  const intro = welcome && <WelcomeCard brief={projects.some((project) => project.status === "REQUESTED")} />;
   const stages = LABELS[lang].milestone;
 
   if (projects.length === 0) {
     return (
-      <EmptyState icon={Folder01Icon}>
-        {user.role === "CLIENT" ? (
-          <div className="flex flex-col items-center gap-4">
-            <p>{t.emptyClient}</p>
-            <NewProjectButton variant="outline" />
-          </div>
-        ) : (
-          t.emptyStudio
-        )}
-      </EmptyState>
+      <div className="flex flex-col gap-6">
+        {intro}
+        <EmptyState icon={Folder01Icon}>
+          {user.role === "CLIENT" ? (
+            <div className="flex flex-col items-center gap-4">
+              <p>{t.emptyClient}</p>
+              <NewProjectButton variant="outline" />
+            </div>
+          ) : (
+            t.emptyStudio
+          )}
+        </EmptyState>
+      </div>
     );
   }
 
@@ -240,6 +245,7 @@ async function OverviewBody() {
 
   return (
     <div className="@container flex flex-col gap-6">
+      {intro}
       <Suspense fallback={<ListSkeleton rows={2} end="button" />}>
         <Todo />
       </Suspense>
@@ -412,17 +418,17 @@ async function Todo() {
 const NEWS = 6;
 
 async function News() {
-  const [notices, lang] = await Promise.all([getNotices(), getLang()]);
-  if (notices.length === 0) return null;
+  const [{ shown, unread }, lang] = await Promise.all([getNews(NEWS), getLang()]);
+  if (shown.length === 0) return null;
   const t = NOTIFICATIONS[lang];
-  const shown = notices.slice(0, NEWS);
+  const more = unread - shown.filter((notice) => notice.fresh).length;
 
   return (
     <Card size="sm" className="gap-4 py-5">
       <CardHeader className="px-5">
         <CardTitle className="flex items-baseline justify-between gap-4">
           {t.title}
-          <ReadAll label={t.readAll} />
+          {unread > 0 && <ReadAll label={t.readAll} />}
         </CardTitle>
       </CardHeader>
       <CardContent className="px-5">
@@ -433,8 +439,9 @@ async function News() {
                 href={notificationHref(notice)}
                 className="group flex items-baseline gap-3 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring"
               >
-                <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />
+                {notice.fresh && <span aria-hidden className="size-2 shrink-0 translate-y-[-0.1em] rounded-full bg-[#5b84f1]" />}
                 <span className="min-w-0">
+                  {notice.fresh && <span className="sr-only">{PORTAL[lang].isNew}: </span>}
                   <span className="block text-[15px] text-pretty transition-opacity group-hover:opacity-70"><ArrowText text={sentence(notice, lang)} /></span>
                   <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
                     {notice.project.name} · {ago(notice.at, lang)}
@@ -444,7 +451,7 @@ async function News() {
             </li>
           ))}
         </ul>
-        {notices.length > NEWS && <p className="mt-4 text-[14px] text-muted-foreground">{t.more(notices.length - NEWS)}</p>}
+        {more > 0 && <p className="mt-4 text-[14px] text-muted-foreground">{t.more(more)}</p>}
       </CardContent>
     </Card>
   );

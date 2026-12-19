@@ -9,6 +9,7 @@ import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { getLang, getText } from "@/lib/lang";
 import { DATE_LOCALE, type Lang } from "@/lib/i18n";
+import { acceptsRequests } from "@/lib/project-meta";
 import { getConversation, getConversations } from "@/lib/messages";
 import { MESSAGES } from "@/text/portal";
 import { cn } from "cn";
@@ -108,6 +109,19 @@ async function Messages({ searchParams }: { searchParams: Search }) {
             projectId={selected.id}
             title={admin ? `${selected.name} · ${selected.client.company ?? selected.client.name}` : selected.name}
             open={t.openProject}
+            hint={
+              !admin && acceptsRequests(selected.status) ? (
+                <p className="px-1 text-[14px] text-muted-foreground">
+                  {t.change}{" "}
+                  <Link
+                    href={`/portal/requests?project=${selected.id}`}
+                    className="rounded-sm font-medium text-foreground transition-opacity outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-ring"
+                  >
+                    {t.changeAction}
+                  </Link>
+                </p>
+              ) : null
+            }
           />
         </Suspense>
       </div>
@@ -115,7 +129,7 @@ async function Messages({ searchParams }: { searchParams: Search }) {
   );
 }
 
-async function Thread({ projectId, title, open }: { projectId: string; title: string; open: string }) {
+async function Thread({ projectId, title, open, hint }: { projectId: string; title: string; open: string; hint: React.ReactNode }) {
   const { messages, unread } = await getConversation(projectId);
   return (
     <Conversation
@@ -124,6 +138,7 @@ async function Thread({ projectId, title, open }: { projectId: string; title: st
       messages={messages}
       unread={unread}
       title={title}
+      hint={hint}
       action={
         <Link
           href={`/portal/projects/${projectId}`}

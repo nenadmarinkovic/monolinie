@@ -8,7 +8,7 @@ import { deleteFile } from "@/lib/storage";
 
 const PENDING_MS = 24 * 60 * 60 * 1000;
 
-const UNSENT = { messageId: null, requestId: null };
+const UNSENT = { messageId: null, requestId: null, commentId: null };
 
 class FilesGoneError extends Error {}
 
@@ -29,7 +29,7 @@ export async function attachFiles(
   tx: Prisma.TransactionClient,
   ids: string[],
   uploaderId: string,
-  target: { messageId: string } | { requestId: string },
+  target: { messageId: string } | { requestId: string } | { commentId: string },
   start = 0,
 ) {
   const names: string[] = [];
@@ -48,7 +48,7 @@ export async function attachFiles(
 export function findFile(id: string, user: CurrentUser) {
   const project = scope(user);
   return prisma.attachment.findFirst({
-    where: { id, OR: [{ message: { project } }, { request: { project } }, { uploaderId: user.id, ...UNSENT }] },
+    where: { id, OR: [{ message: { project } }, { request: { project } }, { comment: { request: { project } } }, { uploaderId: user.id, ...UNSENT }] },
     select: { id: true, name: true },
   });
 }

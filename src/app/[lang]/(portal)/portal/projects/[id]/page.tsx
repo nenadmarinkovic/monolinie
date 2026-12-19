@@ -497,7 +497,7 @@ async function LatestMessage({ projectId }: { projectId: string }) {
 async function FilesItem({ projectId }: { projectId: string }) {
   const [files, lang] = await Promise.all([
     prisma.attachment.findMany({
-      where: { OR: [{ message: { projectId } }, { request: { projectId } }] },
+      where: { OR: [{ message: { projectId } }, { request: { projectId } }, { comment: { request: { projectId } } }] },
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true, size: true },
     }),

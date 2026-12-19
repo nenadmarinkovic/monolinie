@@ -7,6 +7,7 @@ import { ReadKinds } from "@/components/portal/read-notifications";
 import { NewRequest } from "@/components/portal/new-request";
 import { NextSteps } from "@/components/portal/next-steps";
 import { RequestFilters } from "@/components/portal/request-filters";
+import { RequestThread } from "@/components/portal/request-thread";
 import { RequestMenu } from "@/components/portal/request-menu";
 import { EmptyState, PortalPage } from "@/components/portal/page-header";
 import { RequestStatusSelect } from "@/components/portal/project-controls";
@@ -16,11 +17,12 @@ import { RequestCardSkeleton } from "@/components/portal/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getLang, getText } from "@/lib/lang";
 import { acceptsRequests, formatDate } from "@/lib/project-meta";
+import { toMessages } from "@/lib/messages";
 import { getNotices } from "@/lib/notifications";
 import { REQUEST_KINDS } from "@/lib/notification-text";
 import { getRequests } from "@/lib/projects";
 import { LABELS } from "@/text/labels";
-import { PORTAL, PROJECT_REQUESTS, REQUESTS } from "@/text/portal";
+import { COMMENTS, PORTAL, REQUESTS } from "@/text/portal";
 import { cn } from "cn";
 
 const REQUEST_ORDER = ["OPEN", "IN_PROGRESS", "DONE"] as const;
@@ -151,6 +153,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   );
   const admin = user.role === "ADMIN";
   const fresh = new Set(notices.filter((notice) => REQUEST_KINDS.includes(notice.kind)).map((notice) => notice.targetId));
+  const commented = new Set(notices.filter((notice) => notice.kind === "REQUEST_COMMENT").map((notice) => notice.targetId));
   const t = REQUESTS[lang];
   const p = PORTAL[lang];
   const labels = LABELS[lang].request;
@@ -187,13 +190,15 @@ async function Requests({ searchParams }: { searchParams: Search }) {
           </div>
           <ul className="flex flex-col gap-3">
             {items.map((request) => {
+              const comments = toMessages(request.comments, user, lang);
+              const latest = comments.at(-1);
               return (
                 <li key={request.id} id={`request-${request.id}`} className="scroll-mt-[calc(var(--head)+1.5rem)]">
                   <Card className="gap-0 py-6 transition-shadow duration-500 [:target>&]:ring-2 [:target>&]:ring-ring">
                     <CardContent className="flex flex-col px-6 sm:px-7">
-                      <div className="flex items-center justify-between gap-4">
-                        <p className="flex min-w-0 items-baseline gap-1.5 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
-                          <span className="min-w-0 truncate">
+                      <div className="flex items-start justify-between gap-x-4 gap-y-3 max-sm:flex-col-reverse sm:items-center">
+                        <p className="flex max-w-full min-w-0 items-baseline gap-1.5 text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                          <span className="min-w-0 wrap-anywhere sm:truncate">
                             <Link
                               href={`/portal/projects/${request.project.id}`}
                               className="rounded-sm transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring"
@@ -207,7 +212,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
                             {formatDate(request.createdAt, lang)}
                           </time>
                         </p>
-                        <div className="-my-1 -mr-2 flex shrink-0 items-center gap-1">
+                        <div className="-my-1 -mr-2 flex shrink-0 items-center gap-1 max-sm:w-[calc(100%+0.5rem)] max-sm:justify-between">
                           {admin ? (
                             <RequestStatusSelect requestId={request.id} title={request.title} status={request.status} />
                           ) : (
@@ -238,13 +243,22 @@ async function Requests({ searchParams }: { searchParams: Search }) {
                           <AttachedFiles files={request.files} />
                         </div>
                       )}
-                      {request.reply && (
+                      {latest && (
                         <div className="mt-4 flex flex-col gap-1 rounded-2xl bg-(--wash) px-4 py-3">
-                          <p className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">{PROJECT_REQUESTS[lang].reply}</p>
-                          <p className="max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line">{request.reply}</p>
+                          <p className="text-[13px] font-medium tracking-[0.06em] text-muted-foreground uppercase">{latest.mine ? COMMENTS[lang].you : latest.author}</p>
+                          <p className="line-clamp-3 max-w-[68ch] text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line">
+                            {latest.body || latest.files.map((file) => file.name).join(", ")}
+                          </p>
                         </div>
                       )}
-                      {request.priority !== "NORMAL" && <PriorityBadge priority={request.priority} className="mt-5 self-start" />}
+                      <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                        {request.priority !== "NORMAL" && <PriorityBadge priority={request.priority} />}
+                        <RequestThread
+                          request={{ id: request.id, title: request.title, project: request.project.name }}
+                          messages={comments}
+                          unread={commented.has(request.id)}
+                        />
+                      </div>
                     </CardContent>
                   </Card>
                 </li>
